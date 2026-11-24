@@ -27,8 +27,7 @@ import org.mockito.Mockito.{verify, when}
 import org.scalatestplus.mockito.MockitoSugar
 import pages.cwf1.DateOfBirthPage
 import play.api.data.Form
-import play.api.i18n.Messages
-import play.api.mvc.{AnyContentAsFormUrlEncoded, Call, Request}
+import play.api.mvc.Call
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import play.twirl.api.Html
@@ -39,8 +38,7 @@ import java.time.LocalDate
 import scala.concurrent.Future
 
 class DateOfBirthControllerSpec extends SpecBase with MockitoSugar {
-
-  def onwardRoute = Call("GET", "/foo")
+  private val onwardRoute = Call(GET, "/next-page")
 
   private val validDate = LocalDate.of(1990, 5, 10)
 
@@ -55,7 +53,7 @@ class DateOfBirthControllerSpec extends SpecBase with MockitoSugar {
     "onPageLoad" - {
 
       "must return OK when loading the page without a saved date" in new Setup {
-        val result = controllerUnderTest.onPageLoad(userAnswersId, NormalMode)(FakeRequest())
+        private val result = controllerUnderTest.onPageLoad(userAnswersId, NormalMode)(FakeRequest())
 
         status(result) mustEqual OK
         contentAsString(result) mustEqual mockContent
@@ -64,15 +62,14 @@ class DateOfBirthControllerSpec extends SpecBase with MockitoSugar {
       "must pre-populate the form when a date has already been saved" in new Setup(
         emptyUserAnswers.set(DateOfBirthPage, validDate).success.value
       ) {
-        val result = controllerUnderTest.onPageLoad(userAnswersId, NormalMode)(FakeRequest())
+        private val result = controllerUnderTest.onPageLoad(userAnswersId, NormalMode)(FakeRequest())
 
         status(result) mustEqual OK
 
-        val captor: ArgumentCaptor[Form[LocalDate]] = ArgumentCaptor.forClass(classOf[Form[LocalDate]])
-        verify(mockView)
-          .apply(captor.capture(), eqTo(userAnswersId), eqTo[Mode](NormalMode))(any[Request[?]], any[Messages])
+        private val captor = ArgumentCaptor.forClass(classOf[Form[LocalDate]])
+        verify(mockView).apply(captor.capture(), eqTo(userAnswersId), eqTo[Mode](NormalMode))(any, any)
 
-        val populatedForm = captor.getValue
+        private val populatedForm = captor.getValue
 
         populatedForm("dateOfBirth.day").value mustBe Some("10")
         populatedForm("dateOfBirth.month").value mustBe Some("5")
@@ -83,14 +80,14 @@ class DateOfBirthControllerSpec extends SpecBase with MockitoSugar {
     "onSubmit" - {
 
       "must return BAD_REQUEST when the submitted date is invalid" in new Setup {
-        val request: FakeRequest[AnyContentAsFormUrlEncoded] =
-          FakeRequest(POST, "/").withFormUrlEncodedBody(
+        private val request =
+          FakeRequest().withFormUrlEncodedBody(
             "dateOfBirth.day"   -> "31",
             "dateOfBirth.month" -> "2",
             "dateOfBirth.year"  -> "2000"
           )
 
-        val result = controllerUnderTest.onSubmit(userAnswersId, NormalMode)(request)
+        private val result = controllerUnderTest.onSubmit(userAnswersId, NormalMode)(request)
 
         status(result) mustEqual BAD_REQUEST
         contentAsString(result) mustEqual mockContent
@@ -99,16 +96,14 @@ class DateOfBirthControllerSpec extends SpecBase with MockitoSugar {
       "must save the date and redirect after a valid submission" in new Setup {
         when(sessionRepository.set(any[UserAnswers])) thenReturn Future.successful(true)
 
-        val request: FakeRequest[AnyContentAsFormUrlEncoded] =
-          FakeRequest(POST, "/").withFormUrlEncodedBody(validDateData.toSeq*)
+        private val request = FakeRequest().withFormUrlEncodedBody(validDateData.toSeq*)
 
         private val result = controllerUnderTest.onSubmit(userAnswersId, NormalMode)(request)
 
         status(result) mustEqual SEE_OTHER
         redirectLocation(result).value mustEqual onwardRoute.url
 
-        val captor: ArgumentCaptor[UserAnswers] =
-          ArgumentCaptor.forClass(classOf[UserAnswers])
+        private val captor = ArgumentCaptor.forClass(classOf[UserAnswers])
 
         verify(sessionRepository).set(captor.capture())
         captor.getValue.get(DateOfBirthPage) mustBe Some(validDate)
@@ -122,8 +117,7 @@ class DateOfBirthControllerSpec extends SpecBase with MockitoSugar {
     protected val mockContent               = "DateOfBirthView"
     protected val mockView: DateOfBirthView = mock
 
-    when(mockView.apply(any[Form[LocalDate]], any[String], any[Mode])(any[Request[?]], any[Messages]))
-      .thenReturn(Html(mockContent))
+    when(mockView.apply(any[Form[LocalDate]], any[String], any[Mode])(any, any)) thenReturn Html(mockContent)
 
     protected val sessionRepository: SessionRepository = mock
     private val formProvider                           = new DateOfBirthFormProvider()

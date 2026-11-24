@@ -22,7 +22,7 @@ import play.api.data.Form
 
 @Singleton
 class BusinessNameFormProvider @Inject() extends Mappings {
-  private val pattern = "^[A-Za-z0-9-' ]{1,100}$"
+  private val pattern = "^[A-Za-z0-9-' ]+$"
 
   def apply(): Form[String] = Form(
     "value" -> text("businessName.error.required")
