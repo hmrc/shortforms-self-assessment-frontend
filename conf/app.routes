@@ -215,3 +215,5 @@ GET         /cwf1/uk-resident/:journeyId                             controllers
 POST        /cwf1/uk-resident/:journeyId                             controllers.cwf1.AreYouUkResidentController.onSubmit(journeyId: String, mode: Mode = NormalMode)
 GET         /cwf1/uk-resident/change/:journeyId                      controllers.cwf1.AreYouUkResidentController.onPageLoad(journeyId: String, mode: Mode = CheckMode)
 POST        /cwf1/uk-resident/change/:journeyId                      controllers.cwf1.AreYouUkResidentController.onSubmit(journeyId: String, mode: Mode = CheckMode)
+
+GET         /cwf1/business-activities-help                                   controllers.cwf1.BusinessActivitiesHelpController.onPageLoad(journeyId: String)
