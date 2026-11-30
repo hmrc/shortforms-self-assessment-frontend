@@ -612,57 +612,6 @@ cwf1.businessActivitiesHelp.cis.heading = Subcontractor under the Construction I
 cwf1.businessActivitiesHelp.cis.content = No further notes.
 cwf1.businessActivitiesHelp.shareFishermen.heading = Share fisherman
 cwf1.businessActivitiesHelp.shareFishermen.content = A share fisherman is someone who works in the fishing industry and is paid from a share of the boat’s profits.
-cwf1.businessActivitiesHelp.shareFishermen.content = A share fisherman is someone who works in the fishing industry and is paid from a share of the boat's profits.
-cwf1.businessActivitiesHelp.directors.linkText = form SA1
-cwf1.businessActivitiesHelp.partners.heading = Partners
-cwf1.businessActivitiesHelp.partners.content = Partners should not register with this service, but should instead should fill in:
-cwf1.businessActivitiesHelp.partners.sa400.linkText = form SA400
-cwf1.businessActivitiesHelp.partners.sa400 = , if you are a new partnership
-cwf1.businessActivitiesHelp.partners.sa401.linkText = form SA401
-cwf1.businessActivitiesHelp.partners.sa401 = , if you are a partner joining a partnership
-cwf1.businessActivitiesHelp.partners.sa402.linkText = form SA402
-cwf1.businessActivitiesHelp.partners.sa402 = , if you are partners who are not individuals
-cwf1.businessActivitiesHelp.tradingAllowance.heading = Trading allowance
-cwf1.businessActivitiesHelp.tradingAllowance.content.prefix = If your annual gross income from self-employment was £1,000 or less, then you may not need to register your self-employment for that year. Read the
-cwf1.businessActivitiesHelp.tradingAllowance.linkText= guidance on property and trading income (opens in a new tab)
-cwf1.businessActivitiesHelp.tradingAllowance.content.suffix = before you start.
-cwf1.businessActivitiesHelp.requirements.heading = What you will need to register
-cwf1.businessActivitiesHelp.requirements.intro = To use this service, you will need:
-cwf1.businessActivitiesHelp.requirements.nationalInsuranceNumber = your National Insurance number, if you have one
-cwf1.businessActivitiesHelp.requirements.utr = your Unique Taxpayer Reference (UTR), if you have one
-cwf1.businessActivitiesHelp.save.form = Ensure you have these before you start. You cannot save the form and complete it later.
-cwf1.doYouHaveABusinessName.title = Does your business have a name?
-cwf1.doYouHaveABusinessName.heading = Does your business have a name?
-cwf1.doYouHaveABusinessName.checkYourAnswersLabel = Does your business have a name?
-cwf1.doYouHaveABusinessName.error.required = Select Yes if your business has a name
-cwf1.doYouHaveABusinessName.change.hidden = Does your business have a name?
-
-cwf1.selfEmploymentStartDate.title = When did your self-employment start?
-cwf1.selfEmploymentStartDate.heading = When did your self-employment start?
-cwf1.selfEmploymentStartDate.checkYourAnswersLabel = When did your self-employment start?
-cwf1.selfEmploymentStartDate.change.hidden = When did your self-employment start?
-cwf1.selfEmploymentStartDate.hint = For example, 19 3 2002
-cwf1.selfEmploymentStartDate.date.error.required = Enter the start date
-cwf1.selfEmploymentStartDate.date.error.invalid = Start date must be a real date
-cwf1.selfEmploymentStartDate.date.error.requiredOne = Start date must include a {0}
-cwf1.selfEmploymentStartDate.date.error.requiredTwo = Start date must include a {0} and {1}
-cwf1.selfEmploymentStartDate.date.error.mustBeAfterMinimum = Start date must be on or after 3 January 1753
-
-cwf1.selfEmployedWork.title = What self-employed work to you do?
-cwf1.selfEmployedWork.heading = What self-employed work to you do?
-cwf1.selfEmployedWork.hint = For example, plumbing or hairdressing
-cwf1.selfEmployedWork.checkYourAnswersLabel = What self-employed work to you do?
-cwf1.selfEmployedWork.error.required = Tell us what you do
-cwf1.selfEmployedWork.error.length = Your work description must be no more than 100 characters
-cwf1.selfEmployedWork.error.invalid = Your work description can only contain letters, numbers, single and double quotes, commas, full stops and hyphens
-cwf1.selfEmployedWork.change.hidden = What self-employed work to you do?
-
-cwf1.areYouUkResident.title = Are you a UK resident?
-cwf1.areYouUkResident.heading = Are you a UK resident?
-cwf1.areYouUkResident.checkYourAnswersLabel = Are you a UK resident?
-cwf1.areYouUkResident.error.required = Select Yes if you are a UK resident
-cwf1.areYouUkResident.change.hidden = Are you a UK resident?
-
 cwf1.businessActivitiesHelp.landAndProperty.heading = Land and property
 cwf1.businessActivitiesHelp.landAndProperty.content.p1 = HMRC treat profits from UK land or property for tax purposes as arising from a business. But for National Insurance contributions (NICs) purposes, to be classed as a self-employed earner, you need to show that the level of activities you carry out amount to running a business as opposed to carrying out the duties of a landlord.
 cwf1.businessActivitiesHelp.landAndProperty.content.p2 = If you tell HMRC that you are in land and property, we will register you for Self Assessment. When you send your return, you will also need to fill in <a href="{0}" class="govuk-link">{1}</a>.
@@ -699,3 +648,35 @@ cwf1.businessActivitiesHelp.investment.content.p3 = Only tick the Investment box
 cwf1.businessActivitiesHelp.investment.content.p4 = HMRC will send you a bill once a year so you can pay Class 2 NICs voluntarily if you wish.
 cwf1.businessActivitiesHelp.investment.content.p5 = HMRC will register you for Self Assessment. When you send your return, you will also need to fill in <a href="{0}" class="govuk-link">{1}</a>.
 cwf1.businessActivitiesHelp.investment.content.linkText = additional sections known as supplementary pages
+
+cwf1.doYouHaveABusinessName.title = Does your business have a name?
+cwf1.doYouHaveABusinessName.heading = Does your business have a name?
+cwf1.doYouHaveABusinessName.checkYourAnswersLabel = Does your business have a name?
+cwf1.doYouHaveABusinessName.error.required = Select Yes if your business has a name
+cwf1.doYouHaveABusinessName.change.hidden = Does your business have a name?
+
+cwf1.selfEmploymentStartDate.title = When did your self-employment start?
+cwf1.selfEmploymentStartDate.heading = When did your self-employment start?
+cwf1.selfEmploymentStartDate.checkYourAnswersLabel = When did your self-employment start?
+cwf1.selfEmploymentStartDate.change.hidden = When did your self-employment start?
+cwf1.selfEmploymentStartDate.hint = For example, 19 3 2002
+cwf1.selfEmploymentStartDate.date.error.required = Enter the start date
+cwf1.selfEmploymentStartDate.date.error.invalid = Start date must be a real date
+cwf1.selfEmploymentStartDate.date.error.requiredOne = Start date must include a {0}
+cwf1.selfEmploymentStartDate.date.error.requiredTwo = Start date must include a {0} and {1}
+cwf1.selfEmploymentStartDate.date.error.mustBeAfterMinimum = Start date must be on or after 3 January 1753
+
+cwf1.selfEmployedWork.title = What self-employed work to you do?
+cwf1.selfEmployedWork.heading = What self-employed work to you do?
+cwf1.selfEmployedWork.hint = For example, plumbing or hairdressing
+cwf1.selfEmployedWork.checkYourAnswersLabel = What self-employed work to you do?
+cwf1.selfEmployedWork.error.required = Tell us what you do
+cwf1.selfEmployedWork.error.length = Your work description must be no more than 100 characters
+cwf1.selfEmployedWork.error.invalid = Your work description can only contain letters, numbers, single and double quotes, commas, full stops and hyphens
+cwf1.selfEmployedWork.change.hidden = What self-employed work to you do?
+
+cwf1.areYouUkResident.title = Are you a UK resident?
+cwf1.areYouUkResident.heading = Are you a UK resident?
+cwf1.areYouUkResident.checkYourAnswersLabel = Are you a UK resident?
+cwf1.areYouUkResident.error.required = Select Yes if you are a UK resident
+cwf1.areYouUkResident.change.hidden = Are you a UK resident?
