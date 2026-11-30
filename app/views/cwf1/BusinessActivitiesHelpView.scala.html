@@ -1,0 +1,151 @@
+@*
+ * Copyright 2026 HM Revenue & Customs
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *@
+
+@import views.html.components._
+@import config.FrontendAppConfig
+
+@this(
+   layout: templates.Layout,
+   bulletList: BulletList,
+   appConfig: FrontendAppConfig,
+   h1: h1,
+   h2: h2,
+   p: Paragraph,
+   linkWithParagraph: linkWithParagraph
+)
+
+@()(implicit request: Request[_], messages: Messages)
+
+@layout(
+    pageTitle    = titleNoForm(title = "cwf1.businessActivitiesHelp.title", serviceName = "service.cwf1.name"),
+    showBackLink = false
+) {
+
+    @h1("cwf1.businessActivitiesHelp.heading")
+    @h2("cwf1.businessActivitiesHelp.contents")
+
+    <ul class="govuk-list">
+        <li><a class="govuk-link" href="#cis">
+            @messages("cwf1.businessActivitiesHelp.contents.cis.linkText")
+        </a></li>
+        <li><a class="govuk-link" href="#share-fishermen">
+            @messages("cwf1.businessActivitiesHelp.contents.shareFishermen.linkText")
+        </a></li>
+        <li><a class="govuk-link" href="#land-and-property">
+            @messages("cwf1.businessActivitiesHelp.contents.landAndProperty.linkText")
+        </a></li>
+        <li><a class="govuk-link" href="#lloyds-underwriter">
+            @messages("cwf1.businessActivitiesHelp.contents.lloydsUnderwriter.linkText")
+        </a></li>
+        <li><a class="govuk-link" href="#directors">
+            @messages("cwf1.businessActivitiesHelp.contents.directors.linkText")
+        </a></li>
+        <li><a class="govuk-link" href="#examiners">
+            @messages("cwf1.businessActivitiesHelp.contents.examiners.linkText")
+        </a></li>
+        <li><a class="govuk-link" href="#minister-of-religion">
+            @messages("cwf1.businessActivitiesHelp.contents.ministerOfReligion.linkText")
+        </a></li>
+        <li><a class="govuk-link" href="#investment">
+            @messages("cwf1.businessActivitiesHelp.contents.investment.linkText")
+        </a></li>
+    </ul>
+
+    <h2 class="govuk-heading-m" id="cis">
+        @messages("cwf1.businessActivitiesHelp.cis.heading")
+    </h2>
+    @p("cwf1.businessActivitiesHelp.cis.content")
+
+    <h2 class="govuk-heading-m" id="share-fishermen">
+        @messages("cwf1.businessActivitiesHelp.shareFishermen.heading")
+    </h2>
+    @p("cwf1.businessActivitiesHelp.shareFishermen.content")
+
+    <h2 class="govuk-heading-m" id="land-and-property">
+        @messages("cwf1.businessActivitiesHelp.landAndProperty.heading")
+    </h2>
+    @p("cwf1.businessActivitiesHelp.landAndProperty.content.p1")
+    @linkWithParagraph(
+    "cwf1.businessActivitiesHelp.landAndProperty.content.p2",
+    appConfig.supplementaryPages,
+    "cwf1.businessActivitiesHelp.landAndProperty.linkText",
+    )
+    @p("cwf1.businessActivitiesHelp.landAndProperty.content.p3")
+
+    <h2 class="govuk-heading-m" id="lloyds-underwriter">
+        @messages("cwf1.businessActivitiesHelp.lloydsUnderwriter.heading")
+    </h2>
+    @p("cwf1.businessActivitiesHelp.lloydsUnderwriter.content.p1")
+    @p("cwf1.businessActivitiesHelp.lloydsUnderwriter.content.p2")
+    @p("cwf1.businessActivitiesHelp.lloydsUnderwriter.content.p3")
+
+    <h2 class="govuk-heading-m" id="directors">
+        @messages("cwf1.businessActivitiesHelp.directors.heading")
+    </h2>
+    @p("cwf1.businessActivitiesHelp.directors.content.p1")
+    @p("cwf1.businessActivitiesHelp.directors.content.p2")
+    @linkWithParagraph(
+    "cwf1.businessActivitiesHelp.directors.content.p3",
+    controllers.sa1.routes.StartController.onPageLoad().url,
+    "cwf1.businessActivitiesHelp.directors.content.linkText"
+    )
+
+    <h2 class="govuk-heading-m" id="examiners">
+        @messages("cwf1.businessActivitiesHelp.examiners.heading")
+    </h2>
+    @p("cwf1.businessActivitiesHelp.examiners.content.p1")
+
+    @bulletList(Seq(
+    "cwf1.businessActivitiesHelp.examiners.content.b1",
+    "cwf1.businessActivitiesHelp.examiners.content.b2",
+    "cwf1.businessActivitiesHelp.examiners.content.b3",
+    "cwf1.businessActivitiesHelp.examiners.content.b4"
+    ))
+    @p("cwf1.businessActivitiesHelp.examiners.content.p2")
+    @p("cwf1.businessActivitiesHelp.examiners.content.p3")
+    @linkWithParagraph(
+    "cwf1.businessActivitiesHelp.examiners.content.p4",
+    controllers.sa1.routes.StartController.onPageLoad().url,
+    "cwf1.businessActivitiesHelp.examiners.content.linkText"
+    )
+
+    <h2 class="govuk-heading-m" id="minister-of-religion">
+        @messages("cwf1.businessActivitiesHelp.ministerOfReligion.heading")
+    </h2>
+    @p("cwf1.businessActivitiesHelp.ministerOfReligion.content.p1")
+    @p("cwf1.businessActivitiesHelp.ministerOfReligion.content.p2")
+    @linkWithParagraph(
+    "cwf1.businessActivitiesHelp.ministerOfReligion.content.p3",
+    appConfig.supplementaryPages,
+    "cwf1.businessActivitiesHelp.ministerOfReligion.content.linkText"
+    )
+
+    <h2 class="govuk-heading-m" id="investment">
+        @messages("cwf1.businessActivitiesHelp.investment.heading")
+    </h2>
+    @p("cwf1.businessActivitiesHelp.investment.content.p1")
+    @p("cwf1.businessActivitiesHelp.investment.content.p2")
+    @p("cwf1.businessActivitiesHelp.investment.content.p3")
+    @p("cwf1.businessActivitiesHelp.investment.content.p4")
+    @linkWithParagraph(
+    "cwf1.businessActivitiesHelp.investment.content.p5",
+    appConfig.supplementaryPages,
+    "cwf1.businessActivitiesHelp.investment.content.linkText"
+    )
+
+}
+
+
