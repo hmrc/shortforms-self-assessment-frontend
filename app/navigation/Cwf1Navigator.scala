@@ -44,7 +44,7 @@ class Cwf1Navigator @Inject() () extends Navigator {
     case AgentDetailsPage                       =>
       ua =>
         controllers.cwf1.routes.AddressLookupController
-          .start(AddressType.Agent,ua.id) // TODO: Redirect to Country of Territory of Agent's Address Page //check in sa1
+          .start(AddressType.Agent,ua.id)
     case HaveYouRegisteredForSelfAssessmentPage =>
       ua =>
         ua.get(HaveYouRegisteredForSelfAssessmentPage) match {
@@ -77,8 +77,8 @@ class Cwf1Navigator @Inject() () extends Navigator {
       ua => controllers.cwf1.routes.NameController.onPageLoad(ua.id, NormalMode)
     case HaveYouComeFromNonEuCountryPage        =>
       ua =>
-        controllers.cwf1.routes.HaveYouComeFromNonEuCountryController
-          .onPageLoad(ua.id, NormalMode) // TODO Business name controller
+        controllers.cwf1.routes.DoYouHaveABusinessNameController
+          .onPageLoad(ua.id, NormalMode)
     case NamePage                               =>
       ua => controllers.cwf1.routes.DoYouHaveAPreviousLastNameController.onPageLoad(ua.id, NormalMode)
     case MoveAddressPage                        =>
@@ -87,7 +87,7 @@ class Cwf1Navigator @Inject() () extends Navigator {
           case Some(moveDate) if !LocalDate.parse(moveDate.toString).isBefore(LocalDate.now().minusYears(3)) =>
             controllers.cwf1.routes.AddressLookupController.start(AddressType.PreviousHome,ua.id)
           case Some(moveDate)                                                                                =>
-            controllers.cwf1.routes.EnterUTRController // TODO change to uk resident controller
+            controllers.cwf1.routes.AreYouUkResidentController
               .onPageLoad(ua.id, NormalMode)
           case _                                                                                             =>
             controllers.cwf1.routes.StartController.onPageLoad()
@@ -99,28 +99,44 @@ class Cwf1Navigator @Inject() () extends Navigator {
             controllers.cwf1.routes.DoYouHaveABusinessNameController
               .onPageLoad(ua.id, NormalMode) // TODO change to enter business name
           case Some(false) =>
-            controllers.cwf1.routes.DoYouHaveABusinessNameController
-              .onPageLoad(ua.id, NormalMode) // TODO change to self employed work
+            controllers.cwf1.routes.SelfEmployedWorkController
+              .onPageLoad(ua.id, NormalMode)
           case _           =>
             controllers.cwf1.routes.StartController.onPageLoad()
         }
     case ContactDetailsPage                     =>
       ua =>
         controllers.cwf1.routes.AddressLookupController
-          .start(AddressType.Home,ua.id) // TODO: Redirect to Country of Territory of Home Address Page
+          .start(AddressType.Home,ua.id)
+    case SelfEmployedWorkPage            =>
+      ua => controllers.cwf1.routes.SelfEmploymentStartDateController.onPageLoad(ua.id, NormalMode)
     case SelfEmploymentStartDatePage            =>
-      ua => controllers.cwf1.routes.SelfEmploymentStartDateController.onPageLoad(ua.id, NormalMode) // TODO
+      ua => controllers.cwf1.routes.SelfEmploymentStartDateController.onPageLoad(ua.id, NormalMode) //TODO business activities page
     case AreYouUkResidentPage                   =>
       ua =>
         ua.get(AreYouUkResidentPage) match {
           case Some(true)  =>
             controllers.cwf1.routes.DoYouHaveABusinessNameController.onPageLoad(ua.id, NormalMode)
           case Some(false) =>
-            // TODO: Redirect to Have You Come From A Non EU page
-            controllers.cwf1.routes.AreYouUkResidentController.onPageLoad(ua.id, NormalMode)
+            controllers.cwf1.routes.HaveYouComeFromNonEuCountryController.onPageLoad(ua.id, NormalMode)
           case _           =>
             controllers.cwf1.routes.StartController.onPageLoad()
         }
+    case AgentAddressPage =>
+      ua =>
+      controllers.cwf1.routes.HaveYouRegisteredForSelfAssessmentController.onPageLoad(ua.id, NormalMode) //TODO NI NUMBER
+    case HomeAddressPage =>
+      ua =>
+        controllers.cwf1.routes.MoveAddressController.onPageLoad(ua.id, NormalMode)
+    case PreviousHomeAddressPage =>
+      ua =>
+        controllers.cwf1.routes.AreYouUkResidentController.onPageLoad(ua.id, NormalMode)
+    case BusinessAddressPage =>
+      ua =>
+        controllers.cwf1.routes.DoYouHaveABusinessNameController.onPageLoad(ua.id, NormalMode) //TODO do you work for another person/firm
+    case PersonOrFirmAddressPage =>
+      ua =>
+        controllers.cwf1.routes.DoYouHaveABusinessNameController.onPageLoad(ua.id, NormalMode) //TODO CYA
     case BusinessActivitiesPage                 =>
       ua =>
         controllers.cwf1.routes.BusinessActivitiesController

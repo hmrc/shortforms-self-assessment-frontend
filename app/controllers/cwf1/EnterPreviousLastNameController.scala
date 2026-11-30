@@ -59,7 +59,7 @@ class EnterPreviousLastNameController @Inject() (
             for {
               updatedAnswers <- Future.fromTry(request.userAnswers.set(EnterPreviousLastNamePage, value))
               _              <- sessionRepository.set(updatedAnswers)
-            } yield Redirect(controllers.cwf1.routes.EnterPreviousLastNameController.onPageLoad(journeyId, mode).url)
+            } yield Redirect(navigator.nextPage(EnterPreviousLastNamePage, mode, updatedAnswers))
         )
   }
 }
