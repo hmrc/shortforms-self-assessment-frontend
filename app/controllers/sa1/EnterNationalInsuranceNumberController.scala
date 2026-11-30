@@ -74,7 +74,7 @@ class EnterNationalInsuranceNumberController @Inject() (
                 case _ =>
                   BadRequest(
                     view(
-                      form.fill(value).withError("value", "sa1.enterNationalInsuranceNumber.ninoCheck.invalid"),
+                      form.fill(value).withError("value", "sa1.businessActivities.ninoCheck.invalid"),
                       journeyId,
                       mode
                     )
