@@ -26,49 +26,35 @@ import models.NormalMode
 
 class AreYouUkResidentViewSpec extends SpecBase with GuiceOneAppPerSuite {
 
-  private val form = new AreYouUkResidentFormProvider()()
+  private val form    = new AreYouUkResidentFormProvider()()
+  private val view    = app.injector.instanceOf[AreYouUkResidentView]
+  private val request = FakeRequest()
+  private val msgs    = messages(app)
 
   "AreYouUkResidentView" - {
     "must render the page title and main heading" in {
-
-      val view    = app.injector.instanceOf[AreYouUkResidentView]
-      val request = FakeRequest()
-      val msgs    = messages(app)
-
       val doc =
         Jsoup.parse(
           view(form, userAnswersId, NormalMode)(request, msgs).body
         )
 
       doc.title() must include(msgs("cwf1.areYouUkResident.title"))
-
       doc.select("h1").size() mustEqual 1
       doc.select("h1").text() mustEqual msgs("cwf1.areYouUkResident.heading")
     }
 
     "must render yes and no radio buttons" in {
-
-      val view    = app.injector.instanceOf[AreYouUkResidentView]
-      val request = FakeRequest()
-      val msgs    = messages(app)
-
       val doc =
         Jsoup.parse(
           view(form, userAnswersId, NormalMode)(request, msgs).body
         )
 
       doc.select("input[type=radio]").size() mustEqual 2
-
       doc.getElementById("value").attr("value") mustEqual "true"
       doc.getElementById("value-2").attr("value") mustEqual "false"
     }
 
     "must render the continue button" in {
-
-      val view    = app.injector.instanceOf[AreYouUkResidentView]
-      val request = FakeRequest()
-      val msgs    = messages(app)
-
       val doc =
         Jsoup.parse(
           view(form, userAnswersId, NormalMode)(request, msgs).body
@@ -78,11 +64,6 @@ class AreYouUkResidentViewSpec extends SpecBase with GuiceOneAppPerSuite {
     }
 
     "must render an error summary when the form contains errors" in {
-
-      val view    = app.injector.instanceOf[AreYouUkResidentView]
-      val request = FakeRequest()
-      val msgs    = messages(app)
-
       val formWithErrors =
         form.bind(Map("value" -> ""))
 
