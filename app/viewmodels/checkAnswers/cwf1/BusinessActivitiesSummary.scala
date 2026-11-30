@@ -25,27 +25,30 @@ import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryListRow
 import viewmodels.govuk.summarylist.*
 import viewmodels.implicits.*
 
-object BusinessActivitiesSummary  {
+object BusinessActivitiesSummary {
 
   def row(answerss: UserAnswers)(implicit messages: Messages): Seq[SummaryListRow] =
-    answerss.get(BusinessActivitiesPage).toSeq.map {
-      answers =>
-        val value = ValueViewModel(
-          HtmlContent(
-            answers.map {
-              answer => HtmlFormat.escape(messages(s"cwf1.businessActivities.$answer")).toString
+    answerss.get(BusinessActivitiesPage).toSeq.map { answers =>
+      val value = ValueViewModel(
+        HtmlContent(
+          answers
+            .map { answer =>
+              HtmlFormat.escape(messages(s"cwf1.businessActivities.$answer")).toString
             }
             .mkString(",<br>")
-          )
         )
+      )
 
-        SummaryListRowViewModel(
-          key     = "cwf1.businessActivities.checkYourAnswersLabel",
-          value   = value,
-          actions = Seq(
-            ActionItemViewModel("site.change", controllers.cwf1.routes.BusinessActivitiesController.onPageLoad(answerss.id, CheckMode).url)
-              .withVisuallyHiddenText(messages("cwf1.businessActivities.change.hidden"))
+      SummaryListRowViewModel(
+        key = "cwf1.businessActivities.checkYourAnswersLabel",
+        value = value,
+        actions = Seq(
+          ActionItemViewModel(
+            "site.change",
+            controllers.cwf1.routes.BusinessActivitiesController.onPageLoad(answerss.id, CheckMode).url
           )
+            .withVisuallyHiddenText(messages("cwf1.businessActivities.change.hidden"))
         )
+      )
     }
 }

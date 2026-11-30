@@ -45,7 +45,8 @@ class BusinessActivitiesControllerSpec extends SpecBase with MockitoSugar {
   "BusinessActivities Controller" - {
 
     "must populate the view correctly onPageLoad when the question has previously been answered" in new Setup {
-      override protected val userAnswers: UserAnswers = emptyUserAnswers.set(BusinessActivitiesPage, answer).success.value
+      override protected val userAnswers: UserAnswers =
+        emptyUserAnswers.set(BusinessActivitiesPage, answer).success.value
 
       private val result = controller.onPageLoad(userAnswersId, NormalMode)(FakeRequest(GET, businessActivitiesRoute))
 
@@ -77,7 +78,7 @@ class BusinessActivitiesControllerSpec extends SpecBase with MockitoSugar {
           "value[0]" -> BusinessActivities.Director.toString,
           "value[1]" -> BusinessActivities.Other.toString
         )
-      private val result = controller.onSubmit(userAnswersId, NormalMode)(request)
+      private val result  = controller.onSubmit(userAnswersId, NormalMode)(request)
 
       status(result) mustEqual BAD_REQUEST
       contentAsString(result) mustEqual mockContent
@@ -88,7 +89,7 @@ class BusinessActivitiesControllerSpec extends SpecBase with MockitoSugar {
       private val request = FakeRequest(POST, businessActivitiesRoute)
         .withFormUrlEncodedBody("value[0]" -> "invalid value")
 
-      private val result = controller.onSubmit(userAnswersId, NormalMode)(request)
+      private val result    = controller.onSubmit(userAnswersId, NormalMode)(request)
       private val boundForm = form.bind(Map("value[0]" -> "invalid value"))
 
       status(result) mustEqual BAD_REQUEST
@@ -100,16 +101,16 @@ class BusinessActivitiesControllerSpec extends SpecBase with MockitoSugar {
   }
 
   private class Setup {
-    protected val userAnswers: UserAnswers = emptyUserAnswers
+    protected val userAnswers: UserAnswers        = emptyUserAnswers
     protected val answer: Set[BusinessActivities] = Set(BusinessActivities.Director, BusinessActivities.Director)
 
     protected val mockSessionRepository: SessionRepository = mock
-    protected val mockNavigator: Cwf1Navigator = mock
-    protected val mockView: BusinessActivitiesView = mock
-    protected val mockContent = "BusinessActivitiesView"
+    protected val mockNavigator: Cwf1Navigator             = mock
+    protected val mockView: BusinessActivitiesView         = mock
+    protected val mockContent                              = "BusinessActivitiesView"
 
     private val formProvider = new BusinessActivitiesFormProvider()
-    protected val form = formProvider()
+    protected val form       = formProvider()
 
     when(mockView(any(), any(), any())(any(), any())) thenReturn Html(mockContent)
 

@@ -24,7 +24,7 @@ import viewmodels.govuk.checkbox.*
 
 sealed trait BusinessActivities
 
-object BusinessActivities extends Enumerable.Implicits {  
+object BusinessActivities extends Enumerable.Implicits {
   case object Subcontractor extends WithName("subcontractor") with BusinessActivities
   case object Fisherman extends WithName("fisherman") with BusinessActivities
   case object LandAndProperty extends WithName("landAndProperty") with BusinessActivities
@@ -44,18 +44,17 @@ object BusinessActivities extends Enumerable.Implicits {
     Examiner,
     MinisterOfReligion,
     WorkInInvestment,
-    Other    
+    Other
   )
 
   def checkboxItems(implicit messages: Messages): Seq[CheckboxItem] =
-    values.zipWithIndex.map {
-      case (value, index) =>
-        CheckboxItemViewModel(
-          content = Text(messages(s"cwf1.businessActivities.${value.toString}")),
-          fieldId = "value",
-          index   = index,
-          value   = value.toString
-        )
+    values.zipWithIndex.map { case (value, index) =>
+      CheckboxItemViewModel(
+        content = Text(messages(s"cwf1.businessActivities.${value.toString}")),
+        fieldId = "value",
+        index = index,
+        value = value.toString
+      )
     }
 
   implicit val enumerable: Enumerable[BusinessActivities] =

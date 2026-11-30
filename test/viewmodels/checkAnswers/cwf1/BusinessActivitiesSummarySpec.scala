@@ -36,11 +36,11 @@ class BusinessActivitiesSummarySpec extends SpecBase {
     }
 
     "must return a populated row when the previous last name answer exists" in {
-      val businessActivities: Set[BusinessActivities] = Set(BusinessActivities.Director,BusinessActivities.Examiner)
+      val businessActivities: Set[BusinessActivities] = Set(BusinessActivities.Director, BusinessActivities.Examiner)
 
       val userAnswers =
         emptyUserAnswers
-          .set(BusinessActivitiesPage,businessActivities)
+          .set(BusinessActivitiesPage, businessActivities)
           .success
           .value
 
@@ -49,7 +49,6 @@ class BusinessActivitiesSummarySpec extends SpecBase {
 
       rows.head.value.content.asHtml.toString must include(msgs("cwf1.businessActivities.director"))
       rows.head.value.content.asHtml.toString must include(msgs("cwf1.businessActivities.examiner"))
-
 
       rows.head.actions.value.items.head.content.asHtml.toString must include(msgs("site.change"))
 

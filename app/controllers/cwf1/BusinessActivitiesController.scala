@@ -29,52 +29,48 @@ import views.html.cwf1.BusinessActivitiesView
 import javax.inject.Inject
 import scala.concurrent.Future
 
-class BusinessActivitiesController @Inject()(
-                                              val controllerComponents: AppControllerComponents,
-                                        sessionRepository: SessionRepository,
-                                        navigator: Cwf1Navigator,
-                                        formProvider: BusinessActivitiesFormProvider,
-                                        view: BusinessActivitiesView
-                                      )extends AppController {
+class BusinessActivitiesController @Inject() (
+  val controllerComponents: AppControllerComponents,
+  sessionRepository: SessionRepository,
+  navigator: Cwf1Navigator,
+  formProvider: BusinessActivitiesFormProvider,
+  view: BusinessActivitiesView
+) extends AppController {
 
   val form = formProvider()
 
-  def onPageLoad(journeyId: String, mode: Mode): Action[AnyContent] = CWF1DataAction(journeyId) {
-    implicit request =>
+  def onPageLoad(journeyId: String, mode: Mode): Action[AnyContent] = CWF1DataAction(journeyId) { implicit request =>
 
-      val preparedForm = request.userAnswers.get(BusinessActivitiesPage) match {
-        case None => form
-        case Some(value) => form.fill(value)
-      }
+    val preparedForm = request.userAnswers.get(BusinessActivitiesPage) match {
+      case None        => form
+      case Some(value) => form.fill(value)
+    }
 
-      Ok(view(preparedForm, journeyId, mode))
+    Ok(view(preparedForm, journeyId, mode))
   }
 
   def onSubmit(journeyId: String, mode: Mode): Action[AnyContent] = CWF1DataAction(journeyId).async {
     implicit request =>
-
-      form.bindFromRequest().fold(
-        formWithErrors =>
-          Future.successful(BadRequest(view(formWithErrors, journeyId, mode))),
-
-        value =>
-          for {
-            updatedAnswers <- Future.fromTry(request.userAnswers.set(BusinessActivitiesPage, value))
-          } yield {
-            if (value.contains(BusinessActivities.Other) && value.size > 1) {
-              BadRequest(
-                view(
-                  form.fill(value).withError("value", "cwf1.businessActivities.error.invalidSelection"),
-                  journeyId,
-                  mode
+      form
+        .bindFromRequest()
+        .fold(
+          formWithErrors => Future.successful(BadRequest(view(formWithErrors, journeyId, mode))),
+          value =>
+            for {
+              updatedAnswers <- Future.fromTry(request.userAnswers.set(BusinessActivitiesPage, value))
+            } yield
+              if (value.contains(BusinessActivities.Other) && value.size > 1) {
+                BadRequest(
+                  view(
+                    form.fill(value).withError("value", "cwf1.businessActivities.error.invalidSelection"),
+                    journeyId,
+                    mode
+                  )
                 )
-              )
-            }
-            else {
-              sessionRepository.set(updatedAnswers)
-              Redirect(navigator.nextPage(BusinessActivitiesPage, mode, updatedAnswers))
-            }
-          }
-      )
+              } else {
+                sessionRepository.set(updatedAnswers)
+                Redirect(navigator.nextPage(BusinessActivitiesPage, mode, updatedAnswers))
+              }
+        )
   }
 }

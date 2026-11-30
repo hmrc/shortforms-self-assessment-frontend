@@ -26,13 +26,13 @@ class BusinessActivitiesFormProviderSpec extends CheckboxFieldBehaviours {
 
   ".value" - {
 
-    val fieldName = "value"
+    val fieldName   = "value"
     val requiredKey = "cwf1.businessActivities.error.required"
 
     behave like checkboxField[BusinessActivities](
       form,
       fieldName,
-      validValues  = BusinessActivities.values,
+      validValues = BusinessActivities.values,
       invalidError = FormError(s"$fieldName[0]", "error.invalid")
     )
 
