@@ -27,11 +27,11 @@ import viewmodels.implicits.*
 
 object BusinessActivitiesSummary {
 
-  def row(answerss: UserAnswers)(implicit messages: Messages): Seq[SummaryListRow] =
-    answerss.get(BusinessActivitiesPage).toSeq.map { answers =>
+  def row(answers: UserAnswers)(implicit messages: Messages): Seq[SummaryListRow] =
+    answers.get(BusinessActivitiesPage).toSeq.map { answer =>
       val value = ValueViewModel(
         HtmlContent(
-          answers
+          answer
             .map { answer =>
               HtmlFormat.escape(messages(s"cwf1.businessActivities.$answer")).toString
             }
@@ -45,7 +45,7 @@ object BusinessActivitiesSummary {
         actions = Seq(
           ActionItemViewModel(
             "site.change",
-            controllers.cwf1.routes.BusinessActivitiesController.onPageLoad(answerss.id, CheckMode).url
+            controllers.cwf1.routes.BusinessActivitiesController.onPageLoad(answers.id, CheckMode).url
           )
             .withVisuallyHiddenText(messages("cwf1.businessActivities.change.hidden"))
         )

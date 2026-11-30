@@ -53,5 +53,15 @@ class BusinessActivitiesFormProviderSpec extends CheckboxFieldBehaviours {
       result.get mustEqual Set(BusinessActivities.Director, BusinessActivities.Examiner)
       result.errors mustBe empty
     }
+
+    "must return error while empty selection of values" in {
+
+      val data = Map.empty[String, String]
+
+      val result = form.bind(data)
+
+      result.errors mustEqual Seq(FormError("value", requiredKey))
+
+    }
   }
 }

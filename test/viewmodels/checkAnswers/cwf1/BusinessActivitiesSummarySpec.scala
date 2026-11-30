@@ -19,6 +19,7 @@ package viewmodels.checkAnswers.cwf1
 import base.SpecBase
 import models.cwf1.BusinessActivities
 import models.CheckMode
+import org.scalatest.LoneElement.convertToCollectionLoneElementWrapper
 import pages.cwf1.BusinessActivitiesPage
 import play.api.test.Helpers.stubMessages
 
@@ -45,18 +46,18 @@ class BusinessActivitiesSummarySpec extends SpecBase {
           .value
 
       val rows =
-        BusinessActivitiesSummary.row(userAnswers)(msgs)
+        BusinessActivitiesSummary.row(userAnswers)(msgs).loneElement
 
-      rows.head.value.content.asHtml.toString must include(msgs("cwf1.businessActivities.director"))
-      rows.head.value.content.asHtml.toString must include(msgs("cwf1.businessActivities.examiner"))
+      rows.value.content.asHtml.toString must include(msgs("cwf1.businessActivities.director"))
+      rows.value.content.asHtml.toString must include(msgs("cwf1.businessActivities.examiner"))
 
-      rows.head.actions.value.items.head.content.asHtml.toString must include(msgs("site.change"))
+      rows.actions.value.items.head.content.asHtml.toString must include(msgs("site.change"))
 
       val expectedUrl =
         controllers.cwf1.routes.BusinessActivitiesController
           .onPageLoad(userAnswersId, CheckMode)
           .url
-      rows.head.actions.value.items.head.href mustBe expectedUrl
+      rows.actions.value.items.head.href mustBe expectedUrl
 
     }
   }

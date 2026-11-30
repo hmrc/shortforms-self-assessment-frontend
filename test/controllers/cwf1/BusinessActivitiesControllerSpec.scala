@@ -48,7 +48,7 @@ class BusinessActivitiesControllerSpec extends SpecBase with MockitoSugar {
       override protected val userAnswers: UserAnswers =
         emptyUserAnswers.set(BusinessActivitiesPage, answer).success.value
 
-      private val result = controller.onPageLoad(userAnswersId, NormalMode)(FakeRequest(GET, businessActivitiesRoute))
+      private val result = controller.onPageLoad(userAnswersId, NormalMode)(FakeRequest())
 
       status(result) mustEqual OK
       contentAsString(result) mustEqual mockContent

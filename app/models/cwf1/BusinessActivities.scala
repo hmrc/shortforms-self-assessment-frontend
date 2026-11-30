@@ -47,8 +47,8 @@ object BusinessActivities extends Enumerable.Implicits {
     Other
   )
 
-  def checkboxItems(implicit messages: Messages): Seq[CheckboxItem] =
-    values.zipWithIndex.map { case (value, index) =>
+  def checkboxItems(implicit messages: Messages): Seq[CheckboxItem] = {
+    val items = values.zipWithIndex.map { case (value, index) =>
       CheckboxItemViewModel(
         content = Text(messages(s"cwf1.businessActivities.${value.toString}")),
         fieldId = "value",
@@ -56,6 +56,8 @@ object BusinessActivities extends Enumerable.Implicits {
         value = value.toString
       )
     }
+    items.init :+ CheckboxItem(divider = Some(messages("site.or"))) :+ items.last
+  }
 
   implicit val enumerable: Enumerable[BusinessActivities] =
     Enumerable(values.map(v => v.toString -> v): _*)
