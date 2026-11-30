@@ -475,6 +475,20 @@ cwf1.previousHomeAddress.select.title = Choose your previous home address
 cwf1.previousHomeAddress.confirm.title = Review your previous home address
 cwf1.previousHomeAddress.enterManually = Enter your previous home address manually
 
+cwf1.businessAddress.countryPicker.title = What is the country or territory of your business address?
+cwf1.businessAddress.lookup.title = Search for your business address
+cwf1.businessAddress.edit.title = What is your business address?
+cwf1.businessAddress.select.title = Choose your business address
+cwf1.businessAddress.confirm.title = Review your business address
+cwf1.businessAddress.enterManually = Enter your business address manually
+
+cwf1.personOrFirmAddress.countryPicker.title = What is the country or territory of the person or firm’s address?
+cwf1.personOrFirmAddress.lookup.title = Search for the person or firm’s address
+cwf1.personOrFirmAddress.edit.title = What is the person or firm’s address?
+cwf1.personOrFirmAddress.select.title = Choose the person or firm’s address
+cwf1.personOrFirmAddress.confirm.title = Review the person or firm’s address
+cwf1.personOrFirmAddress.enterManually = Enter the person or firm’s address manually
+
 cwf1.enterNino.title = What is your National Insurance number?
 cwf1.enterNino.heading = What is your National Insurance number?
 cwf1.enterNino.hint = It’s on your National Insurance card, benefit letter, payslip or P60 – for example, ‘QQ 12 34 56 C’

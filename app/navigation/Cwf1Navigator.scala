@@ -17,6 +17,7 @@
 package navigation
 
 import models.*
+import models.cwf1.AddressType
 import pages.*
 import pages.cwf1.*
 import play.api.mvc.Call
@@ -42,8 +43,8 @@ class Cwf1Navigator @Inject() () extends Navigator {
         }
     case AgentDetailsPage                       =>
       ua =>
-        controllers.cwf1.routes.AgentDetailsController
-          .onPageLoad(ua.id, NormalMode) // TODO: Redirect to Country of Territory of Agent's Address Page
+        controllers.cwf1.routes.AddressLookupController
+          .start(AddressType.Agent,ua.id) // TODO: Redirect to Country of Territory of Agent's Address Page //check in sa1
     case HaveYouRegisteredForSelfAssessmentPage =>
       ua =>
         ua.get(HaveYouRegisteredForSelfAssessmentPage) match {
@@ -60,7 +61,7 @@ class Cwf1Navigator @Inject() () extends Navigator {
       ua =>
         ua.get(DoYouHaveAPreviousLastNamePage) match {
           case Some(true)  =>
-            controllers.cwf1.routes.DoYouHaveAPreviousLastNameController
+            controllers.cwf1.routes.EnterPreviousLastNameController
               .onPageLoad(ua.id, NormalMode)
           case Some(false) =>
             controllers.cwf1.routes.DateOfBirthController
@@ -68,6 +69,10 @@ class Cwf1Navigator @Inject() () extends Navigator {
           case _           =>
             controllers.cwf1.routes.StartController.onPageLoad()
         }
+    case EnterPreviousLastNamePage =>
+      ua => controllers.cwf1.routes.DateOfBirthController.onPageLoad(ua.id, NormalMode)
+    case DateOfBirthPage =>
+      ua => controllers.cwf1.routes.ContactDetailsController.onPageLoad(ua.id, NormalMode)
     case EnterUTRPage                           =>
       ua => controllers.cwf1.routes.NameController.onPageLoad(ua.id, NormalMode)
     case HaveYouComeFromNonEuCountryPage        =>
@@ -80,8 +85,7 @@ class Cwf1Navigator @Inject() () extends Navigator {
       ua =>
         ua.get(MoveAddressPage) match {
           case Some(moveDate) if !LocalDate.parse(moveDate.toString).isBefore(LocalDate.now().minusYears(3)) =>
-            controllers.cwf1.routes.AreYouAnAgentController // TODO change to previous address
-              .onPageLoad(ua.id, NormalMode)
+            controllers.cwf1.routes.AddressLookupController.start(AddressType.PreviousHome,ua.id)
           case Some(moveDate)                                                                                =>
             controllers.cwf1.routes.EnterUTRController // TODO change to uk resident controller
               .onPageLoad(ua.id, NormalMode)
@@ -102,8 +106,8 @@ class Cwf1Navigator @Inject() () extends Navigator {
         }
     case ContactDetailsPage                     =>
       ua =>
-        controllers.cwf1.routes.ContactDetailsController
-          .onPageLoad(ua.id, NormalMode) // TODO: Redirect to Country of Territory of Home Address Page
+        controllers.cwf1.routes.AddressLookupController
+          .start(AddressType.Home,ua.id) // TODO: Redirect to Country of Territory of Home Address Page
     case SelfEmploymentStartDatePage            =>
       ua => controllers.cwf1.routes.SelfEmploymentStartDateController.onPageLoad(ua.id, NormalMode) // TODO
     case AreYouUkResidentPage                   =>
