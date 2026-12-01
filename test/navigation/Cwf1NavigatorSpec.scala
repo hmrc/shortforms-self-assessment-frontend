@@ -19,7 +19,7 @@ package navigation
 import base.SpecBase
 import models.*
 import models.address.{AddressDetails, ConfirmedAddress, Country}
-import models.cwf1.{AddressType, Name}
+import models.cwf1.{AddressType, AgentDetails, Name}
 import pages.*
 import pages.cwf1.*
 
@@ -64,11 +64,11 @@ class Cwf1NavigatorSpec extends SpecBase {
             AreYouAnAgentPage,
             NormalMode,
             userAnswers
-          ) mustBe controllers.cwf1.routes.AreYouAnAgentController
+          ) mustBe controllers.cwf1.routes.EnterNiNumberController
             .onPageLoad(
               journeyId = userAnswersId,
               mode = NormalMode
-            ) // TODO must change controller to route NINO controller
+            )
         }
 
         "must go from authorised agent to Index when answer is empty" in {
@@ -257,7 +257,7 @@ class Cwf1NavigatorSpec extends SpecBase {
           val userAnswers = emptyUserAnswers.set(AgentAddressPage, confirmed).success.value
 
           navigator.nextPage(AgentAddressPage, NormalMode, userAnswers) mustBe
-            controllers.cwf1.routes.HaveYouRegisteredForSelfAssessmentController
+            controllers.cwf1.routes.EnterNiNumberController
               .onPageLoad(userAnswersId, NormalMode) // TODO change to NI Number
         }
       }
@@ -319,9 +319,9 @@ class Cwf1NavigatorSpec extends SpecBase {
             .set(AreYouAnAgentPage, true)
             .success
             .value
-          // .set(AuthorisedAgentPage, true) //TODO must change page to AgentDetails page post agent details page available
-          // .success
-          // .value
+            .set(AgentDetailsPage, AgentDetails("Jon", Some("12343445")))
+            .success
+            .value
 
           navigator.nextPage(AreYouAnAgentPage, CheckMode, userAnswers) mustBe
             controllers.cwf1.routes.AreYouAnAgentController
@@ -336,7 +336,7 @@ class Cwf1NavigatorSpec extends SpecBase {
 
           navigator.nextPage(AreYouAnAgentPage, CheckMode, userAnswers) mustBe
             controllers.cwf1.routes.AreYouAnAgentController
-              .onPageLoad(userAnswersId, CheckMode) // TODO make change controller to route NINO page
+              .onPageLoad(userAnswersId, CheckMode)
         }
 
         "must go to Check Your Answers when no is selected and NINO already exists" in {
@@ -344,9 +344,9 @@ class Cwf1NavigatorSpec extends SpecBase {
             .set(AreYouAnAgentPage, false)
             .success
             .value
-          /// .set(NiNOPage, "Nino") //TODO must change page to NINO page post NINO page available
-          // .success
-          // .value
+            .set(EnterNiNumberPage, "123456789")
+            .success
+            .value
 
           navigator.nextPage(AreYouAnAgentPage, CheckMode, userAnswers) mustBe
             controllers.cwf1.routes.AreYouAnAgentController

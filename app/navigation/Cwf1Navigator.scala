@@ -36,8 +36,8 @@ class Cwf1Navigator @Inject() () extends Navigator {
             controllers.cwf1.routes.AgentDetailsController
               .onPageLoad(ua.id, NormalMode)
           case Some(false) =>
-            controllers.cwf1.routes.AreYouAnAgentController
-              .onPageLoad(ua.id, NormalMode) // TODO: make change controller for NI Number Page
+            controllers.cwf1.routes.EnterNiNumberController
+              .onPageLoad(ua.id, NormalMode)
           case _           =>
             controllers.cwf1.routes.StartController.onPageLoad()
         }
@@ -125,9 +125,7 @@ class Cwf1Navigator @Inject() () extends Navigator {
             controllers.cwf1.routes.StartController.onPageLoad()
         }
     case AgentAddressPage                       =>
-      ua =>
-        controllers.cwf1.routes.HaveYouRegisteredForSelfAssessmentController
-          .onPageLoad(ua.id, NormalMode) // TODO NI NUMBER
+      ua => controllers.cwf1.routes.EnterNiNumberController.onPageLoad(ua.id, NormalMode)
     case HomeAddressPage                        =>
       ua => controllers.cwf1.routes.MoveAddressController.onPageLoad(ua.id, NormalMode)
     case PreviousHomeAddressPage                =>
