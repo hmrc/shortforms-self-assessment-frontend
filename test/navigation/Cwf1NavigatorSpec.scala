@@ -245,6 +245,29 @@ class Cwf1NavigatorSpec extends SpecBase {
             controllers.cwf1.routes.StartController.onPageLoad()
         }
       }
+
+      "when do you work for another person or firm page" - {
+        "must go to name of the person or firm page when answer is 'yes'" in {
+          val userAnswers = emptyUserAnswers.set(DoYouWorkForAnotherPersonOrFirmPage, true).success.value
+
+          navigator.nextPage(DoYouWorkForAnotherPersonOrFirmPage, NormalMode, userAnswers) mustBe
+            controllers.cwf1.routes.DoYouWorkForAnotherPersonOrFirmController
+              .onPageLoad(userAnswersId, NormalMode) // TODO change to name of the person or firm page
+        }
+
+        "must go to the next page in the journey when answer is 'no'" in {
+          val userAnswers = emptyUserAnswers.set(DoYouWorkForAnotherPersonOrFirmPage, false).success.value
+
+          navigator.nextPage(DoYouWorkForAnotherPersonOrFirmPage, NormalMode, userAnswers) mustBe
+            controllers.cwf1.routes.DoYouWorkForAnotherPersonOrFirmController
+              .onPageLoad(userAnswersId, NormalMode) // TODO change to the next page in the journey
+        }
+
+        "must go to Index when answer is missing" in {
+          navigator.nextPage(DoYouWorkForAnotherPersonOrFirmPage, NormalMode, emptyUserAnswers) mustBe
+            controllers.cwf1.routes.StartController.onPageLoad()
+        }
+      }
     }
 
     "in Check mode" - {
@@ -449,6 +472,29 @@ class Cwf1NavigatorSpec extends SpecBase {
 
         "must go to Index when answer is missing" in {
           navigator.nextPage(DoYouHaveABusinessNamePage, CheckMode, emptyUserAnswers) mustBe
+            controllers.cwf1.routes.StartController.onPageLoad()
+        }
+      }
+
+      "when do you work for another person or firm page" - {
+        "must go to name of the person or firm page when yes is selected" in {
+          val userAnswers = emptyUserAnswers.set(DoYouWorkForAnotherPersonOrFirmPage, true).success.value
+
+          navigator.nextPage(DoYouWorkForAnotherPersonOrFirmPage, CheckMode, userAnswers) mustBe
+            controllers.cwf1.routes.DoYouWorkForAnotherPersonOrFirmController
+              .onPageLoad(userAnswersId, CheckMode) // TODO change to name of the person or firm page
+        }
+
+        "must go to Check Your Answers when no is selected" in {
+          val userAnswers = emptyUserAnswers.set(DoYouWorkForAnotherPersonOrFirmPage, false).success.value
+
+          navigator.nextPage(DoYouWorkForAnotherPersonOrFirmPage, CheckMode, userAnswers) mustBe
+            controllers.cwf1.routes.AreYouAnAgentController
+              .onPageLoad(userAnswersId, CheckMode) // TODO make change controller to route CYA page
+        }
+
+        "must go to StartController when answer is missing" in {
+          navigator.nextPage(DoYouWorkForAnotherPersonOrFirmPage, CheckMode, emptyUserAnswers) mustBe
             controllers.cwf1.routes.StartController.onPageLoad()
         }
       }

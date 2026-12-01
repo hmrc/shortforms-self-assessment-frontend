@@ -117,6 +117,18 @@ class Cwf1Navigator @Inject() () extends Navigator {
           case _           =>
             controllers.cwf1.routes.StartController.onPageLoad()
         }
+    case DoYouWorkForAnotherPersonOrFirmPage    =>
+      ua =>
+        ua.get(DoYouWorkForAnotherPersonOrFirmPage) match {
+          case Some(true)  =>
+            controllers.cwf1.routes.DoYouWorkForAnotherPersonOrFirmController
+              .onPageLoad(ua.id, NormalMode) // TODO: Redirect to name of the person or firm page (DTR-9745)
+          case Some(false) =>
+            controllers.cwf1.routes.DoYouWorkForAnotherPersonOrFirmController
+              .onPageLoad(ua.id, NormalMode) // TODO: Redirect to the next page in the journey (DTR-9745)
+          case _           =>
+            controllers.cwf1.routes.StartController.onPageLoad()
+        }
     case _                                      =>
       _ => controllers.cwf1.routes.StartController.onPageLoad()
   }
@@ -127,6 +139,7 @@ class Cwf1Navigator @Inject() () extends Navigator {
     case DoYouHaveABusinessNamePage             => doYouHaveABusinessNameCheckRoute
     case MoveAddressPage                        => moveAddressCheckRoute
     case AreYouUkResidentPage                   => areYouUkResidentCheckRoute
+    case DoYouWorkForAnotherPersonOrFirmPage    => doYouWorkForAnotherPersonOrFirmCheckRoute
     case _                                      => checkYourAnswersRoute
   }
 
@@ -197,6 +210,17 @@ class Cwf1Navigator @Inject() () extends Navigator {
       case Some(_)                                          =>
         checkYourAnswersRoute(ua)
       case None                                             =>
+        controllers.cwf1.routes.StartController.onPageLoad()
+    }
+
+  private def doYouWorkForAnotherPersonOrFirmCheckRoute(ua: UserAnswers): Call =
+    ua.get(DoYouWorkForAnotherPersonOrFirmPage) match {
+      case Some(true)  =>
+        // TODO: Redirect to name of the person or firm page if it is unanswered, otherwise CYA (DTR-9745)
+        controllers.cwf1.routes.DoYouWorkForAnotherPersonOrFirmController.onPageLoad(ua.id, CheckMode)
+      case Some(false) =>
+        checkYourAnswersRoute(ua)
+      case None        =>
         controllers.cwf1.routes.StartController.onPageLoad()
     }
 }

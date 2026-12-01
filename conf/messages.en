@@ -690,3 +690,9 @@ cwf1.areYouUkResident.heading = Are you a UK resident?
 cwf1.areYouUkResident.checkYourAnswersLabel = Are you a UK resident?
 cwf1.areYouUkResident.error.required = Select Yes if you are a UK resident
 cwf1.areYouUkResident.change.hidden = Are you a UK resident?
+
+cwf1.doYouWorkForAnotherPersonOrFirm.title = Do you work for another person or firm?
+cwf1.doYouWorkForAnotherPersonOrFirm.heading = Do you work for another person or firm?
+cwf1.doYouWorkForAnotherPersonOrFirm.checkYourAnswersLabel = Do you work for another person or firm?
+cwf1.doYouWorkForAnotherPersonOrFirm.error.required = Select Yes if you work for another person or firm
+cwf1.doYouWorkForAnotherPersonOrFirm.change.hidden = Do you work for another person or firm?

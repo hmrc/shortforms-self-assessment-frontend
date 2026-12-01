@@ -222,3 +222,8 @@ GET         /cwf1/uk-resident/change/:journeyId                      controllers
 POST        /cwf1/uk-resident/change/:journeyId                      controllers.cwf1.AreYouUkResidentController.onSubmit(journeyId: String, mode: Mode = CheckMode)
 
 GET         /cwf1/business-activities-help                                 controllers.cwf1.BusinessActivitiesHelpController.onPageLoad()
+
+GET         /cwf1/work-person-firm/:journeyId                         controllers.cwf1.DoYouWorkForAnotherPersonOrFirmController.onPageLoad(journeyId: String, mode: Mode = NormalMode)
+POST        /cwf1/work-person-firm/:journeyId                         controllers.cwf1.DoYouWorkForAnotherPersonOrFirmController.onSubmit(journeyId: String, mode: Mode = NormalMode)
+GET         /cwf1/work-person-firm/change/:journeyId                  controllers.cwf1.DoYouWorkForAnotherPersonOrFirmController.onPageLoad(journeyId: String, mode: Mode = CheckMode)
+POST        /cwf1/work-person-firm/change/:journeyId                  controllers.cwf1.DoYouWorkForAnotherPersonOrFirmController.onSubmit(journeyId: String, mode: Mode = CheckMode)
