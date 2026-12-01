@@ -44,7 +44,7 @@ class Cwf1Navigator @Inject() () extends Navigator {
     case AgentDetailsPage                       =>
       ua =>
         controllers.cwf1.routes.AddressLookupController
-          .start(AddressType.Agent,ua.id)
+          .start(AddressType.Agent, ua.id)
     case HaveYouRegisteredForSelfAssessmentPage =>
       ua =>
         ua.get(HaveYouRegisteredForSelfAssessmentPage) match {
@@ -69,9 +69,9 @@ class Cwf1Navigator @Inject() () extends Navigator {
           case _           =>
             controllers.cwf1.routes.StartController.onPageLoad()
         }
-    case EnterPreviousLastNamePage =>
+    case EnterPreviousLastNamePage              =>
       ua => controllers.cwf1.routes.DateOfBirthController.onPageLoad(ua.id, NormalMode)
-    case DateOfBirthPage =>
+    case DateOfBirthPage                        =>
       ua => controllers.cwf1.routes.ContactDetailsController.onPageLoad(ua.id, NormalMode)
     case EnterUTRPage                           =>
       ua => controllers.cwf1.routes.NameController.onPageLoad(ua.id, NormalMode)
@@ -85,7 +85,7 @@ class Cwf1Navigator @Inject() () extends Navigator {
       ua =>
         ua.get(MoveAddressPage) match {
           case Some(moveDate) if !LocalDate.parse(moveDate.toString).isBefore(LocalDate.now().minusYears(3)) =>
-            controllers.cwf1.routes.AddressLookupController.start(AddressType.PreviousHome,ua.id)
+            controllers.cwf1.routes.AddressLookupController.start(AddressType.PreviousHome, ua.id)
           case Some(moveDate)                                                                                =>
             controllers.cwf1.routes.AreYouUkResidentController
               .onPageLoad(ua.id, NormalMode)
@@ -107,11 +107,13 @@ class Cwf1Navigator @Inject() () extends Navigator {
     case ContactDetailsPage                     =>
       ua =>
         controllers.cwf1.routes.AddressLookupController
-          .start(AddressType.Home,ua.id)
-    case SelfEmployedWorkPage            =>
+          .start(AddressType.Home, ua.id)
+    case SelfEmployedWorkPage                   =>
       ua => controllers.cwf1.routes.SelfEmploymentStartDateController.onPageLoad(ua.id, NormalMode)
     case SelfEmploymentStartDatePage            =>
-      ua => controllers.cwf1.routes.SelfEmploymentStartDateController.onPageLoad(ua.id, NormalMode) //TODO business activities page
+      ua =>
+        controllers.cwf1.routes.SelfEmploymentStartDateController
+          .onPageLoad(ua.id, NormalMode) // TODO business activities page
     case AreYouUkResidentPage                   =>
       ua =>
         ua.get(AreYouUkResidentPage) match {
@@ -122,17 +124,20 @@ class Cwf1Navigator @Inject() () extends Navigator {
           case _           =>
             controllers.cwf1.routes.StartController.onPageLoad()
         }
-    case AgentAddressPage =>
+    case AgentAddressPage                       =>
       ua =>
-      controllers.cwf1.routes.HaveYouRegisteredForSelfAssessmentController.onPageLoad(ua.id, NormalMode) //TODO NI NUMBER
-    case HomeAddressPage =>
+        controllers.cwf1.routes.HaveYouRegisteredForSelfAssessmentController
+          .onPageLoad(ua.id, NormalMode) // TODO NI NUMBER
+    case HomeAddressPage                        =>
+      ua => controllers.cwf1.routes.MoveAddressController.onPageLoad(ua.id, NormalMode)
+    case PreviousHomeAddressPage                =>
+      ua => controllers.cwf1.routes.AreYouUkResidentController.onPageLoad(ua.id, NormalMode)
+    case BusinessAddressPage                    =>
       ua =>
-        controllers.cwf1.routes.MoveAddressController.onPageLoad(ua.id, NormalMode)
-    case PreviousHomeAddressPage =>
-      ua =>
-        controllers.cwf1.routes.AreYouUkResidentController.onPageLoad(ua.id, NormalMode)
-    case BusinessAddressPage =>
-      ua =>
+        controllers.cwf1.routes.DoYouHaveABusinessNameController
+          .onPageLoad(ua.id, NormalMode) // TODO do you work for another person/firm
+    case PersonOrFirmAddressPage                =>
+      ua => controllers.cwf1.routes.DoYouHaveABusinessNameController.onPageLoad(ua.id, NormalMode) // TODO CYA
         controllers.cwf1.routes.DoYouHaveABusinessNameController.onPageLoad(ua.id, NormalMode) //TODO do you work for another person/firm
     case PersonOrFirmAddressPage =>
       ua =>
