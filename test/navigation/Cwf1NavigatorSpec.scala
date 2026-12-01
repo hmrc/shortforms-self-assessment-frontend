@@ -297,6 +297,14 @@ class Cwf1NavigatorSpec extends SpecBase {
               .onPageLoad(userAnswersId, NormalMode) // TODO change to CYA
         }
       }
+      "when enter NI page" - {
+        "must go to have you registered before page" in {
+          val userAnswers = emptyUserAnswers.set(EnterNiNumberPage, "QQ123456C").success.value
+
+          navigator.nextPage(EnterNiNumberPage, NormalMode, userAnswers) mustBe
+            controllers.cwf1.routes.HaveYouRegisteredForSelfAssessmentController.onPageLoad(userAnswersId, NormalMode)
+        }
+      }
     }
 
     "in Check mode" - {

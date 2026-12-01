@@ -124,6 +124,8 @@ class Cwf1Navigator @Inject() () extends Navigator {
           case _           =>
             controllers.cwf1.routes.StartController.onPageLoad()
         }
+    case EnterNiNumberPage                      =>
+      ua => controllers.cwf1.routes.HaveYouRegisteredForSelfAssessmentController.onPageLoad(ua.id, NormalMode)
     case AgentAddressPage                       =>
       ua => controllers.cwf1.routes.EnterNiNumberController.onPageLoad(ua.id, NormalMode)
     case HomeAddressPage                        =>
