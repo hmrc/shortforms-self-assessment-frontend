@@ -43,7 +43,7 @@ class MoveAddressSummarySpec extends SpecBase {
         .success
         .value
 
-      val result = MoveAddressSummary.rows(userAnswers)(msgs)
+      val result = MoveAddressSummary.rows(userAnswers)(msgs).value
 
       result                                                        must have size 1
       result.head.value.content.toString                            must include("10 May 1990")

@@ -26,13 +26,13 @@ import viewmodels.implicits.*
 
 object EnterNationalInsuranceNumberSummary {
 
-  def row(answers: UserAnswers)(implicit messages: Messages): Option[SummaryListRow] =
+  def rows(answers: UserAnswers)(implicit messages: Messages): Seq[SummaryListRow] =
     answers.get(DoYouHaveANinoPage) match {
       case Some(true) =>
         val nino       = answers.get(EnterNationalInsuranceNumberPage)
         val isProvided = nino.isDefined
 
-        Some(
+        Seq(
           SummaryListRowViewModel(
             key = "sa1.enterNationalInsuranceNumber.checkYourAnswersLabel",
             value = ValueViewModel(
@@ -49,6 +49,6 @@ object EnterNationalInsuranceNumberSummary {
           )
         )
 
-      case _ => None
+      case _ => Seq.empty
     }
 }

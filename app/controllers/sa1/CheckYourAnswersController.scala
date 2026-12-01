@@ -18,9 +18,10 @@ package controllers.sa1
 
 import com.google.inject.Inject
 import controllers.{AppController, AppControllerComponents}
-import models.UserAnswers
+import models.{CheckMode, UserAnswers}
 import play.api.i18n.Messages
-import play.api.mvc.{Action, AnyContent}
+import play.api.mvc.{Action, AnyContent, Call}
+import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryList
 import viewmodels.checkAnswers.AddressJourneySummary
 import viewmodels.checkAnswers.sa1.*
 import viewmodels.govuk.summarylist.*
@@ -36,18 +37,20 @@ class CheckYourAnswersController @Inject() (
 
       val ua = request.userAnswers
 
-      val personalDetailsSummary =
-        SummaryListViewModel(rows = personalDetailsRows(ua))
-
-      val applicationDetailsSummary =
-        SummaryListViewModel(rows = applicationDetailsRows(ua))
-
-      Ok(
-        view(
-          journeyId,
-          personalDetailsSummary,
-          applicationDetailsSummary
+      (
+        for {
+          personalDetailsSummary    <- personalDetailsRows(ua)
+          applicationDetailsSummary <- applicationDetailsRows(ua)
+        } yield Ok(
+          view(
+            journeyId,
+            personalDetailsSummary,
+            applicationDetailsSummary
+          )
         )
+      ).fold(
+        call => Redirect(call),
+        identity
       )
     }
 
@@ -56,18 +59,49 @@ class CheckYourAnswersController @Inject() (
       Redirect(controllers.sa1.routes.DeclarationController.onPageLoad(journeyId))
     }
 
-  private def personalDetailsRows(ua: UserAnswers)(implicit messages: Messages) =
-    NameSummary.rows(ua) ++
-      AddPreviousLastNameSummary.row(ua) ++
-      EnterPreviousLastNameSummary.rows(ua) ++
-      DateOfBirthSummary.rows(ua) ++
-      AddressJourneySummary.rows(ua) ++
-      MoveAddressSummary.rows(ua) ++
-      ContactDetailsSummary.rows(ua) ++
-      DoYouHaveANinoSummary.row(ua) ++
-      EnterNationalInsuranceNumberSummary.row(ua) ++
-      NoNinoReasonSummary.row(ua)
+  private def applicationDetailsRows(ua: UserAnswers)(implicit messages: Messages): Either[Call, SummaryList] =
+    WhyTaxReturnSummary
+      .rows(ua)
+      .toRight(controllers.sa1.routes.WhyTaxReturnController.onPageLoad(ua.id, CheckMode))
+      .map(SummaryListViewModel(_))
 
-  private def applicationDetailsRows(ua: UserAnswers)(implicit messages: Messages) =
-    WhyTaxReturnSummary.rows(ua)
+  private def personalDetailsRows(userAnswers: UserAnswers)(implicit messages: Messages): Either[Call, SummaryList] =
+    for {
+      nameRows             <- NameSummary
+                                .rows(userAnswers)
+                                .toRight(controllers.sa1.routes.NameController.onPageLoad(userAnswers.id, CheckMode))
+      previousLastNameRows <-
+        AddPreviousLastNameSummary
+          .rows(userAnswers)
+          .toRight(controllers.sa1.routes.AddPreviousLastNameController.onPageLoad(userAnswers.id, CheckMode))
+      dateOfBirthRows      <- DateOfBirthSummary
+                                .rows(userAnswers)
+                                .toRight(controllers.sa1.routes.DateOfBirthController.onPageLoad(userAnswers.id, CheckMode))
+      contactDetailsRows   <-
+        ContactDetailsSummary
+          .rows(userAnswers)
+          .toRight(controllers.sa1.routes.ContactDetailsController.onPageLoad(userAnswers.id, CheckMode))
+
+      addressRows       <- AddressJourneySummary
+                             .rows(userAnswers)
+                             .toRight(controllers.sa1.routes.AddressLookupController.change(userAnswers.id))
+      moveAddressRows   <- MoveAddressSummary
+                             .rows(userAnswers)
+                             .toRight(controllers.sa1.routes.MoveAddressController.onPageLoad(userAnswers.id, CheckMode))
+      doYouHaveNinoRows <-
+        DoYouHaveANinoSummary
+          .rows(userAnswers)
+          .toRight(controllers.sa1.routes.DoYouHaveANinoController.onPageLoad(userAnswers.id, CheckMode))
+    } yield SummaryListViewModel(
+      nameRows ++
+        previousLastNameRows ++
+        EnterPreviousLastNameSummary.rows(userAnswers) ++
+        dateOfBirthRows ++
+        addressRows ++
+        moveAddressRows ++
+        contactDetailsRows ++
+        doYouHaveNinoRows ++
+        EnterNationalInsuranceNumberSummary.rows(userAnswers) ++
+        NoNinoReasonSummary.rows(userAnswers)
+    )
 }

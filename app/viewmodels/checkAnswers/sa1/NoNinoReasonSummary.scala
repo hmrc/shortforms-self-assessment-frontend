@@ -26,13 +26,13 @@ import viewmodels.implicits.*
 
 object NoNinoReasonSummary {
 
-  def row(answers: UserAnswers)(implicit messages: Messages): Option[SummaryListRow] =
+  def rows(answers: UserAnswers)(implicit messages: Messages): Seq[SummaryListRow] =
     answers.get(DoYouHaveANinoPage) match {
       case Some(false) =>
         val reason     = answers.get(NoNinoReasonPage)
         val isProvided = reason.isDefined
 
-        Some(
+        Seq(
           SummaryListRowViewModel(
             key = "sa1.noNinoReason.checkYourAnswersLabel",
             value = ValueViewModel(
@@ -50,6 +50,6 @@ object NoNinoReasonSummary {
           )
         )
 
-      case _ => None
+      case _ => Seq.empty
     }
 }

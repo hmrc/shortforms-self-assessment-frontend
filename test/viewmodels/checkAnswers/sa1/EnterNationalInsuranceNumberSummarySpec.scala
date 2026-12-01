@@ -29,9 +29,9 @@ class EnterNationalInsuranceNumberSummarySpec extends SpecBase {
 
     "must return no row when the user does not have a NINO" in {
       val result =
-        EnterNationalInsuranceNumberSummary.row(emptyUserAnswers)(msgs)
+        EnterNationalInsuranceNumberSummary.rows(emptyUserAnswers)(msgs)
 
-      result mustBe None
+      result mustBe Seq.empty
     }
 
     "must return one row when enterNationalInsuranceNumber answers exist" in {
@@ -47,17 +47,17 @@ class EnterNationalInsuranceNumberSummarySpec extends SpecBase {
           .value
 
       val result =
-        EnterNationalInsuranceNumberSummary.row(userAnswers)(msgs)
+        EnterNationalInsuranceNumberSummary.rows(userAnswers)(msgs)
 
-      result mustBe defined
-      result.value.value.content.toString must include(enterNationalInsuranceNumber)
+      result                             must have size 1
+      result.head.value.content.toString must include(enterNationalInsuranceNumber)
 
       val expectedUrl =
         controllers.sa1.routes.EnterNationalInsuranceNumberController
           .onPageLoad(userAnswersId, CheckMode)
           .url
 
-      result.value.actions.value.items.head.href mustBe expectedUrl
+      result.head.actions.value.items.head.href mustBe expectedUrl
     }
 
     "must show not provided with an Add action when the user has a NINO but has not entered it" in {
@@ -68,11 +68,11 @@ class EnterNationalInsuranceNumberSummarySpec extends SpecBase {
           .value
 
       val result =
-        EnterNationalInsuranceNumberSummary.row(userAnswers)(msgs)
+        EnterNationalInsuranceNumberSummary.rows(userAnswers)(msgs)
 
-      result mustBe defined
-      result.value.value.content.toString                    must include(msgs("site.notProvided"))
-      result.value.actions.value.items.head.content.toString must include(msgs("site.add"))
+      result                                                must have size 1
+      result.head.value.content.toString                    must include(msgs("site.notProvided"))
+      result.head.actions.value.items.head.content.toString must include(msgs("site.add"))
     }
   }
 }

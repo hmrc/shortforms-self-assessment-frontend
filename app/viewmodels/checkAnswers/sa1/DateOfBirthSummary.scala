@@ -31,8 +31,8 @@ object DateOfBirthSummary {
 
   def rows(
     answers: UserAnswers
-  )(implicit messages: Messages): Seq[SummaryListRow] =
-    answers.get(DateOfBirthPage).toSeq.flatMap { answer =>
+  )(implicit messages: Messages): Option[Seq[SummaryListRow]] =
+    answers.get(DateOfBirthPage).map { answer =>
       Seq(
         SummaryListRowViewModel(
           key = "sa1.dateOfBirth.checkYourAnswersLabel",

@@ -25,8 +25,8 @@ import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryListRow
 import viewmodels.govuk.summarylist.*
 
 object AddressJourneySummary {
-  def rows(answers: UserAnswers)(implicit messages: Messages): Seq[SummaryListRow] =
-    answers.get(AddressPage).toSeq.map { confirmed =>
+  def rows(answers: UserAnswers)(implicit messages: Messages): Option[Seq[SummaryListRow]] =
+    answers.get(AddressPage).map { confirmed =>
 
       val addressHtml = HtmlFormat.fill(
         confirmed.address.displayLines.map { line =>
@@ -36,15 +36,17 @@ object AddressJourneySummary {
         }
       )
 
-      SummaryListRowViewModel(
-        KeyViewModel(Text(messages("sa1.address.checkYourAnswersLabel"))),
-        ValueViewModel(HtmlContent(addressHtml)),
-        Seq(
-          ActionItemViewModel(
-            Text(messages("site.change")),
-            controllers.sa1.routes.AddressLookupController.change(answers.id).url
-          ).withVisuallyHiddenText(messages("sa1.address.change.hidden"))
-            .withAttribute("id" -> "address")
+      Seq(
+        SummaryListRowViewModel(
+          KeyViewModel(Text(messages("sa1.address.checkYourAnswersLabel"))),
+          ValueViewModel(HtmlContent(addressHtml)),
+          Seq(
+            ActionItemViewModel(
+              Text(messages("site.change")),
+              controllers.sa1.routes.AddressLookupController.change(answers.id).url
+            ).withVisuallyHiddenText(messages("sa1.address.change.hidden"))
+              .withAttribute("id" -> "address")
+          )
         )
       )
     }

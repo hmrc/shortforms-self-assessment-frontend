@@ -43,7 +43,7 @@ class DateOfBirthSummarySpec extends SpecBase {
         .success
         .value
 
-      val result = DateOfBirthSummary.rows(userAnswers)(msgs)
+      val result = DateOfBirthSummary.rows(userAnswers)(msgs).value
 
       result                                                        must have size 1
       result.head.value.content.toString                            must include("10 May 1990")

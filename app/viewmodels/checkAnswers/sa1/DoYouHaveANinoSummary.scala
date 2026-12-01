@@ -25,21 +25,23 @@ import viewmodels.implicits.*
 
 object DoYouHaveANinoSummary {
 
-  def row(answers: UserAnswers)(implicit messages: Messages): Option[SummaryListRow] =
+  def rows(answers: UserAnswers)(implicit messages: Messages): Option[Seq[SummaryListRow]] =
     answers.get(DoYouHaveANinoPage).map { answer =>
 
       val value = if (answer) "site.yes" else "site.no"
 
-      SummaryListRowViewModel(
-        key = "sa1.doYouHaveANino.checkYourAnswersLabel",
-        value = ValueViewModel(value),
-        actions = Seq(
-          ActionItemViewModel(
-            "site.change",
-            controllers.sa1.routes.DoYouHaveANinoController.onPageLoad(answers.id, CheckMode).url
+      Seq(
+        SummaryListRowViewModel(
+          key = "sa1.doYouHaveANino.checkYourAnswersLabel",
+          value = ValueViewModel(value),
+          actions = Seq(
+            ActionItemViewModel(
+              "site.change",
+              controllers.sa1.routes.DoYouHaveANinoController.onPageLoad(answers.id, CheckMode).url
+            )
+              .withVisuallyHiddenText(messages("sa1.doYouHaveANino.change.hidden"))
+              .withAttribute("id" -> "national-insurance-number-yes-no")
           )
-            .withVisuallyHiddenText(messages("sa1.doYouHaveANino.change.hidden"))
-            .withAttribute("id" -> "national-insurance-number-yes-no")
         )
       )
     }

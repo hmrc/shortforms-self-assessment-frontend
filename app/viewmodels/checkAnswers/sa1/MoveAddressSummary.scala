@@ -29,8 +29,8 @@ object MoveAddressSummary {
 
   private val dateFormatter = DateTimeFormatter.ofPattern("d MMMM yyyy")
 
-  def rows(answers: UserAnswers)(implicit messages: Messages): Seq[SummaryListRow] =
-    answers.get(MoveAddressPage).toSeq.flatMap { answer =>
+  def rows(answers: UserAnswers)(implicit messages: Messages): Option[Seq[SummaryListRow]] =
+    answers.get(MoveAddressPage).map { answer =>
       Seq(
         SummaryListRowViewModel(
           key = "sa1.moveAddress.checkYourAnswersLabel",

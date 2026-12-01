@@ -31,20 +31,20 @@ class DoYouHaveANinoSummarySpec extends SpecBase {
 
         val userAnswers = emptyUserAnswers.set(DoYouHaveANinoPage, true).success.value
 
-        val row = DoYouHaveANinoSummary.row(userAnswers).value
+        val row = DoYouHaveANinoSummary.rows(userAnswers).value
 
-        row.key.content.asHtml.toString() mustEqual "sa1.doYouHaveANino.checkYourAnswersLabel"
+        row.head.key.content.asHtml.toString() mustEqual "sa1.doYouHaveANino.checkYourAnswersLabel"
 
-        val contentString = row.value.content.asInstanceOf[Text].asHtml.toString()
+        val contentString = row.head.value.content.asInstanceOf[Text].asHtml.toString()
         contentString mustEqual "site.yes"
 
-        row.actions.get.items.size mustEqual 1
-        row.actions.get.items.head.href mustEqual controllers.sa1.routes.DoYouHaveANinoController
+        row.head.actions.get.items.size mustEqual 1
+        row.head.actions.get.items.head.href mustEqual controllers.sa1.routes.DoYouHaveANinoController
           .onPageLoad(userAnswersId, CheckMode)
           .url
-        row.actions.get.items.head.content.asHtml.toString() must include("site.change")
-        row.actions.get.items.head.visuallyHiddenText.value mustEqual "sa1.doYouHaveANino.change.hidden"
-        row.actions.get.items.head.attributes("id") mustBe "national-insurance-number-yes-no"
+        row.head.actions.get.items.head.content.asHtml.toString() must include("site.change")
+        row.head.actions.get.items.head.visuallyHiddenText.value mustEqual "sa1.doYouHaveANino.change.hidden"
+        row.head.actions.get.items.head.attributes("id") mustBe "national-insurance-number-yes-no"
 
       }
 
@@ -52,20 +52,20 @@ class DoYouHaveANinoSummarySpec extends SpecBase {
 
         val userAnswers = emptyUserAnswers.set(DoYouHaveANinoPage, false).success.value
 
-        val row = DoYouHaveANinoSummary.row(userAnswers).value
+        val row = DoYouHaveANinoSummary.rows(userAnswers).value
 
-        row.key.content.asHtml.toString() mustEqual "sa1.doYouHaveANino.checkYourAnswersLabel"
+        row.head.key.content.asHtml.toString() mustEqual "sa1.doYouHaveANino.checkYourAnswersLabel"
 
-        val contentString = row.value.content.asInstanceOf[Text].asHtml.toString()
+        val contentString = row.head.value.content.asInstanceOf[Text].asHtml.toString()
         contentString mustEqual "site.no"
 
-        row.actions.get.items.size mustEqual 1
-        row.actions.get.items.head.href mustEqual controllers.sa1.routes.DoYouHaveANinoController
+        row.head.actions.get.items.size mustEqual 1
+        row.head.actions.get.items.head.href mustEqual controllers.sa1.routes.DoYouHaveANinoController
           .onPageLoad(userAnswersId, CheckMode)
           .url
-        row.actions.get.items.head.content.asHtml.toString() must include("site.change")
-        row.actions.get.items.head.visuallyHiddenText.value mustEqual "sa1.doYouHaveANino.change.hidden"
-        row.actions.get.items.head.attributes("id") mustBe "national-insurance-number-yes-no"
+        row.head.actions.get.items.head.content.asHtml.toString() must include("site.change")
+        row.head.actions.get.items.head.visuallyHiddenText.value mustEqual "sa1.doYouHaveANino.change.hidden"
+        row.head.actions.get.items.head.attributes("id") mustBe "national-insurance-number-yes-no"
 
       }
     }
@@ -73,7 +73,7 @@ class DoYouHaveANinoSummarySpec extends SpecBase {
     "when the answer is not present" - {
       "must return None" in {
 
-        DoYouHaveANinoSummary.row(emptyUserAnswers).isEmpty mustEqual true
+        DoYouHaveANinoSummary.rows(emptyUserAnswers).isEmpty mustEqual true
       }
     }
   }

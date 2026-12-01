@@ -16,8 +16,7 @@
 
 package viewmodels.checkAnswers.sa1
 
-import models.CheckMode
-import models.UserAnswers
+import models.{CheckMode, UserAnswers}
 import pages.sa1.NamePage
 import play.api.i18n.Messages
 import uk.gov.hmrc.govukfrontend.views.Aliases.Text
@@ -26,8 +25,8 @@ import viewmodels.govuk.all.*
 
 object NameSummary {
 
-  def rows(answers: UserAnswers)(implicit messages: Messages): Seq[SummaryListRow] =
-    answers.get(NamePage).toSeq.flatMap { name =>
+  def rows(answers: UserAnswers)(implicit messages: Messages): Option[Seq[SummaryListRow]] =
+    answers.get(NamePage).map { name =>
       Seq(
         SummaryListRowViewModel(
           key = "sa1.name.firstName.checkYourAnswersLabel",

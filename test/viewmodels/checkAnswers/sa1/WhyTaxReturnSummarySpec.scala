@@ -56,15 +56,15 @@ class WhyTaxReturnSummarySpec extends SpecBase {
           .success
           .value
 
-      val result = WhyTaxReturnSummary.rows(userAnswers)
+      val result = WhyTaxReturnSummary.rows(userAnswers).value
 
       result must have size 6
 
       result(0).value.content.asHtml.toString must include(msgs("sa1.whyTaxReturn.companyDirector"))
-      result(1).value.content.asHtml.toString must include(msgs("site.notProvided"))
+      result(1).value.content.asHtml.toString must include(msgs("site.enterInformation"))
 
       result(2).value.content.asHtml.toString must include(msgs("sa1.whyTaxReturn.capitalGainsTax"))
-      result(3).value.content.asHtml.toString must include(msgs("site.notProvided"))
+      result(3).value.content.asHtml.toString must include(msgs("site.enterInformation"))
 
       result(4).value.content.asHtml.toString must include("Additional income details")
       result(5).value.content.asHtml.toString must include("10 May 2020")
@@ -106,7 +106,7 @@ class WhyTaxReturnSummarySpec extends SpecBase {
           .success
           .value
 
-      val result = WhyTaxReturnSummary.rows(userAnswers)
+      val result = WhyTaxReturnSummary.rows(userAnswers).value
 
       result must have size 2
 
@@ -132,7 +132,7 @@ class WhyTaxReturnSummarySpec extends SpecBase {
           .success
           .value
 
-      val result = WhyTaxReturnSummary.rows(userAnswers)(escapingMsgs)
+      val result = WhyTaxReturnSummary.rows(userAnswers)(escapingMsgs).value
 
       result.head.value.content.asInstanceOf[HtmlContent].asHtml.toString mustEqual
         "&lt;b&gt;wasn&#x27;t&lt;/b&gt; &amp; &quot;quoted&quot;"
@@ -153,7 +153,7 @@ class WhyTaxReturnSummarySpec extends SpecBase {
           .success
           .value
 
-      val result = WhyTaxReturnSummary.rows(userAnswers)
+      val result = WhyTaxReturnSummary.rows(userAnswers).value
 
       result.head.value.content.asInstanceOf[HtmlContent].asHtml.toString mustEqual
         "&lt;b&gt;wasn&#x27;t&lt;/b&gt; &amp; &quot;quoted&quot;"

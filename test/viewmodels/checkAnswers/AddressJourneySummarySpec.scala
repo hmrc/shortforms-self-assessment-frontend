@@ -49,7 +49,7 @@ class AddressJourneySummarySpec extends SpecBase {
           .success
           .value
 
-      val result = AddressJourneySummary.rows(userAnswers)(msgs)
+      val result = AddressJourneySummary.rows(userAnswers)(msgs).value
 
       result must have size 1
 
@@ -91,7 +91,7 @@ class AddressJourneySummarySpec extends SpecBase {
           .success
           .value
 
-      val result = AddressJourneySummary.rows(userAnswers)(msgs)
+      val result = AddressJourneySummary.rows(userAnswers)(msgs).value
 
       val addressContent = result.head.value.content.asHtml.toString
 
