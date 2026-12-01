@@ -45,19 +45,23 @@ class BusinessActivitiesSummarySpec extends SpecBase {
           .success
           .value
 
-      val rows =
+      val row =
         BusinessActivitiesSummary.row(userAnswers)(msgs).loneElement
 
-      rows.value.content.asHtml.toString must include(msgs("cwf1.businessActivities.director"))
-      rows.value.content.asHtml.toString must include(msgs("cwf1.businessActivities.examiner"))
+      val contentItem = row.value.content.asHtml.toString
 
-      rows.actions.value.items.head.content.asHtml.toString must include(msgs("site.change"))
+      contentItem must include(msgs("cwf1.businessActivities.director"))
+      contentItem must include(msgs("cwf1.businessActivities.examiner"))
+
+      val actionItem = row.actions.value.items.loneElement
+
+      actionItem.content.asHtml.toString must include(msgs("site.change"))
 
       val expectedUrl =
         controllers.cwf1.routes.BusinessActivitiesController
           .onPageLoad(userAnswersId, CheckMode)
           .url
-      rows.actions.value.items.head.href mustBe expectedUrl
+      actionItem.href mustBe expectedUrl
 
     }
   }

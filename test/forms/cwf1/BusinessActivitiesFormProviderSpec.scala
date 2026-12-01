@@ -26,8 +26,9 @@ class BusinessActivitiesFormProviderSpec extends CheckboxFieldBehaviours {
 
   ".value" - {
 
-    val fieldName   = "value"
-    val requiredKey = "cwf1.businessActivities.error.required"
+    val fieldName        = "value"
+    val requiredKey      = "cwf1.businessActivities.error.required"
+    val invalidSelection = "cwf1.businessActivities.error.invalidSelection"
 
     behave like checkboxField[BusinessActivities](
       form,
@@ -63,5 +64,28 @@ class BusinessActivitiesFormProviderSpec extends CheckboxFieldBehaviours {
       result.errors mustEqual Seq(FormError("value", requiredKey))
 
     }
+
+    "must return success with binding single Other checkbox value" in {
+      val data = Map(
+        s"$fieldName[0]" -> BusinessActivities.Other.toString
+      )
+
+      val result = form.bind(data)
+
+      result.get mustEqual Set(BusinessActivities.Other)
+      result.errors mustBe empty
+    }
+
+    "must return error message when multi selection values along with Other checkbox" in {
+      val data = Map(
+        s"$fieldName[0]" -> BusinessActivities.Director.toString,
+        s"$fieldName[1]" -> BusinessActivities.Other.toString
+      )
+
+      val result = form.bind(data)
+
+      result.errors mustEqual Seq(FormError("value", invalidSelection))
+    }
+
   }
 }

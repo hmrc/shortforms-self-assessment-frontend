@@ -58,19 +58,8 @@ class BusinessActivitiesController @Inject() (
           value =>
             for {
               updatedAnswers <- Future.fromTry(request.userAnswers.set(BusinessActivitiesPage, value))
-            } yield
-              if (value.contains(BusinessActivities.Other) && value.size > 1) {
-                BadRequest(
-                  view(
-                    form.fill(value).withError("value", "cwf1.businessActivities.error.invalidSelection"),
-                    journeyId,
-                    mode
-                  )
-                )
-              } else {
-                sessionRepository.set(updatedAnswers)
-                Redirect(navigator.nextPage(BusinessActivitiesPage, mode, updatedAnswers))
-              }
+              _              <- sessionRepository.set(updatedAnswers)
+            } yield Redirect(navigator.nextPage(BusinessActivitiesPage, mode, updatedAnswers))
         )
   }
 }

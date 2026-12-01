@@ -17,9 +17,9 @@
 package forms.cwf1
 
 import forms.mappings.Mappings
-import models.cwf1.BusinessActivities
 import play.api.data.Form
 import play.api.data.Forms.set
+import models.cwf1.BusinessActivities
 
 import javax.inject.Inject
 
@@ -29,5 +29,9 @@ class BusinessActivitiesFormProvider @Inject() extends Mappings {
     Form(
       "value" -> set(enumerable[BusinessActivities]("cwf1.businessActivities.error.required"))
         .verifying(nonEmptySet("cwf1.businessActivities.error.required"))
+        .verifying(
+          "cwf1.businessActivities.error.invalidSelection",
+          values => !(values.contains(BusinessActivities.Other) && values.size > 1)
+        )
     )
 }
