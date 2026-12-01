@@ -96,9 +96,9 @@ class DoYouWorkForAnotherPersonOrFirmViewSpec extends SpecBase with GuiceOneAppP
 
       doc.title()                               must startWith("Error:")
       doc.select(".govuk-error-summary__title").text() mustEqual "There is a problem"
-      doc.select(".govuk-error-summary__list a").text() mustEqual "Select yes if you work for another person or firm"
+      doc.select(".govuk-error-summary__list a").text() mustEqual "Select Yes if you work for another person or firm"
       doc.select(".govuk-error-summary__list a").attr("href") mustEqual "#value"
-      doc.select(".govuk-error-message").text() must include("Select yes if you work for another person or firm")
+      doc.select(".govuk-error-message").text() must include("Select Yes if you work for another person or firm")
     }
   }
 }

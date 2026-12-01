@@ -16,13 +16,24 @@
 
 package pages.cwf1
 
+import models.UserAnswers
 import pages.QuestionPage
 import play.api.libs.json.JsPath
 
-// TODO: when answer is 'no', remove the person or firm name and address once those pages exist (CWF1-207-1, CWF1-208)
+import scala.util.Try
+
 case object DoYouWorkForAnotherPersonOrFirmPage extends QuestionPage[Boolean] {
 
   override def path: JsPath = JsPath \ toString
 
   override def toString: String = "doYouWorkForAnotherPersonOrFirm"
+
+  override def cleanup(value: Option[Boolean], userAnswers: UserAnswers): Try[UserAnswers] =
+    value match {
+      case Some(false) =>
+        userAnswers
+          .remove(PersonOrFirmNamePage)
+          .flatMap(_.remove(PersonOrFirmAddressPage))
+      case _           => super.cleanup(value, userAnswers)
+    }
 }
