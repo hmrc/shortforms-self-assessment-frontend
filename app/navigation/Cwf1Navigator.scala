@@ -117,6 +117,10 @@ class Cwf1Navigator @Inject() () extends Navigator {
           case _           =>
             controllers.cwf1.routes.StartController.onPageLoad()
         }
+    case BusinessActivitiesPage                 =>
+      ua =>
+        controllers.cwf1.routes.BusinessActivitiesController
+          .onPageLoad(ua.id, NormalMode) // TODO: Redirect to Travel Page
     case _                                      =>
       _ => controllers.cwf1.routes.StartController.onPageLoad()
   }
