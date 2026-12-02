@@ -28,14 +28,13 @@ import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito.{mock, verify, verifyNoInteractions, when}
 import pages.Page
-import pages.cwf1.{AgentAddressPage, HomeAddressPage, PreviousHomeAddressPage}
+import pages.cwf1.{AgentAddressPage, BusinessAddressPage, HomeAddressPage, PersonOrFirmAddressPage, PreviousHomeAddressPage}
 import play.api.libs.json.{JsObject, Json}
 import play.api.mvc.{Call, RequestHeader, Result}
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import repositories.SessionRepository
 import uk.gov.hmrc.http.HeaderCarrier
-
 import ch.qos.logback.classic.Level
 import play.api.Logger
 import uk.gov.hmrc.play.bootstrap.tools.LogCapturing
@@ -56,7 +55,9 @@ class AddressLookupControllerSpec extends SpecBase with LogCapturing {
   private val addressTypes = Seq(
     (AddressType.Agent, AgentAddressPage, "cwf1.agentAddress", "agent"),
     (AddressType.Home, HomeAddressPage, "cwf1.homeAddress", "home"),
-    (AddressType.PreviousHome, PreviousHomeAddressPage, "cwf1.previousHomeAddress", "previous-home")
+    (AddressType.PreviousHome, PreviousHomeAddressPage, "cwf1.previousHomeAddress", "previous-home"),
+    (AddressType.Business, BusinessAddressPage, "cwf1.businessAddress", "business"),
+    (AddressType.PersonOrFirm, PersonOrFirmAddressPage, "cwf1.personOrFirmAddress", "person-firm")
   )
 
   "AddressLookupController" - {

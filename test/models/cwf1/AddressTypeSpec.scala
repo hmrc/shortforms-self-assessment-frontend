@@ -27,7 +27,9 @@ class AddressTypeSpec extends SpecBase {
     Seq(
       AddressType.Agent        -> "agent",
       AddressType.Home         -> "home",
-      AddressType.PreviousHome -> "previous-home"
+      AddressType.PreviousHome -> "previous-home",
+      AddressType.Business     -> "business",
+      AddressType.PersonOrFirm -> "person-firm"
     ).foreach { (addressType, segment) =>
       s"must round-trip $addressType as '$segment'" in {
         binder.unbind("addressType", addressType) mustBe segment
