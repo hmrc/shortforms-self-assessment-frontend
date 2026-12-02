@@ -18,10 +18,11 @@ package viewmodels.checkAnswers
 
 import base.SpecBase
 import models.address.{AddressDetails, ConfirmedAddress}
+import org.scalatest.LoneElement
 import pages.AddressPage
 import play.api.test.Helpers.stubMessages
 
-class AddressJourneySummarySpec extends SpecBase {
+class AddressJourneySummarySpec extends SpecBase with LoneElement {
 
   private val msgs = stubMessages()
 
@@ -61,17 +62,18 @@ class AddressJourneySummarySpec extends SpecBase {
         msgs("sa1.address.checkYourAnswersLabel")
       )
 
-      result.actions.value.items.head.href mustBe
+      val actionItem = result.actions.value.items.loneElement
+      actionItem.href mustBe
         controllers.sa1.routes.AddressLookupController.change(userAnswersId).url
 
-      result.actions.value.items.head.content.asHtml.toString must include(
+      actionItem.content.asHtml.toString must include(
         msgs("site.change")
       )
 
-      result.actions.value.items.head.visuallyHiddenText.value mustBe
+      actionItem.visuallyHiddenText.value mustBe
         msgs("sa1.address.change.hidden")
 
-      result.actions.value.items.head.attributes("id") must include("address")
+      actionItem.attributes("id") must include("address")
 
     }
 

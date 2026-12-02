@@ -18,10 +18,11 @@ package viewmodels.checkAnswers.sa1
 
 import base.SpecBase
 import models.CheckMode
+import org.scalatest.LoneElement
 import pages.sa1.{DoYouHaveANinoPage, EnterNationalInsuranceNumberPage}
 import play.api.test.Helpers.stubMessages
 
-class EnterNationalInsuranceNumberSummarySpec extends SpecBase {
+class EnterNationalInsuranceNumberSummarySpec extends SpecBase with LoneElement {
 
   private val msgs = stubMessages()
 
@@ -57,7 +58,8 @@ class EnterNationalInsuranceNumberSummarySpec extends SpecBase {
           .onPageLoad(userAnswersId, CheckMode)
           .url
 
-      result.head.actions.value.items.head.href mustBe expectedUrl
+      val actionItem = result.head.actions.value.items.loneElement
+      actionItem.href mustBe expectedUrl
     }
 
     "must show not provided with an Add action when the user has a NINO but has not entered it" in {
@@ -70,9 +72,11 @@ class EnterNationalInsuranceNumberSummarySpec extends SpecBase {
       val result =
         EnterNationalInsuranceNumberSummary.row(userAnswers)(msgs)
 
-      result                                                must have size 1
-      result.head.value.content.toString                    must include(msgs("site.notProvided"))
-      result.head.actions.value.items.head.content.toString must include(msgs("site.add"))
+      val actionItem = result.head.actions.value.items.loneElement
+
+      result                             must have size 1
+      result.head.value.content.toString must include(msgs("site.notProvided"))
+      actionItem.content.toString        must include(msgs("site.add"))
     }
   }
 }

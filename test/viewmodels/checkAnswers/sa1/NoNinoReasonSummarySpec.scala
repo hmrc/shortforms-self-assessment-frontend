@@ -18,10 +18,11 @@ package viewmodels.checkAnswers.sa1
 
 import base.SpecBase
 import models.CheckMode
+import org.scalatest.LoneElement
 import pages.sa1.{DoYouHaveANinoPage, NoNinoReasonPage}
 import play.api.test.Helpers.stubMessages
 
-class NoNinoReasonSummarySpec extends SpecBase {
+class NoNinoReasonSummarySpec extends SpecBase with LoneElement {
 
   private val msgs = stubMessages()
 
@@ -53,17 +54,18 @@ class NoNinoReasonSummarySpec extends SpecBase {
           .value
 
       val result = NoNinoReasonSummary.row(userAnswers)(msgs)
+      result                             must have size 1
+      result.head.value.content.toString must include(msgs("site.notProvided"))
 
-      result                                                must have size 1
-      result.head.value.content.toString                    must include(msgs("site.notProvided"))
-      result.head.actions.value.items.head.content.toString must include(msgs("site.add"))
+      val actionItem = result.head.actions.value.items.loneElement
+      actionItem.content.toString must include(msgs("site.add"))
 
       val expectedUrl =
         controllers.sa1.routes.NoNinoReasonController
           .onPageLoad(userAnswersId, CheckMode)
           .url
 
-      result.head.actions.value.items.head.href mustBe expectedUrl
+      actionItem.href mustBe expectedUrl
     }
 
     "must show the saved reason with a Change action when the reason exists" in {
@@ -80,21 +82,22 @@ class NoNinoReasonSummarySpec extends SpecBase {
 
       val result = NoNinoReasonSummary.row(userAnswers)(msgs)
 
-      result                                                must have size 1
-      result.head.value.content.toString                    must include(reason)
-      result.head.actions.value.items.head.content.toString must include(msgs("site.change"))
+      result                             must have size 1
+      result.head.value.content.toString must include(reason)
+
+      val actionItem = result.head.actions.value.items.loneElement
+      actionItem.content.toString must include(msgs("site.change"))
 
       val expectedUrl =
         controllers.sa1.routes.NoNinoReasonController
           .onPageLoad(userAnswersId, CheckMode)
           .url
 
-      result.head.actions.value.items.head.href mustBe expectedUrl
-      result.head.actions.value.items.head.visuallyHiddenText.value mustBe
+      actionItem.href mustBe expectedUrl
+      actionItem.visuallyHiddenText.value mustBe
         msgs("sa1.noNinoReason.change.hidden")
 
-      result.head.actions.value.items.head.attributes("id") must include("reason-for-no-national-insurance")
-
+      actionItem.attributes("id") must include("reason-for-no-national-insurance")
     }
   }
 }
