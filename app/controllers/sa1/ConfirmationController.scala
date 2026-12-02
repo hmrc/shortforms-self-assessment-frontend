@@ -19,7 +19,6 @@ package controllers.sa1
 import controllers.{AppController, AppControllerComponents}
 import handlers.ErrorHandler
 import models.JourneyType.SA1
-import play.api.libs.json.Json
 import play.api.mvc.{Action, AnyContent}
 import repositories.SessionRepository
 import utils.DateTimeFormats.submittedAtFormat
@@ -27,6 +26,7 @@ import views.html.sa1.ConfirmationView
 
 import java.time.{LocalDateTime, ZoneId}
 import javax.inject.Inject
+import scala.concurrent.Future
 
 class ConfirmationController @Inject() (
   val controllerComponents: AppControllerComponents,
@@ -45,11 +45,9 @@ class ConfirmationController @Inject() (
           case Some(userAnswers) =>
             userAnswers.confirmation match {
               case Some(confirmation) =>
-                val submittedAt      =
+                val submittedAt =
                   LocalDateTime.ofInstant(confirmation.receivedTimestamp, londonTime).format(submittedAtFormat)
-                val confirmationView = Ok(view(submittedAt, confirmation.acknowledgementRef))
-                val updatedAnswers   = userAnswers.copy(data = Json.obj())
-                sessionRepository.set(updatedAnswers).map(_ => confirmationView)
+                Future.successful(Ok(view(submittedAt, confirmation.acknowledgementRef)))
               case _                  =>
                 errorHandler.onClientError(request, NOT_FOUND)
             }
