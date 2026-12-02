@@ -16,12 +16,26 @@
 
 package pages.cwf1
 
+import models.UserAnswers
 import pages.QuestionPage
 import play.api.libs.json.JsPath
+
+import scala.util.Try
 
 case object DoYouHaveABusinessNamePage extends QuestionPage[Boolean] {
 
   override def path: JsPath = JsPath \ toString
 
   override def toString: String = "doYouHaveABusinessName"
+
+  override def cleanup(
+                        value: Option[Boolean],
+                        userAnswers: UserAnswers
+                      ): Try[UserAnswers] =
+    value match {
+      case Some(false) =>
+        userAnswers.remove(AgentDetailsPage)  //TODO business name page
+      case _ =>
+        super.cleanup(value, userAnswers)
+    }
 }

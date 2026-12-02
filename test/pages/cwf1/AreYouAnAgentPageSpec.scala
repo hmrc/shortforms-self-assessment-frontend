@@ -1,0 +1,96 @@
+/*
+ * Copyright 2026 HM Revenue & Customs
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package pages.cwf1
+
+import base.SpecBase
+import models.address.{AddressDetails, ConfirmedAddress, Country}
+import models.cwf1.AgentDetails
+
+class AreYouAnAgentPageSpec extends SpecBase {
+
+  val confirmedAddress: ConfirmedAddress = ConfirmedAddress(
+    address = AddressDetails(
+      lines = Seq("1 Main Street", "Flat 2"),
+      town = Some("London"),
+      postcode = Some("SW1A 1AA"),
+      country = Some(Country("GB", "United Kingdom"))
+    ),
+    auditRef = "audit-ref-1"
+  )
+  "AreYouAnAgentPage" - {
+
+    "cleanup" - {
+
+      "must remove AgentDetailsPage and AgentAddressPage when false is selected" in {
+
+        val userAnswers = emptyUserAnswers
+          .set(AgentDetailsPage, AgentDetails("John",Some("123455")))
+          .success
+          .value
+          .set(AgentAddressPage, confirmedAddress)
+          .success
+          .value
+
+        val updatedUserAnswers = AreYouAnAgentPage
+          .cleanup(Some(false), userAnswers)
+          .success
+          .value
+
+        updatedUserAnswers.get(AgentDetailsPage) mustBe None
+        updatedUserAnswers.get(AgentAddressPage) mustBe None
+      }
+
+      "must not remove AgentDetailsPage and AgentAddressPage when true is selected" in {
+
+        val userAnswers = emptyUserAnswers
+          .set(AgentDetailsPage, AgentDetails("John",Some("123455")))
+          .success
+          .value
+          .set(AgentAddressPage,confirmedAddress)
+          .success
+          .value
+
+        val updatedUserAnswers = AreYouAnAgentPage
+          .cleanup(Some(true), userAnswers)
+          .success
+          .value
+
+        updatedUserAnswers.get(AgentDetailsPage) mustBe Some(AgentDetails("John", Some("123455")))
+        updatedUserAnswers.get(AgentAddressPage) mustBe Some(confirmedAddress)
+      }
+
+      "must not remove AgentDetailsPage and AgentAddressPage when no value is provided" in {
+
+        val userAnswers = emptyUserAnswers
+          .set(AgentDetailsPage, AgentDetails("John",Some("123455")))
+          .success
+          .value
+          .set(AgentAddressPage, confirmedAddress)
+          .success
+          .value
+
+        val updatedUserAnswers = AreYouAnAgentPage
+          .cleanup(None, userAnswers)
+          .success
+          .value
+
+        updatedUserAnswers.get(AgentDetailsPage) mustBe Some(AgentDetails("John", Some("123455")))
+        updatedUserAnswers.get(AgentAddressPage) mustBe Some(confirmedAddress)
+      }
+    }
+  }
+}

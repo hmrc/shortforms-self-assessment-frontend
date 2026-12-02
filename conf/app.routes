@@ -228,6 +228,8 @@ POST        /cwf1/business-name/:journeyId                       controllers.cwf
 GET         /cwf1/business-name/change/:journeyId                controllers.cwf1.BusinessNameController.onPageLoad(journeyId: String, mode: Mode = CheckMode)
 POST        /cwf1/business-name/change/:journeyId                controllers.cwf1.BusinessNameController.onSubmit(journeyId: String, mode: Mode = CheckMode)
 
+GET         /cwf1/confirmation/:journeyId                 controllers.cwf1.ConfirmationController.onPageLoad(journeyId: String)
+
 GET        /cwf1/business-activities/:journeyId                        controllers.cwf1.BusinessActivitiesController.onPageLoad(journeyId: String, mode: Mode = NormalMode)
 POST       /cwf1/business-activities/:journeyId                        controllers.cwf1.BusinessActivitiesController.onSubmit(journeyId: String, mode: Mode = NormalMode)
 GET        /cwf1/business-activities/change/:journeyId                  controllers.cwf1.BusinessActivitiesController.onPageLoad(journeyId: String, mode: Mode = CheckMode)
