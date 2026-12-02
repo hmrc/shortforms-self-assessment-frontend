@@ -16,47 +16,43 @@
 
 package viewmodels.checkAnswers.cwf1
 
-import controllers.routes
 import models.{CheckMode, UserAnswers}
 import pages.cwf1.DeclarationPage
 import play.api.i18n.Messages
-import play.twirl.api.HtmlFormat
 import uk.gov.hmrc.govukfrontend.views.viewmodels.content.HtmlContent
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryListRow
 import viewmodels.govuk.summarylist.*
 import viewmodels.implicits.*
 
-object DeclarationSummary  {
+object DeclarationSummary {
 
   def row(answers: UserAnswers)(implicit messages: Messages): Seq[SummaryListRow] =
-    answers.get(DeclarationPage).toSeq.flatMap {
-      answer =>
-        Seq(
-          SummaryListRowViewModel(
-          key     = "cwf1.declaration.fullName.checkYourAnswersLabel",
-          value   = ValueViewModel(HtmlContent(answer.fullName)),
+    answers.get(DeclarationPage).toSeq.flatMap { answer =>
+      Seq(
+        SummaryListRowViewModel(
+          key = "cwf1.declaration.fullName.checkYourAnswersLabel",
+          value = ValueViewModel(HtmlContent(answer.fullName)),
           actions = Seq(
             ActionItemViewModel(
-              "site.change", 
+              "site.change",
               controllers.cwf1.routes.DeclarationController.onPageLoad(answers.id, CheckMode).url
             )
               .withVisuallyHiddenText(messages("declaration.change.hidden"))
               .withAttribute("id" -> "declaration-fullName")
           )
         ),
-          SummaryListRowViewModel(
-            key = "cwf1.declaration.capacity.checkYourAnswersLabel",
-            value = ValueViewModel(HtmlContent(answer.capacity)),
-            actions = Seq(
-              ActionItemViewModel(
-                "site.change",
-                controllers.cwf1.routes.DeclarationController.onPageLoad(answers.id, CheckMode).url
-              )
-                .withVisuallyHiddenText(messages("cwf1.declaration.capacity.change.hidden"))
-                .withAttribute("id" -> "declaration-capacity")
+        SummaryListRowViewModel(
+          key = "cwf1.declaration.capacity.checkYourAnswersLabel",
+          value = ValueViewModel(HtmlContent(answer.capacity)),
+          actions = Seq(
+            ActionItemViewModel(
+              "site.change",
+              controllers.cwf1.routes.DeclarationController.onPageLoad(answers.id, CheckMode).url
             )
+              .withVisuallyHiddenText(messages("cwf1.declaration.capacity.change.hidden"))
+              .withAttribute("id" -> "declaration-capacity")
           )
-        
         )
+      )
     }
 }

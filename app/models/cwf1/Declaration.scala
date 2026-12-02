@@ -16,10 +16,9 @@
 
 package models.cwf1
 
-import models.cwf1.Declaration
 import play.api.libs.json.*
 
-case class Declaration (fullName: String, capacity: String)
+case class Declaration(fullName: String, capacity: String)
 
 object Declaration {
 
