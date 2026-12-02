@@ -17,7 +17,6 @@
 package forms.cwf1
 
 import forms.behaviours.StringFieldBehaviours
-import forms.cwf1.DeclarationFormProvider
 import play.api.data.FormError
 
 class DeclarationFormProviderSpec extends StringFieldBehaviours {
@@ -27,15 +26,26 @@ class DeclarationFormProviderSpec extends StringFieldBehaviours {
   ".fullName" - {
 
     val fieldName   = "fullName"
-    val requiredKey = "declaration.error.fullName.required"
-    val lengthKey   = "declaration.error.fullName.length"
+    val requiredKey = "cwf1.declaration.error.fullName.required"
+    val invalidKey  = "cwf1.declaration.error.fullName.invalid"
+    val lengthKey   = "cwf1.declaration.error.fullName.length"
     val maxLength   = 100
 
-    behave like fieldThatBindsValidData(
-      form,
-      fieldName,
-      stringsWithMaxLength(maxLength)
-    )
+    "must bind successfully for a valid fullName format" in {
+      val validName = "scott"
+
+      val result = form.bind(Map(fieldName -> validName, "capacity" -> "agent"))
+      result.errors mustBe empty
+    }
+
+    "must fail to bind when fullName is invalid" in {
+      val invalidName = "name-*&5%"
+
+      val result = form.bind(Map(fieldName -> invalidName, "capacity" -> "agent"))
+      result.errors mustBe List(
+        FormError(fieldName, invalidKey, Seq("^[A-Za-z0-9-' ]{1,100}$"))
+      )
+    }
 
     behave like fieldWithMaxLength(
       form,
@@ -54,15 +64,16 @@ class DeclarationFormProviderSpec extends StringFieldBehaviours {
   ".capacity" - {
 
     val fieldName   = "capacity"
-    val requiredKey = "declaration.error.capacity.required"
-    val lengthKey   = "declaration.error.capacity.length"
-    val maxLength   = 100
+    val requiredKey = "cwf1.declaration.error.capacity.required"
+    val lengthKey   = "cwf1.declaration.error.capacity.length"
+    val maxLength   = 20
 
-    behave like fieldThatBindsValidData(
-      form,
-      fieldName,
-      stringsWithMaxLength(maxLength)
-    )
+    "must bind successfully for a valid capacity format" in {
+      val capacity = "agent"
+
+      val result = form.bind(Map("fullName" -> "scott", fieldName -> capacity))
+      result.errors mustBe empty
+    }
 
     behave like fieldWithMaxLength(
       form,

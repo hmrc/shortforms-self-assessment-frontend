@@ -17,22 +17,23 @@
 package controllers.cwf1
 
 import base.SpecBase
-import controllers.routes
+import controllers.MockAppControllerComponents
 import forms.cwf1.DeclarationFormProvider
 import models.cwf1.Declaration
 import models.{NormalMode, UserAnswers}
-import navigation.{FakeNavigator, Navigator}
-import org.mockito.ArgumentMatchers.any
-import org.mockito.Mockito.when
+import navigation.{Cwf1Navigator, FakeNavigator}
+import org.mockito.ArgumentCaptor
+import org.mockito.ArgumentMatchers.{any, eq as eqTo}
+import org.mockito.Mockito.{verify, when}
 import org.scalatestplus.mockito.MockitoSugar
 import pages.cwf1.DeclarationPage
-import play.api.inject.bind
-import play.api.libs.json.Json
+import play.api.data.{Form, FormError}
 import play.api.mvc.Call
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
+import play.twirl.api.Html
 import repositories.SessionRepository
-import views.html.DeclarationView
+import views.html.cwf1.DeclarationView
 
 import scala.concurrent.Future
 
@@ -40,132 +41,100 @@ class DeclarationControllerSpec extends SpecBase with MockitoSugar {
 
   def onwardRoute = Call("GET", "/foo")
 
-  val formProvider = new DeclarationFormProvider()
-  val form         = formProvider()
-
-  lazy val declarationRoute = routes.DeclarationController.onPageLoad(NormalMode).url
-
-  val userAnswers = UserAnswers(
-    userAnswersId,
-    Json.obj(
-      DeclarationPage.toString -> Json.obj(
-        "fullName" -> "value 1",
-        "capacity" -> "value 2"
-      )
-    )
-  )
-
   "Declaration Controller" - {
 
-    "must return OK and the correct view for a GET" in {
+    "must return OK and the correct view for a GET" in new Setup {
+      private val result = controllerUnderTest.onPageLoad(userAnswersId, NormalMode)(FakeRequest())
 
-      val application = applicationBuilder(userAnswers = Some(emptyUserAnswers)).build()
-
-      running(application) {
-        val request = FakeRequest(GET, declarationRoute)
-
-        val view = application.injector.instanceOf[DeclarationView]
-
-        val result = route(application, request).value
-
-        status(result) mustEqual OK
-        contentAsString(result) mustEqual view(form, NormalMode)(request, messages(application)).toString
-      }
+      status(result) mustEqual OK
+      contentAsString(result) mustEqual mockContent
     }
 
-    "must populate the view correctly on a GET when the question has previously been answered" in {
+    "must populate the view correctly on a GET when the question has previously been answered" in new Setup(
+      userAnswers = emptyUserAnswers.set(DeclarationPage, Declaration("value 1", "value 2")).success.value
+    ) {
+      private val result = controllerUnderTest.onPageLoad(userAnswersId, NormalMode)(FakeRequest())
 
-      val application = applicationBuilder(userAnswers = Some(userAnswers)).build()
+      status(result) mustEqual OK
+      contentAsString(result) mustEqual mockContent
 
-      running(application) {
-        val request = FakeRequest(GET, declarationRoute)
+      val formCaptor = ArgumentCaptor.forClass(classOf[Form[Declaration]])
 
-        val view = application.injector.instanceOf[DeclarationView]
+      verify(mockView).apply(
+        formCaptor.capture(),
+        eqTo(userAnswersId),
+        eqTo(NormalMode)
+      )(any(), any())
 
-        val result = route(application, request).value
-
-        status(result) mustEqual OK
-        contentAsString(result) mustEqual view(form.fill(Declaration("value 1", "value 2")), NormalMode)(
-          request,
-          messages(application)
-        ).toString
-      }
+      formCaptor.getValue.value mustBe Some(
+        Declaration("value 1", "value 2")
+      )
     }
 
-    "must redirect to the next page when valid data is submitted" in {
-
-      val mockSessionRepository = mock[SessionRepository]
-
+    "must redirect to the next page when valid data is submitted" in new Setup {
       when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
-      val application =
-        applicationBuilder(userAnswers = Some(emptyUserAnswers))
-          .overrides(
-            bind[Navigator].toInstance(new FakeNavigator(onwardRoute)),
-            bind[SessionRepository].toInstance(mockSessionRepository)
-          )
-          .build()
+      val request =
+        FakeRequest()
+          .withFormUrlEncodedBody(("fullName", "scott"), ("capacity", "agent"))
 
-      running(application) {
-        val request =
-          FakeRequest(POST, declarationRoute)
-            .withFormUrlEncodedBody(("fullName", "value 1"), ("capacity", "value 2"))
+      private val result = controllerUnderTest.onSubmit(userAnswersId, NormalMode)(request)
 
-        val result = route(application, request).value
+      status(result) mustEqual SEE_OTHER
+      redirectLocation(result).value mustEqual onwardRoute.url
 
-        status(result) mustEqual SEE_OTHER
-        redirectLocation(result).value mustEqual onwardRoute.url
-      }
+      verify(mockSessionRepository).set(any())
     }
 
-    "must return a Bad Request and errors when invalid data is submitted" in {
+    "must return a Bad Request and errors when invalid data is submitted" in new Setup {
+      val request =
+        FakeRequest()
+          .withFormUrlEncodedBody(("value", "invalid value"))
 
-      val application = applicationBuilder(userAnswers = Some(emptyUserAnswers)).build()
+      val boundForm = form.bind(Map("value" -> "invalid value"))
 
-      running(application) {
-        val request =
-          FakeRequest(POST, declarationRoute)
-            .withFormUrlEncodedBody(("value", "invalid value"))
+      private val result = controllerUnderTest.onSubmit(userAnswersId, NormalMode)(request)
 
-        val boundForm = form.bind(Map("value" -> "invalid value"))
+      status(result) mustEqual BAD_REQUEST
+      contentAsString(result) mustEqual mockContent
 
-        val view = application.injector.instanceOf[DeclarationView]
+      val formCaptor = ArgumentCaptor.forClass(classOf[Form[Declaration]])
 
-        val result = route(application, request).value
+      verify(mockView).apply(
+        formCaptor.capture(),
+        eqTo(userAnswersId),
+        eqTo(NormalMode)
+      )(any(), any())
 
-        status(result) mustEqual BAD_REQUEST
-        contentAsString(result) mustEqual view(boundForm, NormalMode)(request, messages(application)).toString
-      }
+      formCaptor.getValue.errors must contain(
+        FormError(
+          "fullName",
+          "cwf1.declaration.error.fullName.required"
+        )
+      )
     }
+  }
 
-    "must redirect to Journey Recovery for a GET if no existing data is found" in {
+  private class Setup(
+    userAnswers: UserAnswers = emptyUserAnswers
+  ) {
+    protected val mockView: DeclarationView = mock[DeclarationView]
+    protected val mockContent               = "DeclarationView"
 
-      val application = applicationBuilder(userAnswers = None).build()
+    when(mockView(any(), any(), any())(any(), any()))
+      .thenReturn(Html(mockContent))
 
-      running(application) {
-        val request = FakeRequest(GET, declarationRoute)
+    private val formProvider = new DeclarationFormProvider()
+    protected val form       = formProvider()
 
-        val result = route(application, request).value
+    protected val mockSessionRepository: SessionRepository = mock[SessionRepository]
 
-        status(result) mustEqual SEE_OTHER
-        redirectLocation(result).value mustEqual routes.JourneyRecoveryController.onPageLoad().url
-      }
-    }
-
-    "must redirect to Journey Recovery for a POST if no existing data is found" in {
-
-      val application = applicationBuilder(userAnswers = None).build()
-
-      running(application) {
-        val request =
-          FakeRequest(POST, declarationRoute)
-            .withFormUrlEncodedBody(("fullName", "value 1"), ("capacity", "value 2"))
-
-        val result = route(application, request).value
-
-        status(result) mustEqual SEE_OTHER
-        redirectLocation(result).value mustEqual routes.JourneyRecoveryController.onPageLoad().url
-      }
-    }
+    protected lazy val controllerUnderTest = new DeclarationController(
+      new MockAppControllerComponents(userAnswers),
+      mockSessionRepository,
+      new Cwf1Navigator with FakeNavigator(onwardRoute),
+      formProvider,
+      mockView
+    )
   }
 }

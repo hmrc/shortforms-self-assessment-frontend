@@ -26,7 +26,7 @@ import viewmodels.implicits.*
 
 object DeclarationSummary {
 
-  def row(answers: UserAnswers)(implicit messages: Messages): Seq[SummaryListRow] =
+  def rows(answers: UserAnswers)(implicit messages: Messages): Seq[SummaryListRow] =
     answers.get(DeclarationPage).toSeq.flatMap { answer =>
       Seq(
         SummaryListRowViewModel(
@@ -37,7 +37,7 @@ object DeclarationSummary {
               "site.change",
               controllers.cwf1.routes.DeclarationController.onPageLoad(answers.id, CheckMode).url
             )
-              .withVisuallyHiddenText(messages("declaration.change.hidden"))
+              .withVisuallyHiddenText(messages("cwf1.declaration.fullName.change.hidden"))
               .withAttribute("id" -> "declaration-fullName")
           )
         ),
