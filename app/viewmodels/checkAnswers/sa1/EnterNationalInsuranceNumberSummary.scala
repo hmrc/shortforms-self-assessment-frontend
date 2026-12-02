@@ -26,7 +26,7 @@ import viewmodels.implicits.*
 
 object EnterNationalInsuranceNumberSummary {
 
-  def rows(answers: UserAnswers)(implicit messages: Messages): Seq[SummaryListRow] =
+  def row(answers: UserAnswers)(implicit messages: Messages): Seq[SummaryListRow] =
     answers.get(DoYouHaveANinoPage) match {
       case Some(true) =>
         val nino       = answers.get(EnterNationalInsuranceNumberPage)

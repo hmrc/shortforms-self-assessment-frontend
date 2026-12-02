@@ -29,7 +29,7 @@ class EnterNationalInsuranceNumberSummarySpec extends SpecBase {
 
     "must return no row when the user does not have a NINO" in {
       val result =
-        EnterNationalInsuranceNumberSummary.rows(emptyUserAnswers)(msgs)
+        EnterNationalInsuranceNumberSummary.row(emptyUserAnswers)(msgs)
 
       result mustBe Seq.empty
     }
@@ -47,7 +47,7 @@ class EnterNationalInsuranceNumberSummarySpec extends SpecBase {
           .value
 
       val result =
-        EnterNationalInsuranceNumberSummary.rows(userAnswers)(msgs)
+        EnterNationalInsuranceNumberSummary.row(userAnswers)(msgs)
 
       result                             must have size 1
       result.head.value.content.toString must include(enterNationalInsuranceNumber)
@@ -68,7 +68,7 @@ class EnterNationalInsuranceNumberSummarySpec extends SpecBase {
           .value
 
       val result =
-        EnterNationalInsuranceNumberSummary.rows(userAnswers)(msgs)
+        EnterNationalInsuranceNumberSummary.row(userAnswers)(msgs)
 
       result                                                must have size 1
       result.head.value.content.toString                    must include(msgs("site.notProvided"))

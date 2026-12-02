@@ -34,13 +34,13 @@ class NoNinoReasonSummarySpec extends SpecBase {
           .success
           .value
 
-      val result = NoNinoReasonSummary.rows(userAnswers)(msgs)
+      val result = NoNinoReasonSummary.row(userAnswers)(msgs)
 
       result mustBe Seq.empty
     }
 
     "must return no row when the NINO question has not been answered" in {
-      val result = NoNinoReasonSummary.rows(emptyUserAnswers)(msgs)
+      val result = NoNinoReasonSummary.row(emptyUserAnswers)(msgs)
 
       result mustBe Seq.empty
     }
@@ -52,7 +52,7 @@ class NoNinoReasonSummarySpec extends SpecBase {
           .success
           .value
 
-      val result = NoNinoReasonSummary.rows(userAnswers)(msgs)
+      val result = NoNinoReasonSummary.row(userAnswers)(msgs)
 
       result                                                must have size 1
       result.head.value.content.toString                    must include(msgs("site.notProvided"))
@@ -78,7 +78,7 @@ class NoNinoReasonSummarySpec extends SpecBase {
           .success
           .value
 
-      val result = NoNinoReasonSummary.rows(userAnswers)(msgs)
+      val result = NoNinoReasonSummary.row(userAnswers)(msgs)
 
       result                                                must have size 1
       result.head.value.content.toString                    must include(reason)

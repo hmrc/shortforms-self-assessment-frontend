@@ -28,7 +28,7 @@ class AddressJourneySummarySpec extends SpecBase {
   "AddressJourneySummary" - {
 
     "must return no rows when address answer does not exist" in {
-      val result = AddressJourneySummary.rows(emptyUserAnswers)(msgs)
+      val result = AddressJourneySummary.row(emptyUserAnswers)(msgs)
 
       result mustBe empty
     }
@@ -49,31 +49,29 @@ class AddressJourneySummarySpec extends SpecBase {
           .success
           .value
 
-      val result = AddressJourneySummary.rows(userAnswers)(msgs).value
+      val result = AddressJourneySummary.row(userAnswers)(msgs).value
 
-      result must have size 1
-
-      val addressContent = result.head.value.content.asHtml.toString
+      val addressContent = result.value.content.asHtml.toString
 
       addressContent must include("10 Downing Street")
       addressContent must include("London")
       addressContent must include("SW1A 2AA")
 
-      result.head.key.content.asHtml.toString must include(
+      result.key.content.asHtml.toString must include(
         msgs("sa1.address.checkYourAnswersLabel")
       )
 
-      result.head.actions.value.items.head.href mustBe
+      result.actions.value.items.head.href mustBe
         controllers.sa1.routes.AddressLookupController.change(userAnswersId).url
 
-      result.head.actions.value.items.head.content.asHtml.toString must include(
+      result.actions.value.items.head.content.asHtml.toString must include(
         msgs("site.change")
       )
 
-      result.head.actions.value.items.head.visuallyHiddenText.value mustBe
+      result.actions.value.items.head.visuallyHiddenText.value mustBe
         msgs("sa1.address.change.hidden")
 
-      result.head.actions.value.items.head.attributes("id") must include("address")
+      result.actions.value.items.head.attributes("id") must include("address")
 
     }
 
@@ -91,9 +89,9 @@ class AddressJourneySummarySpec extends SpecBase {
           .success
           .value
 
-      val result = AddressJourneySummary.rows(userAnswers)(msgs).value
+      val result = AddressJourneySummary.row(userAnswers)(msgs).value
 
-      val addressContent = result.head.value.content.asHtml.toString
+      val addressContent = result.value.content.asHtml.toString
 
       addressContent must include("&lt;b&gt;10 Downing Street&lt;/b&gt;")
       addressContent must include("London &amp; Westminster")

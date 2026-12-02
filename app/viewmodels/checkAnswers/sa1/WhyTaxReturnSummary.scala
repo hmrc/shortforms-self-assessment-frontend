@@ -35,13 +35,9 @@ object WhyTaxReturnSummary {
     DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.UK)
 
   def rows(answers: UserAnswers)(implicit messages: Messages): Option[Seq[SummaryListRow]] =
-    Option.when(
-      answers.get(WhyTaxReturnPage).nonEmpty
-    ) {
-      answers
-        .get(WhyTaxReturnPage)
-        .toSeq
-        .flatMap(selected => WhyTaxReturn.values.filter(selected.contains))
+    answers.get(WhyTaxReturnPage).map { selected =>
+      WhyTaxReturn.values
+        .withFilter(selected.contains)
         .flatMap { reason =>
           createReasonRow(reason, answers) +:
             createDateRow(reason, answers).toSeq

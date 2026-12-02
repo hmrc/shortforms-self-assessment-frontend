@@ -25,23 +25,21 @@ import viewmodels.implicits.*
 
 object AddPreviousLastNameSummary {
 
-  def rows(answers: UserAnswers)(implicit messages: Messages): Option[Seq[SummaryListRow]] =
+  def row(answers: UserAnswers)(implicit messages: Messages): Option[SummaryListRow] =
     answers.get(AddPreviousLastNamePage).map { answer =>
 
       val value = if (answer) "site.yes" else "site.no"
 
-      Seq(
-        SummaryListRowViewModel(
-          key = "sa1.addPreviousLastName.checkYourAnswersLabel",
-          value = ValueViewModel(value),
-          actions = Seq(
-            ActionItemViewModel(
-              "site.change",
-              controllers.sa1.routes.AddPreviousLastNameController.onPageLoad(answers.id, CheckMode).url
-            )
-              .withVisuallyHiddenText(messages("sa1.addPreviousLastName.change.hidden"))
-              .withAttribute("id" -> "previous-last-name-yes-no")
+      SummaryListRowViewModel(
+        key = "sa1.addPreviousLastName.checkYourAnswersLabel",
+        value = ValueViewModel(value),
+        actions = Seq(
+          ActionItemViewModel(
+            "site.change",
+            controllers.sa1.routes.AddPreviousLastNameController.onPageLoad(answers.id, CheckMode).url
           )
+            .withVisuallyHiddenText(messages("sa1.addPreviousLastName.change.hidden"))
+            .withAttribute("id" -> "previous-last-name-yes-no")
         )
       )
     }

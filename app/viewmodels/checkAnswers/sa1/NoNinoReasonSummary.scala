@@ -26,7 +26,7 @@ import viewmodels.implicits.*
 
 object NoNinoReasonSummary {
 
-  def rows(answers: UserAnswers)(implicit messages: Messages): Seq[SummaryListRow] =
+  def row(answers: UserAnswers)(implicit messages: Messages): Seq[SummaryListRow] =
     answers.get(DoYouHaveANinoPage) match {
       case Some(false) =>
         val reason     = answers.get(NoNinoReasonPage)

@@ -67,41 +67,41 @@ class CheckYourAnswersController @Inject() (
 
   private def personalDetailsRows(userAnswers: UserAnswers)(implicit messages: Messages): Either[Call, SummaryList] =
     for {
-      nameRows             <- NameSummary
-                                .rows(userAnswers)
-                                .toRight(controllers.sa1.routes.NameController.onPageLoad(userAnswers.id, CheckMode))
-      previousLastNameRows <-
+      nameRows            <- NameSummary
+                               .rows(userAnswers)
+                               .toRight(controllers.sa1.routes.NameController.onPageLoad(userAnswers.id, CheckMode))
+      previousLastNameRow <-
         AddPreviousLastNameSummary
-          .rows(userAnswers)
+          .row(userAnswers)
           .toRight(controllers.sa1.routes.AddPreviousLastNameController.onPageLoad(userAnswers.id, CheckMode))
-      dateOfBirthRows      <- DateOfBirthSummary
-                                .rows(userAnswers)
-                                .toRight(controllers.sa1.routes.DateOfBirthController.onPageLoad(userAnswers.id, CheckMode))
-      contactDetailsRows   <-
+      dateOfBirthRow      <- DateOfBirthSummary
+                               .row(userAnswers)
+                               .toRight(controllers.sa1.routes.DateOfBirthController.onPageLoad(userAnswers.id, CheckMode))
+      contactDetailsRows  <-
         ContactDetailsSummary
           .rows(userAnswers)
           .toRight(controllers.sa1.routes.ContactDetailsController.onPageLoad(userAnswers.id, CheckMode))
 
-      addressRows       <- AddressJourneySummary
-                             .rows(userAnswers)
-                             .toRight(controllers.sa1.routes.AddressLookupController.change(userAnswers.id))
-      moveAddressRows   <- MoveAddressSummary
-                             .rows(userAnswers)
-                             .toRight(controllers.sa1.routes.MoveAddressController.onPageLoad(userAnswers.id, CheckMode))
-      doYouHaveNinoRows <-
+      addressRow       <- AddressJourneySummary
+                            .row(userAnswers)
+                            .toRight(controllers.sa1.routes.AddressLookupController.change(userAnswers.id))
+      moveAddressRow   <- MoveAddressSummary
+                            .row(userAnswers)
+                            .toRight(controllers.sa1.routes.MoveAddressController.onPageLoad(userAnswers.id, CheckMode))
+      doYouHaveNinoRow <-
         DoYouHaveANinoSummary
-          .rows(userAnswers)
+          .row(userAnswers)
           .toRight(controllers.sa1.routes.DoYouHaveANinoController.onPageLoad(userAnswers.id, CheckMode))
     } yield SummaryListViewModel(
       nameRows ++
-        previousLastNameRows ++
+        Seq(previousLastNameRow) ++
         EnterPreviousLastNameSummary.rows(userAnswers) ++
-        dateOfBirthRows ++
-        addressRows ++
-        moveAddressRows ++
+        Seq(dateOfBirthRow) ++
+        Seq(addressRow) ++
+        Seq(moveAddressRow) ++
         contactDetailsRows ++
-        doYouHaveNinoRows ++
-        EnterNationalInsuranceNumberSummary.rows(userAnswers) ++
-        NoNinoReasonSummary.rows(userAnswers)
+        Seq(doYouHaveNinoRow) ++
+        EnterNationalInsuranceNumberSummary.row(userAnswers) ++
+        NoNinoReasonSummary.row(userAnswers)
     )
 }

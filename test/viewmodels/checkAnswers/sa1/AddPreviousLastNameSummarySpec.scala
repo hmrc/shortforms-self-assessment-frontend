@@ -31,20 +31,20 @@ class AddPreviousLastNameSummarySpec extends SpecBase {
 
         val userAnswers = emptyUserAnswers.set(AddPreviousLastNamePage, true).success.value
 
-        val row = AddPreviousLastNameSummary.rows(userAnswers).value
+        val row = AddPreviousLastNameSummary.row(userAnswers).value
 
-        row.head.key.content.asHtml.toString() mustEqual "sa1.addPreviousLastName.checkYourAnswersLabel"
+        row.key.content.asHtml.toString() mustEqual "sa1.addPreviousLastName.checkYourAnswersLabel"
 
-        val contentString = row.head.value.content.asInstanceOf[Text].asHtml.toString()
+        val contentString = row.value.content.asInstanceOf[Text].asHtml.toString()
         contentString mustEqual "site.yes"
 
-        row.head.actions.get.items.size mustEqual 1
-        row.head.actions.get.items.head.href mustEqual controllers.sa1.routes.AddPreviousLastNameController
+        row.actions.get.items.size mustEqual 1
+        row.actions.get.items.head.href mustEqual controllers.sa1.routes.AddPreviousLastNameController
           .onPageLoad(userAnswersId, CheckMode)
           .url
-        row.head.actions.get.items.head.content.asHtml.toString() must include("site.change")
-        row.head.actions.get.items.head.visuallyHiddenText.value mustEqual "sa1.addPreviousLastName.change.hidden"
-        row.head.actions.get.items.head.attributes("id") mustBe "previous-last-name-yes-no"
+        row.actions.get.items.head.content.asHtml.toString() must include("site.change")
+        row.actions.get.items.head.visuallyHiddenText.value mustEqual "sa1.addPreviousLastName.change.hidden"
+        row.actions.get.items.head.attributes("id") mustBe "previous-last-name-yes-no"
 
       }
 
@@ -52,27 +52,27 @@ class AddPreviousLastNameSummarySpec extends SpecBase {
 
         val userAnswers = emptyUserAnswers.set(AddPreviousLastNamePage, false).success.value
 
-        val row = AddPreviousLastNameSummary.rows(userAnswers).value
+        val row = AddPreviousLastNameSummary.row(userAnswers).value
 
-        row.head.key.content.asHtml.toString() mustEqual "sa1.addPreviousLastName.checkYourAnswersLabel"
+        row.key.content.asHtml.toString() mustEqual "sa1.addPreviousLastName.checkYourAnswersLabel"
 
-        val contentString = row.head.value.content.asInstanceOf[Text].asHtml.toString()
+        val contentString = row.value.content.asInstanceOf[Text].asHtml.toString()
         contentString mustEqual "site.no"
 
-        row.head.actions.get.items.size mustEqual 1
-        row.head.actions.get.items.head.href mustEqual controllers.sa1.routes.AddPreviousLastNameController
+        row.actions.get.items.size mustEqual 1
+        row.actions.get.items.head.href mustEqual controllers.sa1.routes.AddPreviousLastNameController
           .onPageLoad(userAnswersId, CheckMode)
           .url
-        row.head.actions.get.items.head.content.asHtml.toString() must include("site.change")
-        row.head.actions.get.items.head.visuallyHiddenText.value mustEqual "sa1.addPreviousLastName.change.hidden"
-        row.head.actions.get.items.head.attributes("id") mustBe "previous-last-name-yes-no"
+        row.actions.get.items.head.content.asHtml.toString() must include("site.change")
+        row.actions.get.items.head.visuallyHiddenText.value mustEqual "sa1.addPreviousLastName.change.hidden"
+        row.actions.get.items.head.attributes("id") mustBe "previous-last-name-yes-no"
       }
     }
 
     "when previous last name answer is not present" - {
       "must return None" in {
 
-        AddPreviousLastNameSummary.rows(emptyUserAnswers).isEmpty mustEqual true
+        AddPreviousLastNameSummary.row(emptyUserAnswers).isEmpty mustEqual true
       }
     }
   }

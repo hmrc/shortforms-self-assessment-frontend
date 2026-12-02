@@ -30,7 +30,7 @@ class MoveAddressSummarySpec extends SpecBase {
   "MoveAddressSummary" - {
 
     "must return no rows when the move address answer does not exist" in {
-      val result = MoveAddressSummary.rows(emptyUserAnswers)(msgs)
+      val result = MoveAddressSummary.row(emptyUserAnswers)(msgs)
 
       result mustBe empty
     }
@@ -43,17 +43,16 @@ class MoveAddressSummarySpec extends SpecBase {
         .success
         .value
 
-      val result = MoveAddressSummary.rows(userAnswers)(msgs).value
+      val result = MoveAddressSummary.row(userAnswers)(msgs).value
 
-      result                                                        must have size 1
-      result.head.value.content.toString                            must include("10 May 1990")
-      result.head.key.content.toString                              must include(msgs("sa1.moveAddress.checkYourAnswersLabel"))
-      result.head.actions.value.items.head.href mustBe controllers.sa1.routes.MoveAddressController
+      result.value.content.toString                            must include("10 May 1990")
+      result.key.content.toString                              must include(msgs("sa1.moveAddress.checkYourAnswersLabel"))
+      result.actions.value.items.head.href mustBe controllers.sa1.routes.MoveAddressController
         .onPageLoad(userAnswersId, CheckMode)
         .url
-      result.head.actions.value.items.head.content.toString         must include(msgs("site.change"))
-      result.head.actions.value.items.head.visuallyHiddenText.value must include(msgs("sa1.moveAddress.change.hidden"))
-      result.head.actions.value.items.head.attributes("id")         must include("date-moved-to-address")
+      result.actions.value.items.head.content.toString         must include(msgs("site.change"))
+      result.actions.value.items.head.visuallyHiddenText.value must include(msgs("sa1.moveAddress.change.hidden"))
+      result.actions.value.items.head.attributes("id")         must include("date-moved-to-address")
 
     }
   }
