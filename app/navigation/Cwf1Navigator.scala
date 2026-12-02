@@ -137,11 +137,12 @@ class Cwf1Navigator @Inject() () extends Navigator {
         controllers.cwf1.routes.DoYouHaveABusinessNameController
           .onPageLoad(ua.id, NormalMode) // TODO do you work for another person/firm
     case PersonOrFirmAddressPage                =>
-      ua => controllers.cwf1.routes.DoYouHaveABusinessNameController.onPageLoad(ua.id, NormalMode) // TODO CYA
-        controllers.cwf1.routes.DoYouHaveABusinessNameController.onPageLoad(ua.id, NormalMode) //TODO do you work for another person/firm
-    case PersonOrFirmAddressPage =>
       ua =>
-        controllers.cwf1.routes.DoYouHaveABusinessNameController.onPageLoad(ua.id, NormalMode) //TODO CYA
+        controllers.cwf1.routes.DoYouHaveABusinessNameController.onPageLoad(ua.id, NormalMode) // TODO CYA
+        controllers.cwf1.routes.DoYouHaveABusinessNameController
+          .onPageLoad(ua.id, NormalMode) // TODO do you work for another person/firm
+    case PersonOrFirmAddressPage                =>
+      ua => controllers.cwf1.routes.DoYouHaveABusinessNameController.onPageLoad(ua.id, NormalMode) // TODO CYA
     case BusinessActivitiesPage                 =>
       ua =>
         controllers.cwf1.routes.BusinessActivitiesController
