@@ -47,14 +47,13 @@
                 label = LabelViewModel(messages("cwf1.declaration.fullName")).asPageSubHeading()
             )
             .withWidth(Fixed20)
-            .withHint(HintViewModel(messages("cwf1.declaration.fullName.hint")))
             .withAutocomplete("off")
         )
 
         @govukInput(
             InputViewModel(
                 field = form("capacity"),
-                label = LabelViewModel(messages("declaration.capacity")).asPageSubHeading()
+                label = LabelViewModel(messages("cwf1.declaration.capacity")).asPageSubHeading()
             )
             .withWidth(Fixed20)
             .withHint(HintViewModel(messages("cwf1.declaration.capacity.hint")))
