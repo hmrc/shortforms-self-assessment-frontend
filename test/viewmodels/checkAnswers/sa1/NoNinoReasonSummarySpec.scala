@@ -55,7 +55,7 @@ class NoNinoReasonSummarySpec extends SpecBase with LoneElement {
 
       val result = NoNinoReasonSummary.row(userAnswers)(msgs)
       result                             must have size 1
-      result.head.value.content.toString must include(msgs("site.notProvided"))
+      result.head.value.content.toString must include(msgs("site.enterInformation"))
 
       val actionItem = result.head.actions.value.items.loneElement
       actionItem.content.toString must include(msgs("site.add"))

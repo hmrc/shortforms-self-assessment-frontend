@@ -36,7 +36,7 @@ object NoNinoReasonSummary {
           SummaryListRowViewModel(
             key = "sa1.noNinoReason.checkYourAnswersLabel",
             value = ValueViewModel(
-              HtmlFormat.escape(reason.getOrElse(messages("site.notProvided"))).toString
+              HtmlFormat.escape(reason.getOrElse(messages("site.enterInformation"))).toString
             ),
             actions = Seq(
               ActionItemViewModel(

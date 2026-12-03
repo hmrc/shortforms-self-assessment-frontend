@@ -36,7 +36,7 @@ object EnterNationalInsuranceNumberSummary {
           SummaryListRowViewModel(
             key = "sa1.enterNationalInsuranceNumber.checkYourAnswersLabel",
             value = ValueViewModel(
-              HtmlFormat.escape(nino.getOrElse(messages("site.notProvided"))).toString
+              HtmlFormat.escape(nino.getOrElse(messages("site.enterInformation"))).toString
             ),
             actions = Seq(
               ActionItemViewModel(

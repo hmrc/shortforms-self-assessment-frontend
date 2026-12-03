@@ -75,7 +75,7 @@ class EnterNationalInsuranceNumberSummarySpec extends SpecBase with LoneElement 
       val actionItem = result.head.actions.value.items.loneElement
 
       result                             must have size 1
-      result.head.value.content.toString must include(msgs("site.notProvided"))
+      result.head.value.content.toString must include(msgs("site.enterInformation"))
       actionItem.content.toString        must include(msgs("site.add"))
     }
   }
