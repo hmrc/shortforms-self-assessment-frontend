@@ -54,6 +54,26 @@ class SA1SubmissionMapperSpec extends SpecBase {
       SA1SubmissionMapper.map(answers) mustBe Right(expectedSubmission)
     }
 
+    "must not use the third address line as the town when the address has no town field" in {
+      val noTownField = answers
+        .set(
+          pages.AddressPage,
+          models.address.ConfirmedAddress(
+            address = models.address.AddressDetails(
+              lines = Seq("1A Floyd Road", "testCity", "TestCityCity", "United Kingdom"),
+              postcode = Some("PR2 6AU")
+            ),
+            auditRef = "audit-ref-2"
+          )
+        )
+        .success
+        .value
+
+      SA1SubmissionMapper.map(noTownField).map(_.address) mustBe Right(
+        SA1Address(line1 = "1A Floyd Road", line2 = "testCity", town = None, postcode = "PR2 6AU", country = None)
+      )
+    }
+
     "must send the no-NI reason and omit the NI number when the customer has no National Insurance number" in {
       val noNino = answers
         .set(DoYouHaveANinoPage, false)
