@@ -34,10 +34,73 @@ class AddressJourneySummarySpec extends SpecBase with LoneElement {
       result mustBe empty
     }
 
+    "must return no rows when lines is empty" in {
+      val confirmedAddress = ConfirmedAddress(
+        address = AddressDetails(
+          lines = Seq.empty,
+          town = Some("London"),
+          postcode = Some("SW1A 2AA")
+        ),
+        auditRef = "audit-reference"
+      )
+
+      val userAnswers =
+        emptyUserAnswers
+          .set(AddressPage, confirmedAddress)
+          .success
+          .value
+
+      val result = AddressJourneySummary.row(userAnswers)(msgs)
+
+      result mustBe empty
+    }
+
+    "must return no rows when lines array has less than 2 elements" in {
+      val confirmedAddress = ConfirmedAddress(
+        address = AddressDetails(
+          lines = Seq("Address 1"),
+          town = Some("London"),
+          postcode = Some("SW1A 2AA")
+        ),
+        auditRef = "audit-reference"
+      )
+
+      val userAnswers =
+        emptyUserAnswers
+          .set(AddressPage, confirmedAddress)
+          .success
+          .value
+
+      val result = AddressJourneySummary.row(userAnswers)(msgs)
+
+      result mustBe empty
+    }
+
+    "must return no rows when postcode is None" in {
+      val confirmedAddress = ConfirmedAddress(
+        address = AddressDetails(
+          lines = Seq.empty,
+          town = Some("London"),
+          postcode = None
+        ),
+        auditRef = "audit-reference"
+      )
+
+      val userAnswers =
+        emptyUserAnswers
+          .set(AddressPage, confirmedAddress)
+          .success
+          .value
+
+      val result = AddressJourneySummary.row(userAnswers)(msgs)
+
+      result mustBe empty
+    }
+
     "must return one row when address answer exists" in {
       val confirmedAddress = ConfirmedAddress(
         address = AddressDetails(
-          lines = Seq("10 Downing Street"),
+          lines = Seq("10 Downing Street", "Address 2"),
           town = Some("London"),
           postcode = Some("SW1A 2AA")
         ),
@@ -55,6 +118,7 @@ class AddressJourneySummarySpec extends SpecBase with LoneElement {
       val addressContent = result.value.content.asHtml.toString
 
       addressContent must include("10 Downing Street")
+      addressContent must include("Address 2")
       addressContent must include("London")
       addressContent must include("SW1A 2AA")
 
@@ -80,7 +144,8 @@ class AddressJourneySummarySpec extends SpecBase with LoneElement {
     "must HTML-escape address display lines" in {
       val confirmedAddress = ConfirmedAddress(
         address = AddressDetails(
-          lines = Seq("<b>10 Downing Street</b>", "London & Westminster")
+          lines = Seq("<b>10 Downing Street</b>", "London & Westminster"),
+          postcode = Some("SW1A 2AA")
         ),
         auditRef = "audit-reference"
       )
