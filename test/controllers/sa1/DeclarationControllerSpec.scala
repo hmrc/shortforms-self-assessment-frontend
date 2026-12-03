@@ -17,10 +17,10 @@
 package controllers.sa1
 
 import base.{SA1UserAnswersFixtures, SpecBase}
-import connectors.SA1SubmissionConnector
+import connectors.{IFormAcknowledgement, IFormSubmissionError}
 import controllers.MockAppControllerComponents
 import forms.sa1.DeclarationFormProvider
-import models.sa1.{SA1Response, SA1Submission}
+import models.sa1.SA1Submission
 import models.{SubmissionConfirmation, UserAnswers}
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any
@@ -33,6 +33,7 @@ import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import play.twirl.api.Html
 import repositories.SessionRepository
+import services.sa1.{SA1SubmissionError, SA1SubmissionService}
 import uk.gov.hmrc.http.HeaderCarrier
 import views.html.SystemErrorView
 import views.html.sa1.DeclarationView
@@ -59,7 +60,7 @@ class DeclarationControllerSpec extends SpecBase {
       status(result) mustBe BAD_REQUEST
       capturedForm().errors.map(_.message) mustBe Seq("sa1.declaration.name.error.length")
       verify(sessionRepository, never()).set(any[UserAnswers])
-      verify(submissionConnector, never()).submit(any[SA1Submission])(any[HeaderCarrier])
+      verify(submissionService, never()).submit(any[SA1Submission])(any[HeaderCarrier])
     }
 
     "must save the declaration, submit the SA1 payload and redirect to the confirmation page with the saved acknowledgement" in new Setup {
@@ -75,7 +76,7 @@ class DeclarationControllerSpec extends SpecBase {
         SubmissionConfirmation("ack-123", Instant.parse("2026-11-13T14:18:34.301Z"))
       )
 
-      verify(submissionConnector).submit(any[SA1Submission])(any[HeaderCarrier])
+      verify(submissionService).submit(any[SA1Submission])(any[HeaderCarrier])
     }
 
     "must accept an empty name because the declaration name is optional" in new Setup {
@@ -89,9 +90,35 @@ class DeclarationControllerSpec extends SpecBase {
       savedAnswers.getAllValues.get(0).get(DeclarationPage) mustBe Some("")
     }
 
-    "must show the system error page with a reference and return 502 when the backend submission fails" in new Setup {
-      when(submissionConnector.submit(any[SA1Submission])(any[HeaderCarrier]))
-        .thenReturn(Future.failed(new RuntimeException("backend unavailable")))
+    "must show the system error page with a reference and return 502 when iForms rejects the submission" in new Setup {
+      when(submissionService.submit(any[SA1Submission])(any[HeaderCarrier]))
+        .thenReturn(
+          Future.successful(
+            Left(SA1SubmissionError.IFormsFailed(IFormSubmissionError.UnexpectedStatus(422, "rejected")))
+          )
+        )
+
+      val result = controller.onSubmit(userAnswersId)(FakeRequest().withFormUrlEncodedBody("value" -> "Jane Doe"))
+
+      status(result) mustBe BAD_GATEWAY
+      contentAsString(result) mustBe "System error view"
+      systemErrorReference() must fullyMatch regex "[A-Z0-9]{16}"
+    }
+
+    "must show the system error page with a reference and return 500 when the SA1 XML cannot be generated" in new Setup {
+      when(submissionService.submit(any[SA1Submission])(any[HeaderCarrier]))
+        .thenReturn(Future.successful(Left(SA1SubmissionError.GenerationFailed("invalid ShortForm"))))
+
+      val result = controller.onSubmit(userAnswersId)(FakeRequest().withFormUrlEncodedBody("value" -> "Jane Doe"))
+
+      status(result) mustBe INTERNAL_SERVER_ERROR
+      contentAsString(result) mustBe "System error view"
+      systemErrorReference() must fullyMatch regex "[A-Z0-9]{16}"
+    }
+
+    "must show the system error page with a reference and return 502 when the submission service fails unexpectedly" in new Setup {
+      when(submissionService.submit(any[SA1Submission])(any[HeaderCarrier]))
+        .thenReturn(Future.failed(new RuntimeException("auth unavailable")))
 
       val result = controller.onSubmit(userAnswersId)(FakeRequest().withFormUrlEncodedBody("value" -> "Jane Doe"))
 
@@ -107,7 +134,7 @@ class DeclarationControllerSpec extends SpecBase {
 
       status(result) mustBe INTERNAL_SERVER_ERROR
       systemErrorReference() must fullyMatch regex "[A-Z0-9]{16}"
-      verify(submissionConnector, never()).submit(any[SA1Submission])(any[HeaderCarrier])
+      verify(submissionService, never()).submit(any[SA1Submission])(any[HeaderCarrier])
     }
   }
 
@@ -117,9 +144,11 @@ class DeclarationControllerSpec extends SpecBase {
     protected val sessionRepository: SessionRepository = mock(classOf[SessionRepository])
     when(sessionRepository.set(any[UserAnswers])).thenReturn(Future.successful(true))
 
-    protected val submissionConnector: SA1SubmissionConnector = mock(classOf[SA1SubmissionConnector])
-    when(submissionConnector.submit(any[SA1Submission])(any[HeaderCarrier]))
-      .thenReturn(Future.successful(SA1Response("ack-123", Instant.parse("2026-11-13T14:18:34.301Z"))))
+    protected val submissionService: SA1SubmissionService = mock(classOf[SA1SubmissionService])
+    when(submissionService.submit(any[SA1Submission])(any[HeaderCarrier]))
+      .thenReturn(
+        Future.successful(Right(IFormAcknowledgement("ack-123", Instant.parse("2026-11-13T14:18:34.301Z"))))
+      )
 
     private val view: DeclarationView = mock(classOf[DeclarationView])
     when(view.apply(any[Form[String]], any[String])(any[Request[?]], any[Messages]))
@@ -133,7 +162,7 @@ class DeclarationControllerSpec extends SpecBase {
       new MockAppControllerComponents(userAnswers),
       sessionRepository,
       new DeclarationFormProvider(),
-      submissionConnector,
+      submissionService,
       view,
       systemErrorView
     )
