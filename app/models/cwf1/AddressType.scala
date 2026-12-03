@@ -22,6 +22,8 @@ enum AddressType(val urlSegment: String, val messagePrefix: String) {
   case Agent extends AddressType("agent", "cwf1.agentAddress")
   case Home extends AddressType("home", "cwf1.homeAddress")
   case PreviousHome extends AddressType("previous-home", "cwf1.previousHomeAddress")
+  case Business extends AddressType("business", "cwf1.businessAddress")
+  case PersonOrFirm extends AddressType("person-firm", "cwf1.personOrFirmAddress")
 }
 
 object AddressType {

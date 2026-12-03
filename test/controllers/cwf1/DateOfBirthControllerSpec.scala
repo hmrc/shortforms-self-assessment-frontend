@@ -20,7 +20,7 @@ import base.SpecBase
 import controllers.MockAppControllerComponents
 import forms.cwf1.DateOfBirthFormProvider
 import models.{Mode, NormalMode, UserAnswers}
-import navigation.Cwf1Navigator
+import navigation.{Cwf1Navigator, FakeNavigator}
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito.{verify, when}
@@ -28,7 +28,7 @@ import org.scalatestplus.mockito.MockitoSugar
 import pages.cwf1.DateOfBirthPage
 import play.api.data.Form
 import play.api.i18n.Messages
-import play.api.mvc.{AnyContentAsFormUrlEncoded, Request}
+import play.api.mvc.{AnyContentAsFormUrlEncoded, Call, Request}
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import play.twirl.api.Html
@@ -39,6 +39,8 @@ import java.time.LocalDate
 import scala.concurrent.Future
 
 class DateOfBirthControllerSpec extends SpecBase with MockitoSugar {
+
+  def onwardRoute = Call("GET", "/foo")
 
   private val validDate = LocalDate.of(1990, 5, 10)
 
@@ -103,9 +105,7 @@ class DateOfBirthControllerSpec extends SpecBase with MockitoSugar {
         private val result = controllerUnderTest.onSubmit(userAnswersId, NormalMode)(request)
 
         status(result) mustEqual SEE_OTHER
-        redirectLocation(result) mustEqual Some(
-          controllers.cwf1.routes.DateOfBirthController.onPageLoad(userAnswersId, NormalMode).url
-        )
+        redirectLocation(result).value mustEqual onwardRoute.url
 
         val captor: ArgumentCaptor[UserAnswers] =
           ArgumentCaptor.forClass(classOf[UserAnswers])
@@ -121,7 +121,6 @@ class DateOfBirthControllerSpec extends SpecBase with MockitoSugar {
   ) {
     protected val mockContent               = "DateOfBirthView"
     protected val mockView: DateOfBirthView = mock
-    protected val navigator: Cwf1Navigator  = mock
 
     when(mockView.apply(any[Form[LocalDate]], any[String], any[Mode])(any[Request[?]], any[Messages]))
       .thenReturn(Html(mockContent))
@@ -133,7 +132,7 @@ class DateOfBirthControllerSpec extends SpecBase with MockitoSugar {
       new MockAppControllerComponents(userAnswers),
       formProvider,
       sessionRepository,
-      navigator,
+      new Cwf1Navigator with FakeNavigator(onwardRoute),
       mockView
     )
   }

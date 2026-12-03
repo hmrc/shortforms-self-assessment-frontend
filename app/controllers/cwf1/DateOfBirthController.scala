@@ -54,8 +54,7 @@ class DateOfBirthController @Inject() (
             for {
               updatedAnswers <- Future.fromTry(request.userAnswers.set(DateOfBirthPage, dateOfBirth))
               _              <- sessionRepository.set(updatedAnswers)
-            } yield Redirect(controllers.cwf1.routes.DateOfBirthController.onPageLoad(journeyId, NormalMode).url)
-          // TODO Contact details page
+            } yield Redirect(navigator.nextPage(DateOfBirthPage, mode, updatedAnswers))
         )
     }
 }

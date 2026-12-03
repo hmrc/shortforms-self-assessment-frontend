@@ -24,7 +24,7 @@ import models.cwf1.AddressType
 import models.{CheckMode, Mode, NormalMode}
 import navigation.Cwf1Navigator
 import pages.QuestionPage
-import pages.cwf1.{AgentAddressPage, HomeAddressPage, PreviousHomeAddressPage}
+import pages.cwf1.{AgentAddressPage, BusinessAddressPage, HomeAddressPage, PersonOrFirmAddressPage, PreviousHomeAddressPage}
 import play.api.Logging
 import play.api.mvc.{Action, AnyContent, Call}
 import repositories.SessionRepository
@@ -84,5 +84,7 @@ class AddressLookupController @Inject() (
       case AddressType.Agent        => AgentAddressPage
       case AddressType.Home         => HomeAddressPage
       case AddressType.PreviousHome => PreviousHomeAddressPage
+      case AddressType.Business     => BusinessAddressPage
+      case AddressType.PersonOrFirm => PersonOrFirmAddressPage
     }
 }

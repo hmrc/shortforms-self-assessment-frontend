@@ -38,6 +38,12 @@ case object PreviousHomeAddressPage extends QuestionPage[ConfirmedAddress] {
   override def toString: String = "previousHomeAddress"
 }
 
+case object BusinessAddressPage extends QuestionPage[ConfirmedAddress] {
+  override def path: JsPath = JsPath \ toString
+
+  override def toString: String = "businessAddress"
+}
+
 case object PersonOrFirmAddressPage extends QuestionPage[ConfirmedAddress] {
   override def path: JsPath = JsPath \ toString
 

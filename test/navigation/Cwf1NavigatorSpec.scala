@@ -18,7 +18,8 @@ package navigation
 
 import base.SpecBase
 import models.*
-import models.cwf1.Name
+import models.address.{AddressDetails, ConfirmedAddress, Country}
+import models.cwf1.{AddressType, AgentDetails, Name}
 import pages.*
 import pages.cwf1.*
 
@@ -26,7 +27,17 @@ import java.time.LocalDate
 
 class Cwf1NavigatorSpec extends SpecBase {
 
-  val navigator = new Cwf1Navigator
+  val navigator                   = new Cwf1Navigator
+  val confirmed: ConfirmedAddress = ConfirmedAddress(
+    AddressDetails(
+      Seq("1 Test Street"),
+      town = Some("Town"),
+      postcode = Some("AA1 1AA"),
+      country = Some(Country("GB", "United Kingdom"))
+    ),
+    auditRef = "audit-reference",
+    id = Some("GB-address-id")
+  )
 
   "Cwf1Navigator" - {
 
@@ -53,11 +64,11 @@ class Cwf1NavigatorSpec extends SpecBase {
             AreYouAnAgentPage,
             NormalMode,
             userAnswers
-          ) mustBe controllers.cwf1.routes.AreYouAnAgentController
+          ) mustBe controllers.cwf1.routes.EnterNiNumberController
             .onPageLoad(
               journeyId = userAnswersId,
               mode = NormalMode
-            ) // TODO must change controller to route NINO controller
+            )
         }
 
         "must go from authorised agent to Index when answer is empty" in {
@@ -96,11 +107,11 @@ class Cwf1NavigatorSpec extends SpecBase {
       }
 
       "when do you have a previous last name page" - {
-        "must go to the previous last name form when answer is 'yes'" in {
+        "must go to enter previous last name form when answer is 'yes'" in {
           val userAnswers = emptyUserAnswers.set(DoYouHaveAPreviousLastNamePage, true).success.value
 
           navigator.nextPage(DoYouHaveAPreviousLastNamePage, NormalMode, userAnswers) mustBe
-            controllers.cwf1.routes.DoYouHaveAPreviousLastNameController.onPageLoad(userAnswersId, NormalMode)
+            controllers.cwf1.routes.EnterPreviousLastNameController.onPageLoad(userAnswersId, NormalMode)
         }
 
         "must go to date of birth page when answer is 'no'" in {
@@ -126,17 +137,17 @@ class Cwf1NavigatorSpec extends SpecBase {
       }
 
       "when have you come from non Eu country page" - {
-        "must go to have you come from non Eu country page when answer is 'yes'" in { // TODO business name controller
+        "must go to do you have business name page when answer is 'yes'" in {
           val userAnswers = emptyUserAnswers.set(HaveYouComeFromNonEuCountryPage, true).success.value
 
           navigator.nextPage(HaveYouComeFromNonEuCountryPage, NormalMode, userAnswers) mustBe
-            controllers.cwf1.routes.HaveYouComeFromNonEuCountryController.onPageLoad(userAnswersId, NormalMode)
+            controllers.cwf1.routes.DoYouHaveABusinessNameController.onPageLoad(userAnswersId, NormalMode)
         }
-        "must go to have you come from non Eu country page when answer is 'no'" in { // TODO business name controller
+        "must go to do you have business name page when answer is 'no'" in {
           val userAnswers = emptyUserAnswers.set(HaveYouComeFromNonEuCountryPage, false).success.value
 
           navigator.nextPage(HaveYouComeFromNonEuCountryPage, NormalMode, userAnswers) mustBe
-            controllers.cwf1.routes.HaveYouComeFromNonEuCountryController.onPageLoad(userAnswersId, NormalMode)
+            controllers.cwf1.routes.DoYouHaveABusinessNameController.onPageLoad(userAnswersId, NormalMode)
         }
       }
 
@@ -150,26 +161,26 @@ class Cwf1NavigatorSpec extends SpecBase {
       }
 
       "when did you move to your address" - {
-        "must go to AreYouAnAgentController when the move date is within 3 years" in {
+        "must go to previous address page when the move date is within 3 years" in {
           val userAnswers = emptyUserAnswers
             .set(MoveAddressPage, LocalDate.now().minusYears(1))
             .success
             .value
 
           navigator.nextPage(MoveAddressPage, NormalMode, userAnswers) mustBe
-            controllers.cwf1.routes.AreYouAnAgentController
-              .onPageLoad(userAnswers.id, NormalMode) // TODO change to previous address page
+            controllers.cwf1.routes.AddressLookupController
+              .start(AddressType.PreviousHome, userAnswers.id)
         }
 
-        "must go to EnterUTRController when the move date is more than 3 years ago" in {
+        "must go to are you uk resident page when the move date is more than 3 years ago" in {
           val userAnswers = emptyUserAnswers
             .set(MoveAddressPage, LocalDate.now().minusYears(4))
             .success
             .value
 
           navigator.nextPage(MoveAddressPage, NormalMode, userAnswers) mustBe
-            controllers.cwf1.routes.EnterUTRController
-              .onPageLoad(userAnswers.id, NormalMode) // TODO change to UK resident page
+            controllers.cwf1.routes.AreYouUkResidentController
+              .onPageLoad(userAnswers.id, NormalMode)
         }
 
         "must go to StartController when MoveAddressPage is empty" in {
@@ -181,23 +192,20 @@ class Cwf1NavigatorSpec extends SpecBase {
       }
 
       "when agent details page" - {
-        // TODO
         "must go from agent details page to country of territory of agent's address page" in {
           navigator.nextPage(AgentDetailsPage, NormalMode, emptyUserAnswers) mustBe
-            controllers.cwf1.routes.AgentDetailsController.onPageLoad(userAnswersId, NormalMode)
+            controllers.cwf1.routes.AddressLookupController.start(AddressType.Agent, userAnswersId)
         }
       }
 
       "when contact details page" - {
-        // TODO
         "must go from contact details page to country of territory of home address page" in {
           navigator.nextPage(ContactDetailsPage, NormalMode, emptyUserAnswers) mustBe
-            controllers.cwf1.routes.ContactDetailsController.onPageLoad(userAnswersId, NormalMode)
+            controllers.cwf1.routes.AddressLookupController.start(AddressType.Home, userAnswersId)
         }
       }
 
       "when are you uk resident page" - {
-        // TODO
         "must go from are you uk resident page to does your business have a name page when answer is 'yes'" in {
           navigator.nextPage(
             AreYouUkResidentPage,
@@ -207,14 +215,13 @@ class Cwf1NavigatorSpec extends SpecBase {
             controllers.cwf1.routes.DoYouHaveABusinessNameController.onPageLoad(userAnswersId, NormalMode)
         }
 
-        // TODO
         "must go from are you uk resident page to Did you come from the EU page when answer is 'no'" in {
           navigator.nextPage(
             AreYouUkResidentPage,
             NormalMode,
             emptyUserAnswers.set(AreYouUkResidentPage, false).success.value
           ) mustBe
-            controllers.cwf1.routes.AreYouUkResidentController.onPageLoad(userAnswersId, NormalMode)
+            controllers.cwf1.routes.HaveYouComeFromNonEuCountryController.onPageLoad(userAnswersId, NormalMode)
         }
 
         "must go from are you uk resident page to Index when answer is empty" in {
@@ -236,13 +243,66 @@ class Cwf1NavigatorSpec extends SpecBase {
           val userAnswers = emptyUserAnswers.set(DoYouHaveABusinessNamePage, false).success.value
 
           navigator.nextPage(DoYouHaveABusinessNamePage, NormalMode, userAnswers) mustBe
-            controllers.cwf1.routes.DoYouHaveABusinessNameController
-              .onPageLoad(userAnswersId, NormalMode) // TODO change to self employee work
+            controllers.cwf1.routes.SelfEmployedWorkController
+              .onPageLoad(userAnswersId, NormalMode)
         }
 
         "must go to Index when answer is missing" in {
           navigator.nextPage(DoYouHaveABusinessNamePage, NormalMode, emptyUserAnswers) mustBe
             controllers.cwf1.routes.StartController.onPageLoad()
+        }
+      }
+      "when agent address page" - {
+        "must go to NI number page" in {
+          val userAnswers = emptyUserAnswers.set(AgentAddressPage, confirmed).success.value
+
+          navigator.nextPage(AgentAddressPage, NormalMode, userAnswers) mustBe
+            controllers.cwf1.routes.EnterNiNumberController
+              .onPageLoad(userAnswersId, NormalMode) // TODO change to NI Number
+        }
+      }
+      "when home address page" - {
+        "must go to move address page" in {
+          val userAnswers = emptyUserAnswers.set(HomeAddressPage, confirmed).success.value
+
+          navigator.nextPage(HomeAddressPage, NormalMode, userAnswers) mustBe
+            controllers.cwf1.routes.MoveAddressController
+              .onPageLoad(userAnswersId, NormalMode)
+        }
+      }
+      "when previous home address page" - {
+        "must go to are you uk resident page" in {
+          val userAnswers = emptyUserAnswers.set(PreviousHomeAddressPage, confirmed).success.value
+
+          navigator.nextPage(PreviousHomeAddressPage, NormalMode, userAnswers) mustBe
+            controllers.cwf1.routes.AreYouUkResidentController
+              .onPageLoad(userAnswersId, NormalMode) // TODO change to enter business name
+        }
+      }
+      "when business address page" - {
+        "must go to do you work for person or firm page" in {
+          val userAnswers = emptyUserAnswers.set(BusinessAddressPage, confirmed).success.value
+
+          navigator.nextPage(BusinessAddressPage, NormalMode, userAnswers) mustBe
+            controllers.cwf1.routes.DoYouHaveABusinessNameController
+              .onPageLoad(userAnswersId, NormalMode) // TODO do you work for another person/firm
+        }
+      }
+      "when person or firm address page" - {
+        "must go to CYA page" in {
+          val userAnswers = emptyUserAnswers.set(PersonOrFirmAddressPage, confirmed).success.value
+
+          navigator.nextPage(PersonOrFirmAddressPage, NormalMode, userAnswers) mustBe
+            controllers.cwf1.routes.DoYouHaveABusinessNameController
+              .onPageLoad(userAnswersId, NormalMode) // TODO change to CYA
+        }
+      }
+      "when enter NI page" - {
+        "must go to have you registered before page" in {
+          val userAnswers = emptyUserAnswers.set(EnterNiNumberPage, "QQ123456C").success.value
+
+          navigator.nextPage(EnterNiNumberPage, NormalMode, userAnswers) mustBe
+            controllers.cwf1.routes.HaveYouRegisteredForSelfAssessmentController.onPageLoad(userAnswersId, NormalMode)
         }
       }
 
@@ -290,9 +350,9 @@ class Cwf1NavigatorSpec extends SpecBase {
             .set(AreYouAnAgentPage, true)
             .success
             .value
-          // .set(AuthorisedAgentPage, true) //TODO must change page to AgentDetails page post agent details page available
-          // .success
-          // .value
+            .set(AgentDetailsPage, AgentDetails("Jon", Some("12343445")))
+            .success
+            .value
 
           navigator.nextPage(AreYouAnAgentPage, CheckMode, userAnswers) mustBe
             controllers.cwf1.routes.AreYouAnAgentController
@@ -307,7 +367,7 @@ class Cwf1NavigatorSpec extends SpecBase {
 
           navigator.nextPage(AreYouAnAgentPage, CheckMode, userAnswers) mustBe
             controllers.cwf1.routes.AreYouAnAgentController
-              .onPageLoad(userAnswersId, CheckMode) // TODO make change controller to route NINO page
+              .onPageLoad(userAnswersId, CheckMode)
         }
 
         "must go to Check Your Answers when no is selected and NINO already exists" in {
@@ -315,9 +375,9 @@ class Cwf1NavigatorSpec extends SpecBase {
             .set(AreYouAnAgentPage, false)
             .success
             .value
-          /// .set(NiNOPage, "Nino") //TODO must change page to NINO page post NINO page available
-          // .success
-          // .value
+            .set(EnterNiNumberPage, "123456789")
+            .success
+            .value
 
           navigator.nextPage(AreYouAnAgentPage, CheckMode, userAnswers) mustBe
             controllers.cwf1.routes.AreYouAnAgentController

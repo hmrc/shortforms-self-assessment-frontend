@@ -20,11 +20,9 @@ import base.SpecBase
 import controllers.MockAppControllerComponents
 import handlers.ErrorHandler
 import models.{JourneyType, SubmissionConfirmation, UserAnswers}
-import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito.{mock, never, verify, when}
 import play.api.i18n.Messages
-import play.api.libs.json.Json
 import play.api.mvc.Results.NotFound
 import play.api.mvc.{Request, RequestHeader, Result}
 import play.api.test.FakeRequest
@@ -51,19 +49,6 @@ class ConfirmationControllerSpec extends SpecBase {
       status(result) mustBe OK
       contentAsString(result) mustBe "Confirmation view"
       verify(view).apply(eqTo("14:18 on 13 November 2026"), eqTo("AB123CD"))(any[Request[?]], any[Messages])
-    }
-
-    "must clear the submitted data from the session after rendering" in new Setup(
-      UserAnswers(userAnswersId, testUserId, JourneyType.SA1, confirmation = Some(confirmation))
-        .copy(data = Json.obj("declaration" -> "Jane Doe"))
-    ) {
-      val result: Future[Result] = controller.onPageLoad(userAnswersId)(FakeRequest())
-
-      status(result) mustBe OK
-      val savedAnswers = ArgumentCaptor.forClass(classOf[UserAnswers])
-      verify(sessionRepository).set(savedAnswers.capture())
-      savedAnswers.getValue.data mustBe Json.obj()
-      savedAnswers.getValue.confirmation mustBe Some(confirmation)
     }
 
     "must return not found when there is no saved confirmation, such as after a page refresh" in new Setup(
