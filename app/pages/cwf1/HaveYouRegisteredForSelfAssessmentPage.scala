@@ -29,13 +29,13 @@ case object HaveYouRegisteredForSelfAssessmentPage extends QuestionPage[Boolean]
   override def toString: String = "haveYouRegisteredForSelfAssessment"
 
   override def cleanup(
-                        value: Option[Boolean],
-                        userAnswers: UserAnswers
-                      ): Try[UserAnswers] =
+    value: Option[Boolean],
+    userAnswers: UserAnswers
+  ): Try[UserAnswers] =
     value match {
       case Some(false) =>
         userAnswers.remove(EnterUTRPage)
-      case _ =>
+      case _           =>
         super.cleanup(value, userAnswers)
     }
 }

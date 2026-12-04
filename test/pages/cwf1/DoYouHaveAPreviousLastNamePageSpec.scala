@@ -26,7 +26,7 @@ class DoYouHaveAPreviousLastNamePageSpec extends SpecBase {
 
       "must remove EnterPreviousLastNamePage when false is selected" in {
 
-        val userAnswers      = emptyUserAnswers
+        val userAnswers = emptyUserAnswers
           .set(EnterPreviousLastNamePage, "John")
           .success
           .value
@@ -41,7 +41,7 @@ class DoYouHaveAPreviousLastNamePageSpec extends SpecBase {
 
       "must not remove EnterPreviousLastNamePage when true is selected" in {
 
-        val userAnswers      = emptyUserAnswers
+        val userAnswers = emptyUserAnswers
           .set(EnterPreviousLastNamePage, "John")
           .success
           .value
@@ -56,7 +56,7 @@ class DoYouHaveAPreviousLastNamePageSpec extends SpecBase {
 
       "must not remove EnterPreviousLastNamePage when no value is provided" in {
 
-        val userAnswers      = emptyUserAnswers
+        val userAnswers = emptyUserAnswers
           .set(EnterPreviousLastNamePage, "John")
           .success
           .value

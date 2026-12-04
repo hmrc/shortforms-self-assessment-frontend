@@ -26,7 +26,7 @@ class HaveYouRegisteredForSelfAssessmentPageSpec extends SpecBase {
 
       "must remove EnterUTRPage when false is selected" in {
 
-        val userAnswers      = emptyUserAnswers
+        val userAnswers = emptyUserAnswers
           .set(EnterUTRPage, "12345678900")
           .success
           .value
@@ -41,7 +41,7 @@ class HaveYouRegisteredForSelfAssessmentPageSpec extends SpecBase {
 
       "must not remove EnterUTRPage when true is selected" in {
 
-        val userAnswers      = emptyUserAnswers
+        val userAnswers = emptyUserAnswers
           .set(EnterUTRPage, "12345678900")
           .success
           .value
@@ -56,7 +56,7 @@ class HaveYouRegisteredForSelfAssessmentPageSpec extends SpecBase {
 
       "must not remove EnterUTRPage when no value is provided" in {
 
-        val userAnswers      = emptyUserAnswers
+        val userAnswers = emptyUserAnswers
           .set(EnterUTRPage, "12345678900")
           .success
           .value

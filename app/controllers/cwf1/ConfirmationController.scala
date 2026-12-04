@@ -28,7 +28,7 @@ import views.html.cwf1.ConfirmationView
 import java.time.{LocalDateTime, ZoneId}
 import javax.inject.Inject
 
-class ConfirmationController @Inject()(
+class ConfirmationController @Inject() (
   val controllerComponents: AppControllerComponents,
   sessionRepository: SessionRepository,
   view: ConfirmationView,
@@ -47,12 +47,12 @@ class ConfirmationController @Inject()(
 //              case Some(confirmation) =>
 //                val submittedAt      =
 //                  LocalDateTime.ofInstant(confirmation.receivedTimestamp, londonTime).format(submittedAtFormat)
-                val confirmationView = Ok(view("14:18 on 13 November 2026", "AB123CD"))
-                val updatedAnswers   = userAnswers.copy(data = Json.obj())
-                sessionRepository.set(updatedAnswers).map(_ => confirmationView)
+            val confirmationView = Ok(view("14:18 on 13 November 2026", "AB123CD"))
+            val updatedAnswers   = userAnswers.copy(data = Json.obj())
+            sessionRepository.set(updatedAnswers).map(_ => confirmationView)
 //              case _                  =>
 //                errorHandler.onClientError(request, NOT_FOUND)
-           // }
+          // }
           case None              => errorHandler.onClientError(request, NOT_FOUND)
         }
     }

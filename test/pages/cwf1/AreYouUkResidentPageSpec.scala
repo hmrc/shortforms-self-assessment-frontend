@@ -26,7 +26,7 @@ class AreYouUkResidentPageSpec extends SpecBase {
 
       "must remove HaveYouComeFromNonEuCountryPage when false is selected" in {
 
-        val userAnswers      = emptyUserAnswers
+        val userAnswers = emptyUserAnswers
           .set(HaveYouComeFromNonEuCountryPage, false)
           .success
           .value
@@ -41,7 +41,7 @@ class AreYouUkResidentPageSpec extends SpecBase {
 
       "must not remove HaveYouComeFromNonEuCountryPage when true is selected" in {
 
-        val userAnswers      = emptyUserAnswers
+        val userAnswers = emptyUserAnswers
           .set(HaveYouComeFromNonEuCountryPage, true)
           .success
           .value
@@ -56,7 +56,7 @@ class AreYouUkResidentPageSpec extends SpecBase {
 
       "must not remove HaveYouComeFromNonEuCountryPage when no value is provided" in {
 
-        val userAnswers      = emptyUserAnswers
+        val userAnswers = emptyUserAnswers
           .set(HaveYouComeFromNonEuCountryPage, false)
           .success
           .value

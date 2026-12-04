@@ -29,13 +29,13 @@ case object DoYouHaveABusinessNamePage extends QuestionPage[Boolean] {
   override def toString: String = "doYouHaveABusinessName"
 
   override def cleanup(
-                        value: Option[Boolean],
-                        userAnswers: UserAnswers
-                      ): Try[UserAnswers] =
+    value: Option[Boolean],
+    userAnswers: UserAnswers
+  ): Try[UserAnswers] =
     value match {
       case Some(false) =>
-        userAnswers.remove(AgentDetailsPage)  //TODO business name page
-      case _ =>
+        userAnswers.remove(BusinessNamePage)
+      case _           =>
         super.cleanup(value, userAnswers)
     }
 }

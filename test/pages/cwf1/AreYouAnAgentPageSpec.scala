@@ -38,7 +38,7 @@ class AreYouAnAgentPageSpec extends SpecBase {
       "must remove AgentDetailsPage and AgentAddressPage when false is selected" in {
 
         val userAnswers = emptyUserAnswers
-          .set(AgentDetailsPage, AgentDetails("John",Some("123455")))
+          .set(AgentDetailsPage, AgentDetails("John", Some("123455")))
           .success
           .value
           .set(AgentAddressPage, confirmedAddress)
@@ -57,10 +57,10 @@ class AreYouAnAgentPageSpec extends SpecBase {
       "must not remove AgentDetailsPage and AgentAddressPage when true is selected" in {
 
         val userAnswers = emptyUserAnswers
-          .set(AgentDetailsPage, AgentDetails("John",Some("123455")))
+          .set(AgentDetailsPage, AgentDetails("John", Some("123455")))
           .success
           .value
-          .set(AgentAddressPage,confirmedAddress)
+          .set(AgentAddressPage, confirmedAddress)
           .success
           .value
 
@@ -76,7 +76,7 @@ class AreYouAnAgentPageSpec extends SpecBase {
       "must not remove AgentDetailsPage and AgentAddressPage when no value is provided" in {
 
         val userAnswers = emptyUserAnswers
-          .set(AgentDetailsPage, AgentDetails("John",Some("123455")))
+          .set(AgentDetailsPage, AgentDetails("John", Some("123455")))
           .success
           .value
           .set(AgentAddressPage, confirmedAddress)
