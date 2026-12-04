@@ -26,8 +26,8 @@ import viewmodels.implicits.*
 
 object NameSummary {
 
-  def rows(answers: UserAnswers)(implicit messages: Messages): Seq[SummaryListRow] =
-    answers.get(NamePage).toSeq.flatMap { name =>
+  def rows(answers: UserAnswers)(implicit messages: Messages): Option[Seq[SummaryListRow]] =
+    answers.get(NamePage).map { name =>
       Seq(
         SummaryListRowViewModel(
           key = "cwf1.name.firstName.checkYourAnswersLabel",

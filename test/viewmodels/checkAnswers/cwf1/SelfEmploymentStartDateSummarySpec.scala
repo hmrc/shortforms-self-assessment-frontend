@@ -31,7 +31,7 @@ class SelfEmploymentStartDateSummarySpec extends SpecBase {
   "SelfEmploymentStartDateSummary" - {
 
     "must return no rows when the selfEmploymentStartDate answer does not exist" in {
-      val result = SelfEmploymentStartDateSummary.rows(emptyUserAnswers)(msgs)
+      val result = SelfEmploymentStartDateSummary.row(emptyUserAnswers)(msgs)
 
       result mustBe empty
     }
@@ -44,13 +44,12 @@ class SelfEmploymentStartDateSummarySpec extends SpecBase {
         .success
         .value
 
-      val result = SelfEmploymentStartDateSummary.rows(userAnswers)(msgs)
+      val result = SelfEmploymentStartDateSummary.row(userAnswers)(msgs).value
 
-      result                                      must have size 1
-      result.head.key.content.asHtml.toString()   must include(msgs("cwf1.selfEmploymentStartDate.checkYourAnswersLabel"))
-      result.head.value.content.asHtml.toString() must include("10 May 1990")
+      result.key.content.asHtml.toString()   must include(msgs("cwf1.selfEmploymentStartDate.checkYourAnswersLabel"))
+      result.value.content.asHtml.toString() must include("10 May 1990")
 
-      val actionItem = result.head.actions.value.items.loneElement
+      val actionItem = result.actions.value.items.loneElement
 
       actionItem.href mustBe controllers.cwf1.routes.SelfEmploymentStartDateController
         .onPageLoad(userAnswersId, CheckMode)

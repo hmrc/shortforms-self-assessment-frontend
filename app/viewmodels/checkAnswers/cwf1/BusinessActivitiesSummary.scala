@@ -27,8 +27,8 @@ import viewmodels.implicits.*
 
 object BusinessActivitiesSummary {
 
-  def row(answers: UserAnswers)(implicit messages: Messages): Seq[SummaryListRow] =
-    answers.get(BusinessActivitiesPage).toSeq.map { answer =>
+  def row(answers: UserAnswers)(implicit messages: Messages): Option[SummaryListRow] =
+    answers.get(BusinessActivitiesPage).map { answer =>
       val value = ValueViewModel(
         HtmlContent(
           answer

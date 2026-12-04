@@ -37,7 +37,8 @@ class EnterNiNumberSummarySpec extends SpecBase with LoneElement {
 
         val expectedUrl = controllers.cwf1.routes.EnterNiNumberController.onPageLoad(userAnswersId, CheckMode).url
 
-        val result = EnterNiNumberSummary.row(userAnswers).loneElement
+        val result = EnterNiNumberSummary.row(userAnswers).value
+
         result.value.content.asHtml.toString mustBe givenNiNumber
 
         val action = result.actions.value.items.loneElement

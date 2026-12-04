@@ -465,6 +465,8 @@ cwf1.agentAddress.edit.title = What is the agent’s address?
 cwf1.agentAddress.select.title = Choose the agent’s address
 cwf1.agentAddress.confirm.title = Review your address
 cwf1.agentAddress.enterManually = Enter the agent’s address manually
+cwf1.agentAddress.checkYourAnswersLabel = Agent’s Address
+cwf1.agentAddress.change.hidden = Agent Address
 
 cwf1.homeAddress.countryPicker.title = What is the country or territory of your home address?
 cwf1.homeAddress.lookup.title = Search for your home address
@@ -472,6 +474,8 @@ cwf1.homeAddress.edit.title = What is your home address?
 cwf1.homeAddress.select.title = Choose your home address
 cwf1.homeAddress.confirm.title = Review your home address
 cwf1.homeAddress.enterManually = Enter your home address manually
+cwf1.homeAddress.checkYourAnswersLabel = Home Address
+cwf1.homeAddress.change.hidden = Home Address
 
 cwf1.previousHomeAddress.countryPicker.title = What is the country or territory of your previous home address?
 cwf1.previousHomeAddress.lookup.title = Search for your previous home address
@@ -479,6 +483,8 @@ cwf1.previousHomeAddress.edit.title = What is your previous home address?
 cwf1.previousHomeAddress.select.title = Choose your previous home address
 cwf1.previousHomeAddress.confirm.title = Review your previous home address
 cwf1.previousHomeAddress.enterManually = Enter your previous home address manually
+cwf1.previousHomeAddress.checkYourAnswersLabel = Previous Home Address
+cwf1.previousHomeAddress.change.hidden = Previous Home Address
 
 cwf1.businessAddress.countryPicker.title = What is the country or territory of your business address?
 cwf1.businessAddress.lookup.title = Search for your business address
@@ -486,6 +492,8 @@ cwf1.businessAddress.edit.title = What is your business address?
 cwf1.businessAddress.select.title = Choose your business address
 cwf1.businessAddress.confirm.title = Review your business address
 cwf1.businessAddress.enterManually = Enter your business address manually
+cwf1.businessAddress.checkYourAnswersLabel = Business Address
+cwf1.businessAddress.change.hidden = Business Address
 
 cwf1.personOrFirmAddress.countryPicker.title = What is the country or territory of the person or firm’s address?
 cwf1.personOrFirmAddress.lookup.title = Search for the person or firm’s address
@@ -493,6 +501,8 @@ cwf1.personOrFirmAddress.edit.title = What is the person or firm’s address?
 cwf1.personOrFirmAddress.select.title = Choose the person or firm’s address
 cwf1.personOrFirmAddress.confirm.title = Review the person or firm’s address
 cwf1.personOrFirmAddress.enterManually = Enter the person or firm’s address manually
+cwf1.personOrFirmAddress.checkYourAnswersLabel = Person or firm Address
+cwf1.personOrFirmAddress.change.hidden = Person or firm Address
 
 cwf1.enterNino.title = What is your National Insurance number?
 cwf1.enterNino.heading = What is your National Insurance number?
@@ -504,7 +514,7 @@ cwf1.enterUTR.content = You can find it in your Personal Tax Account, the HMRC a
 cwf1.enterUTR.linkText = Get more help to find your UTR (opens in new tab)
 cwf1.enterUTR.subHeading = What is your Self Assessment UTR?
 cwf1.enterUTR.hint = Your UTR is 10 digits long.
-cwf1.enterUTR.checkYourAnswersLabel = Self Assessment UTR
+cwf1.enterUTR.checkYourAnswersLabel = UTR
 cwf1.enterUTR.error.required = Enter your UTR
 cwf1.enterUTR.error.length = Your UTR should be 10 digits long
 cwf1.enterUTR.error.invalid = Your UTR can only contain numbers
@@ -513,7 +523,7 @@ cwf1.enterUTR.hidden = Your Self Assessment Unique Taxpayer Reference (UTR)
 
 cwf1.haveRegisteredForSelfAssessment.title = Have you registered for Self Assessment before?
 cwf1.haveRegisteredForSelfAssessment.heading = Have you registered for Self Assessment before?
-cwf1.haveRegisteredForSelfAssessment.checkYourAnswersLabel = Have you registered for Self Assessment before?
+cwf1.haveRegisteredForSelfAssessment.checkYourAnswersLabel = Registered for self-assessment before
 cwf1.haveRegisteredForSelfAssessment.error.required = Select Yes if you have registered for Self Assessment before
 cwf1.haveRegisteredForSelfAssessment.change.hidden = Have you registered for Self Assessment before?
 
@@ -521,8 +531,8 @@ cwf1.agentDetails.title = Agent’s details
 cwf1.agentDetails.heading = Agent’s details
 cwf1.agentDetails.fullName = What is the agent’s full name?
 cwf1.agentDetails.clientReference = What is the client reference for this client (optional)?
-cwf1.agentDetails.fullName.checkYourAnswersLabel = Agent’s full name
-cwf1.agentDetails.clientReference.checkYourAnswersLabel = Agent’s client reference
+cwf1.agentDetails.fullName.checkYourAnswersLabel = Agent’s name
+cwf1.agentDetails.clientReference.checkYourAnswersLabel = Client reference
 cwf1.agentDetails.error.fullName.required = Enter the agent’s full name
 cwf1.agentDetails.error.fullName.invalid = The agent’s full name can only contain letters, numbers, hyphens, spaces and apostrophes
 cwf1.agentDetails.error.fullName.length = The agent’s full name must be no more than 100 characters
@@ -763,3 +773,9 @@ cwf1.declaration.error.capacity.invalid = The capacity must be 20 characters or 
 cwf1.declaration.error.fullName.length = The name must be 100 characters or less
 cwf1.declaration.error.capacity.length = The capacity must be 20 characters or less
 
+cwf1.checkYourAnswers.title = Check your answers
+cwf1.checkYourAnswers.heading = Check your answers before sending your application
+cwf1.checkYourAnswers.agentDetails = Agent details
+cwf1.checkYourAnswers.personalDetails = Personal details
+cwf1.checkYourAnswers.businessDetails = Business details
+cwf1.checkYourAnswers.businessActivity = Business activity

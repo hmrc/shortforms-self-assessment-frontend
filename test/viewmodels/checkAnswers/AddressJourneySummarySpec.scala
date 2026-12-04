@@ -29,7 +29,7 @@ class AddressJourneySummarySpec extends SpecBase with LoneElement {
   "AddressJourneySummary" - {
 
     "must return no rows when address answer does not exist" in {
-      val result = AddressJourneySummary.row(emptyUserAnswers)(msgs)
+      val result = AddressJourneySummary.row(emptyUserAnswers, AddressPage)(msgs)
 
       result mustBe empty
     }
@@ -50,7 +50,7 @@ class AddressJourneySummarySpec extends SpecBase with LoneElement {
           .success
           .value
 
-      val result = AddressJourneySummary.row(userAnswers)(msgs)
+      val result = AddressJourneySummary.row(userAnswers, AddressPage)(msgs)
 
       result mustBe empty
     }
@@ -71,7 +71,7 @@ class AddressJourneySummarySpec extends SpecBase with LoneElement {
           .success
           .value
 
-      val result = AddressJourneySummary.row(userAnswers)(msgs)
+      val result = AddressJourneySummary.row(userAnswers, AddressPage)(msgs)
 
       result mustBe empty
     }
@@ -92,7 +92,7 @@ class AddressJourneySummarySpec extends SpecBase with LoneElement {
           .success
           .value
 
-      val result = AddressJourneySummary.row(userAnswers)(msgs)
+      val result = AddressJourneySummary.row(userAnswers, AddressPage)(msgs)
 
       result mustBe empty
     }
@@ -113,7 +113,7 @@ class AddressJourneySummarySpec extends SpecBase with LoneElement {
           .success
           .value
 
-      val result = AddressJourneySummary.row(userAnswers)(msgs).value
+      val result = AddressJourneySummary.row(userAnswers, AddressPage)(msgs).value
 
       val addressContent = result.value.content.asHtml.toString
 
@@ -127,6 +127,7 @@ class AddressJourneySummarySpec extends SpecBase with LoneElement {
       )
 
       val actionItem = result.actions.value.items.loneElement
+
       actionItem.href mustBe
         controllers.sa1.routes.AddressLookupController.change(userAnswersId).url
 
@@ -156,7 +157,7 @@ class AddressJourneySummarySpec extends SpecBase with LoneElement {
           .success
           .value
 
-      val result = AddressJourneySummary.row(userAnswers)(msgs).value
+      val result = AddressJourneySummary.row(userAnswers, AddressPage)(msgs).value
 
       val addressContent = result.value.content.asHtml.toString
 

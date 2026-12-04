@@ -26,18 +26,19 @@ import viewmodels.implicits.*
 
 object EnterNiNumberSummary {
 
-  def row(answers: UserAnswers)(using messages: Messages): Seq[SummaryListRow] =
-    for nino <- answers.get(EnterNiNumberPage).toSeq
-    yield SummaryListRowViewModel(
-      key = "nino",
-      value = ValueViewModel(Text(nino)),
-      actions = Seq(
-        ActionItemViewModel(
-          "site.change",
-          controllers.cwf1.routes.EnterNiNumberController.onPageLoad(answers.id, CheckMode).url
+  def row(answers: UserAnswers)(using messages: Messages): Option[SummaryListRow] =
+    answers.get(EnterNiNumberPage).map { nino =>
+      SummaryListRowViewModel(
+        key = "nino",
+        value = ValueViewModel(Text(nino)),
+        actions = Seq(
+          ActionItemViewModel(
+            "site.change",
+            controllers.cwf1.routes.EnterNiNumberController.onPageLoad(answers.id, CheckMode).url
+          )
+            .withVisuallyHiddenText(messages("nino"))
+            .withAttribute("id" -> "national-insurance-number")
         )
-          .withVisuallyHiddenText(messages("nino"))
-          .withAttribute("id" -> "national-insurance-number")
       )
-    )
+    }
 }

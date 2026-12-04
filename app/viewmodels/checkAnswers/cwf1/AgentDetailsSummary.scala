@@ -26,8 +26,8 @@ import viewmodels.implicits.*
 
 object AgentDetailsSummary {
 
-  def rows(answers: UserAnswers)(implicit messages: Messages): Seq[SummaryListRow] =
-    answers.get(AgentDetailsPage).toSeq.flatMap { answer =>
+  def rows(answers: UserAnswers)(implicit messages: Messages): Option[Seq[SummaryListRow]] =
+    answers.get(AgentDetailsPage).map { answer =>
 
       val fullNameRow = SummaryListRowViewModel(
         key = "cwf1.agentDetails.fullName.checkYourAnswersLabel",

@@ -112,8 +112,8 @@ class Cwf1Navigator @Inject() () extends Navigator {
       ua => controllers.cwf1.routes.SelfEmploymentStartDateController.onPageLoad(ua.id, NormalMode)
     case SelfEmploymentStartDatePage            =>
       ua =>
-        controllers.cwf1.routes.SelfEmploymentStartDateController
-          .onPageLoad(ua.id, NormalMode) // TODO business activities page
+        controllers.cwf1.routes.BusinessActivitiesController
+          .onPageLoad(ua.id, NormalMode)
     case AreYouUkResidentPage                   =>
       ua =>
         ua.get(AreYouUkResidentPage) match {
@@ -187,16 +187,16 @@ class Cwf1Navigator @Inject() () extends Navigator {
   }
 
   private def checkYourAnswersRoute(ua: UserAnswers): Call =
-    controllers.cwf1.routes.AreYouAnAgentController
-      .onPageLoad(ua.id, CheckMode) // TODO change controller to CYA Page controller
+    controllers.cwf1.routes.CheckYourAnswersController
+      .onPageLoad(ua.id)
 
   private def areYouAnAgentCheckRoute(ua: UserAnswers): Call =
     ua.get(AreYouAnAgentPage) match {
-      case Some(true) if ua.get(AreYouAnAgentPage).isEmpty  => // TODO change this page to AgentDetails Page
-        controllers.cwf1.routes.AreYouAnAgentController
+      case Some(true) if ua.get(AgentDetailsPage).isEmpty   => // TODO change this page to AgentDetails Page
+        controllers.cwf1.routes.AgentDetailsController
           .onPageLoad(ua.id, CheckMode) // TODO change this controller to AgentDetails Controller
-      case Some(false) if ua.get(AreYouAnAgentPage).isEmpty => // TODO change this page to NINO Page
-        controllers.cwf1.routes.AreYouAnAgentController
+      case Some(false) if ua.get(EnterNiNumberPage).isEmpty => // TODO change this page to NINO Page
+        controllers.cwf1.routes.EnterNiNumberController
           .onPageLoad(ua.id, CheckMode) // TODO change this controller to NINO Controller
       case Some(_)                                          =>
         checkYourAnswersRoute(ua)

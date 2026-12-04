@@ -166,10 +166,10 @@ POST        /cwf1/previous-last-name/:journeyId                  controllers.cwf
 GET         /cwf1/previous-last-name/change/:journeyId           controllers.cwf1.DoYouHaveAPreviousLastNameController.onPageLoad(journeyId: String, mode: Mode = CheckMode)
 POST        /cwf1/previous-last-name/change/:journeyId           controllers.cwf1.DoYouHaveAPreviousLastNameController.onSubmit(journeyId: String, mode: Mode = CheckMode)
 
-GET         /cwf1/unique-taxpayer-reference/:journeyId           controllers.cwf1.EnterUTRController.onPageLoad(journeyId: String, mode: Mode = NormalMode)
-POST        /cwf1/unique-taxpayer-reference/:journeyId           controllers.cwf1.EnterUTRController.onSubmit(journeyId: String, mode: Mode = NormalMode)
-GET         /cwf1/unique-taxpayer-reference/:journeyId           controllers.cwf1.EnterUTRController.onPageLoad(journeyId: String, mode: Mode = CheckMode)
-POST        /cwf1/unique-taxpayer-reference/:journeyId           controllers.cwf1.EnterUTRController.onSubmit(journeyId: String, mode: Mode = CheckMode)
+GET         /cwf1/unique-taxpayer-reference/:journeyId                  controllers.cwf1.EnterUTRController.onPageLoad(journeyId: String, mode: Mode = NormalMode)
+POST        /cwf1/unique-taxpayer-reference/:journeyId                  controllers.cwf1.EnterUTRController.onSubmit(journeyId: String, mode: Mode = NormalMode)
+GET         /cwf1/unique-taxpayer-reference/change/:journeyId           controllers.cwf1.EnterUTRController.onPageLoad(journeyId: String, mode: Mode = CheckMode)
+POST        /cwf1/unique-taxpayer-reference/change/:journeyId           controllers.cwf1.EnterUTRController.onSubmit(journeyId: String, mode: Mode = CheckMode)
 
 GET         /cwf1/move-address/:journeyId                    controllers.cwf1.MoveAddressController.onPageLoad(journeyId: String, mode: Mode = NormalMode)
 POST        /cwf1/move-address/:journeyId                    controllers.cwf1.MoveAddressController.onSubmit(journeyId: String, mode: Mode = NormalMode)
@@ -228,20 +228,23 @@ POST        /cwf1/business-name/:journeyId                       controllers.cwf
 GET         /cwf1/business-name/change/:journeyId                controllers.cwf1.BusinessNameController.onPageLoad(journeyId: String, mode: Mode = CheckMode)
 POST        /cwf1/business-name/change/:journeyId                controllers.cwf1.BusinessNameController.onSubmit(journeyId: String, mode: Mode = CheckMode)
 
-GET        /cwf1/business-activities/:journeyId                        controllers.cwf1.BusinessActivitiesController.onPageLoad(journeyId: String, mode: Mode = NormalMode)
-POST       /cwf1/business-activities/:journeyId                        controllers.cwf1.BusinessActivitiesController.onSubmit(journeyId: String, mode: Mode = NormalMode)
-GET        /cwf1/business-activities/change/:journeyId                  controllers.cwf1.BusinessActivitiesController.onPageLoad(journeyId: String, mode: Mode = CheckMode)
-POST       /cwf1/business-activities/change/:journeyId                  controllers.cwf1.BusinessActivitiesController.onSubmit(journeyId: String, mode: Mode = CheckMode)
+GET         /cwf1/business-activities/:journeyId                        controllers.cwf1.BusinessActivitiesController.onPageLoad(journeyId: String, mode: Mode = NormalMode)
+POST        /cwf1/business-activities/:journeyId                        controllers.cwf1.BusinessActivitiesController.onSubmit(journeyId: String, mode: Mode = NormalMode)
+GET         /cwf1/business-activities/change/:journeyId                  controllers.cwf1.BusinessActivitiesController.onPageLoad(journeyId: String, mode: Mode = CheckMode)
+POST        /cwf1/business-activities/change/:journeyId                  controllers.cwf1.BusinessActivitiesController.onSubmit(journeyId: String, mode: Mode = CheckMode)
 
 GET         /cwf1/work-person-firm/:journeyId                         controllers.cwf1.DoYouWorkForAnotherPersonOrFirmController.onPageLoad(journeyId: String, mode: Mode = NormalMode)
 POST        /cwf1/work-person-firm/:journeyId                         controllers.cwf1.DoYouWorkForAnotherPersonOrFirmController.onSubmit(journeyId: String, mode: Mode = NormalMode)
 GET         /cwf1/work-person-firm/change/:journeyId                  controllers.cwf1.DoYouWorkForAnotherPersonOrFirmController.onPageLoad(journeyId: String, mode: Mode = CheckMode)
 POST        /cwf1/work-person-firm/change/:journeyId                  controllers.cwf1.DoYouWorkForAnotherPersonOrFirmController.onSubmit(journeyId: String, mode: Mode = CheckMode)
 
-GET        /cwf1/declaration/:journeyId                        controllers.cwf1.DeclarationController.onPageLoad(journeyId: String)
-POST       /cwf1/declaration/:journeyId                        controllers.cwf1.DeclarationController.onSubmit(journeyId: String)
+GET         /cwf1/declaration/:journeyId                        controllers.cwf1.DeclarationController.onPageLoad(journeyId: String)
+POST        /cwf1/declaration/:journeyId                        controllers.cwf1.DeclarationController.onSubmit(journeyId: String)
 
 GET         /cwf1/business-home-address/:journeyId                    controllers.cwf1.IsBusinessAddressSameAsHomeAddressController.onPageLoad(journeyId: String, mode: Mode = NormalMode)
 POST        /cwf1/business-home-address/:journeyId                    controllers.cwf1.IsBusinessAddressSameAsHomeAddressController.onSubmit(journeyId: String, mode: Mode = NormalMode)
 GET         /cwf1/business-home-address/change/:journeyId             controllers.cwf1.IsBusinessAddressSameAsHomeAddressController.onPageLoad(journeyId: String, mode: Mode = CheckMode)
 POST        /cwf1/business-home-address/change/:journeyId             controllers.cwf1.IsBusinessAddressSameAsHomeAddressController.onSubmit(journeyId: String, mode: Mode = CheckMode)
+
+GET         /cwf1/check-answers/:journeyId                       controllers.cwf1.CheckYourAnswersController.onPageLoad(journeyId: String)
+POST        /cwf1/check-answers/:journeyId                       controllers.cwf1.CheckYourAnswersController.onSubmit(journeyId: String)
