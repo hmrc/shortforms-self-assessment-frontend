@@ -32,6 +32,10 @@ nino.error.length = Your National Insurance number can only contain 9 letters an
 nino.error.invalid  = Enter National Insurance number in the correct format
 nino.error.mismatch = Your National Insurance number does not match the one stored in your Government Gateway account
 
+businessName.error.required = Enter your business name
+businessName.error.length   = Your business name must be 100 characters or less
+businessName.error.invalid  = Your business name can only contain letters, numbers, hyphens and apostrophes
+
 timeout.title = You’re about to be signed out
 timeout.message = Your current session will time out in
 timeout.messageSuffix = You will lose any information you have entered.
@@ -705,6 +709,11 @@ cwf1.areYouUkResident.heading = Are you a UK resident?
 cwf1.areYouUkResident.checkYourAnswersLabel = Are you a UK resident?
 cwf1.areYouUkResident.error.required = Select Yes if you are a UK resident
 cwf1.areYouUkResident.change.hidden = Are you a UK resident?
+
+cwf1.businessName.title = What is your business name?
+cwf1.businessName.heading = What is your business name?
+cwf1.businessName.checkYourAnswersLabel = Business Name
+cwf1.businessName.change.hidden = Business Name
 
 cwf1.businessActivities.title = Business activities
 cwf1.businessActivities.heading = Business activities

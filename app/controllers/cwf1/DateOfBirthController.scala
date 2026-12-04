@@ -18,7 +18,7 @@ package controllers.cwf1
 
 import controllers.{AppController, AppControllerComponents}
 import forms.cwf1.DateOfBirthFormProvider
-import models.{Mode, NormalMode}
+import models.Mode
 import navigation.Cwf1Navigator
 import pages.cwf1.DateOfBirthPage
 import play.api.mvc.*
