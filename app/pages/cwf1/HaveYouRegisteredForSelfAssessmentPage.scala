@@ -16,8 +16,11 @@
 
 package pages.cwf1
 
+import models.UserAnswers
 import pages.QuestionPage
 import play.api.libs.json.JsPath
+
+import scala.util.Try
 
 case object HaveYouRegisteredForSelfAssessmentPage extends QuestionPage[Boolean] {
 
@@ -25,4 +28,14 @@ case object HaveYouRegisteredForSelfAssessmentPage extends QuestionPage[Boolean]
 
   override def toString: String = "haveYouRegisteredForSelfAssessment"
 
+  override def cleanup(
+    value: Option[Boolean],
+    userAnswers: UserAnswers
+  ): Try[UserAnswers] =
+    value match {
+      case Some(false) =>
+        userAnswers.remove(EnterUTRPage)
+      case _           =>
+        super.cleanup(value, userAnswers)
+    }
 }
