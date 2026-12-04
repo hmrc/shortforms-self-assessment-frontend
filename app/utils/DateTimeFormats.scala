@@ -18,12 +18,16 @@ package utils
 
 import play.api.i18n.Lang
 
+import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 object DateTimeFormats {
 
   private val dateTimeFormatter = DateTimeFormatter.ofPattern("d MMMM yyyy")
+
+  val xmlDateTimeFormat: DateTimeFormatter =
+    DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSSXXX").withZone(ZoneOffset.UTC)
 
   def dateTimeFormat()(implicit lang: Lang): DateTimeFormatter =
     dateTimeFormatter
