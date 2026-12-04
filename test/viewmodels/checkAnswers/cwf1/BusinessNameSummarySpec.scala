@@ -28,7 +28,7 @@ class BusinessNameSummarySpec extends SpecBase with LoneElement {
   "NameSummary must" - {
 
     "return no rows when answer does NOT exist" in {
-      val result = BusinessNameSummary.rows(emptyUserAnswers)
+      val result = BusinessNameSummary.row(emptyUserAnswers)
 
       result mustBe empty
     }
@@ -38,7 +38,7 @@ class BusinessNameSummarySpec extends SpecBase with LoneElement {
 
       val userAnswers = emptyUserAnswers.update(BusinessNamePage, businessName)
 
-      val result = BusinessNameSummary.rows(userAnswers).loneElement
+      val result = BusinessNameSummary.row(userAnswers).value
       result.value.content.asHtml.toString mustBe "ACME Inc"
 
       val expectedUrl = controllers.cwf1.routes.BusinessNameController.onPageLoad(userAnswersId, CheckMode).url
@@ -54,7 +54,7 @@ class BusinessNameSummarySpec extends SpecBase with LoneElement {
 
       val userAnswers = emptyUserAnswers.update(BusinessNamePage, businessName)
 
-      val result = BusinessNameSummary.rows(userAnswers).loneElement
+      val result = BusinessNameSummary.row(userAnswers).value
 
       result.value.content.asHtml.toString mustBe "&lt;b&gt;ACME Inc&lt;/b&gt;"
     }

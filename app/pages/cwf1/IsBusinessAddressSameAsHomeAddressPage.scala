@@ -20,7 +20,7 @@ import models.UserAnswers
 import pages.QuestionPage
 import play.api.libs.json.JsPath
 
-import scala.util.Try
+import scala.util.{Success, Try}
 
 case object IsBusinessAddressSameAsHomeAddressPage extends QuestionPage[Boolean] {
 
@@ -30,7 +30,19 @@ case object IsBusinessAddressSameAsHomeAddressPage extends QuestionPage[Boolean]
 
   override def cleanup(value: Option[Boolean], userAnswers: UserAnswers): Try[UserAnswers] =
     value match {
-      case Some(true) => userAnswers.remove(BusinessAddressPage)
-      case _          => super.cleanup(value, userAnswers)
+      case Some(true) =>
+        userAnswers.get(HomeAddressPage) match {
+          case Some(homeAddress) =>
+            userAnswers.set(BusinessAddressPage, homeAddress)
+
+          case None =>
+            Success(userAnswers)
+        }
+
+      case Some(false) =>
+        userAnswers.remove(BusinessAddressPage)
+
+      case None =>
+        super.cleanup(value, userAnswers)
     }
 }

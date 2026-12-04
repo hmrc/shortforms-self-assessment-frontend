@@ -19,6 +19,7 @@ package controllers.sa1
 import com.google.inject.Inject
 import controllers.{AppController, AppControllerComponents}
 import models.{CheckMode, UserAnswers}
+import pages.AddressPage
 import play.api.i18n.Messages
 import play.api.mvc.{Action, AnyContent, Call}
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryList
@@ -83,7 +84,7 @@ class CheckYourAnswersController @Inject() (
           .toRight(controllers.sa1.routes.ContactDetailsController.onPageLoad(userAnswers.id, CheckMode))
 
       addressRow       <- AddressJourneySummary
-                            .row(userAnswers)
+                            .row(userAnswers, AddressPage)
                             .toRight(controllers.sa1.routes.AddressLookupController.change(userAnswers.id))
       moveAddressRow   <- MoveAddressSummary
                             .row(userAnswers)

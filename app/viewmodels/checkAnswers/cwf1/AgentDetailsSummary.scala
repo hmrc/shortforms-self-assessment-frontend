@@ -26,8 +26,8 @@ import viewmodels.implicits.*
 
 object AgentDetailsSummary {
 
-  def rows(answers: UserAnswers)(implicit messages: Messages): Seq[SummaryListRow] =
-    answers.get(AgentDetailsPage).toSeq.flatMap { answer =>
+  def rows(answers: UserAnswers)(implicit messages: Messages): Option[Seq[SummaryListRow]] =
+    answers.get(AgentDetailsPage).map { answer =>
 
       val fullNameRow = SummaryListRowViewModel(
         key = "cwf1.agentDetails.fullName.checkYourAnswersLabel",
@@ -42,26 +42,24 @@ object AgentDetailsSummary {
         )
       )
 
-      val clientReferenceRow =
-        answer.clientReference.map { ref =>
-          SummaryListRowViewModel(
-            key = "cwf1.agentDetails.clientReference.checkYourAnswersLabel",
-            value = ValueViewModel(HtmlContent(ref)),
-            actions = Seq(
-              ActionItemViewModel(
-                "site.change",
-                controllers.cwf1.routes.AgentDetailsController
-                  .onPageLoad(answers.id, CheckMode)
-                  .url
-              )
-                .withVisuallyHiddenText(messages("cwf1.agentDetails.clientReference.change.hidden"))
-                .withAttribute("id" -> "agent-client-ref")
+      val clientReferenceRow = {
+        val clientReference = answer.clientReference
+        SummaryListRowViewModel(
+          key = "cwf1.agentDetails.clientReference.checkYourAnswersLabel",
+          value = ValueViewModel(HtmlContent(clientReference.getOrElse(messages("site.notProvided")))),
+          actions = Seq(
+            ActionItemViewModel(
+              if (clientReference.nonEmpty) "site.change" else "site.add",
+              controllers.cwf1.routes.AgentDetailsController
+                .onPageLoad(answers.id, CheckMode)
+                .url
             )
+              .withVisuallyHiddenText(messages("cwf1.agentDetails.clientReference.change.hidden"))
+              .withAttribute("id" -> "agent-client-ref")
           )
-        }
+        )
+      }
 
-      Seq(
-        fullNameRow
-      ) ++ clientReferenceRow.toSeq
+      Seq(fullNameRow, clientReferenceRow)
     }
 }

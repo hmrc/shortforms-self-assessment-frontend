@@ -341,8 +341,8 @@ class Cwf1NavigatorSpec extends SpecBase {
             .value
 
           navigator.nextPage(AreYouAnAgentPage, CheckMode, userAnswers) mustBe
-            controllers.cwf1.routes.AreYouAnAgentController
-              .onPageLoad(userAnswersId, CheckMode) // TODO make change controller to route Agent Details
+            controllers.cwf1.routes.AgentDetailsController
+              .onPageLoad(userAnswersId, CheckMode)
         }
 
         "must go to Check Your Answers when yes is selected and Agent Details already exists" in {
@@ -355,8 +355,8 @@ class Cwf1NavigatorSpec extends SpecBase {
             .value
 
           navigator.nextPage(AreYouAnAgentPage, CheckMode, userAnswers) mustBe
-            controllers.cwf1.routes.AreYouAnAgentController
-              .onPageLoad(userAnswersId, CheckMode) // TODO make change controller to route CYA page
+            controllers.cwf1.routes.CheckYourAnswersController
+              .onPageLoad(userAnswersId)
         }
 
         "must go to No NINO page when no is selected" in {
@@ -366,7 +366,7 @@ class Cwf1NavigatorSpec extends SpecBase {
             .value
 
           navigator.nextPage(AreYouAnAgentPage, CheckMode, userAnswers) mustBe
-            controllers.cwf1.routes.AreYouAnAgentController
+            controllers.cwf1.routes.EnterNiNumberController
               .onPageLoad(userAnswersId, CheckMode)
         }
 
@@ -380,8 +380,8 @@ class Cwf1NavigatorSpec extends SpecBase {
             .value
 
           navigator.nextPage(AreYouAnAgentPage, CheckMode, userAnswers) mustBe
-            controllers.cwf1.routes.AreYouAnAgentController
-              .onPageLoad(userAnswersId, CheckMode) // TODO make change controller to route CYA page
+            controllers.cwf1.routes.CheckYourAnswersController
+              .onPageLoad(userAnswersId)
         }
 
         "must go to Index when answer is missing" in {
@@ -412,8 +412,8 @@ class Cwf1NavigatorSpec extends SpecBase {
             .value
 
           navigator.nextPage(HaveYouRegisteredForSelfAssessmentPage, CheckMode, userAnswers) mustBe
-            controllers.cwf1.routes.AreYouAnAgentController
-              .onPageLoad(userAnswersId, CheckMode) // TODO make change controller to route CYA page
+            controllers.cwf1.routes.CheckYourAnswersController
+              .onPageLoad(userAnswersId)
         }
 
         "must go to Check Your Answers when no is selected" in {
@@ -423,8 +423,8 @@ class Cwf1NavigatorSpec extends SpecBase {
             .value
 
           navigator.nextPage(HaveYouRegisteredForSelfAssessmentPage, CheckMode, userAnswers) mustBe
-            controllers.cwf1.routes.AreYouAnAgentController
-              .onPageLoad(userAnswersId, CheckMode) // TODO make change controller to route CYA page
+            controllers.cwf1.routes.CheckYourAnswersController
+              .onPageLoad(userAnswersId)
         }
 
         "must go to Index when answer is missing" in {
@@ -434,40 +434,42 @@ class Cwf1NavigatorSpec extends SpecBase {
       }
 
       "when did you move to your address" - {
-        "must go to AreYouAnAgentController when the move date is within 3 years and AreYouAnAgentPage is empty" in {
+        "must go to Previous Home Address when the move date is within 3 years and PreviousHomeAddressPage is empty" in {
           val userAnswers = emptyUserAnswers
             .set(MoveAddressPage, LocalDate.now().minusYears(1))
             .success
             .value
 
           navigator.nextPage(MoveAddressPage, CheckMode, userAnswers) mustBe
-            controllers.cwf1.routes.AreYouAnAgentController
-              .onPageLoad(userAnswers.id, CheckMode) // TODO previous address page
+            controllers.cwf1.routes.AddressLookupController.change(AddressType.PreviousHome, userAnswers.id)
         }
 
-        "must go to Check Your Answers when the move date is within 3 years and AreYouAnAgentPage is populated" in {
+        "must go to Check Your Answers when the move date is within 3 years and PreviousHomeAddressPage is populated" in {
           val userAnswers = emptyUserAnswers
             .set(MoveAddressPage, LocalDate.now().minusYears(1))
             .success
             .value
-            .set(AreYouAnAgentPage, true)
+            .set(
+              PreviousHomeAddressPage,
+              ConfirmedAddress(AddressDetails(Seq("1 Test Street")), auditRef = "audit-reference")
+            )
             .success
             .value
 
           navigator.nextPage(MoveAddressPage, CheckMode, userAnswers) mustBe
-            controllers.cwf1.routes.AreYouAnAgentController
-              .onPageLoad(userAnswersId, CheckMode) // TODO make change controller to route CYA page
+            controllers.cwf1.routes.CheckYourAnswersController
+              .onPageLoad(userAnswersId)
         }
 
-        "must go to EnterUTRController when the move date is more than 3 years ago and EnterUTRPage is empty" in {
+        "must go to Check Your Answers when the move date is more than 3 years ago" in {
           val userAnswers = emptyUserAnswers
             .set(MoveAddressPage, LocalDate.now().minusYears(4))
             .success
             .value
 
           navigator.nextPage(MoveAddressPage, CheckMode, userAnswers) mustBe
-            controllers.cwf1.routes.EnterUTRController // TODO change to UK resident page
-              .onPageLoad(userAnswers.id, CheckMode)
+            controllers.cwf1.routes.CheckYourAnswersController
+              .onPageLoad(userAnswersId)
         }
 
         "must go to Check Your Answers when the move date is more than 3 years ago and EnterUTRPage is populated" in {
@@ -480,8 +482,8 @@ class Cwf1NavigatorSpec extends SpecBase {
             .value
 
           navigator.nextPage(MoveAddressPage, CheckMode, userAnswers) mustBe
-            controllers.cwf1.routes.AreYouAnAgentController
-              .onPageLoad(userAnswersId, CheckMode) // TODO make change controller to route CYA page
+            controllers.cwf1.routes.CheckYourAnswersController
+              .onPageLoad(userAnswersId)
         }
 
         "must go to StartController when MoveAddressPage is empty" in {
@@ -501,8 +503,8 @@ class Cwf1NavigatorSpec extends SpecBase {
             .value
 
           navigator.nextPage(DoYouHaveABusinessNamePage, CheckMode, userAnswers) mustBe
-            controllers.cwf1.routes.EnterUTRController
-              .onPageLoad(userAnswersId, CheckMode) // TODO change to enter business name page and controller
+            controllers.cwf1.routes.BusinessNameController
+              .onPageLoad(userAnswers.id, CheckMode)
         }
 
         "must go to Check Your Answers when yes is selected and business name already exists" in {
@@ -510,13 +512,13 @@ class Cwf1NavigatorSpec extends SpecBase {
             .set(DoYouHaveABusinessNamePage, true)
             .success
             .value
-            .set(EnterUTRPage, "1234567890") // TODO Change to enter business name
+            .set(BusinessNamePage, "Business Name")
             .success
             .value
 
           navigator.nextPage(DoYouHaveABusinessNamePage, CheckMode, userAnswers) mustBe
-            controllers.cwf1.routes.AreYouAnAgentController
-              .onPageLoad(userAnswersId, CheckMode) // TODO make change controller to route CYA page
+            controllers.cwf1.routes.CheckYourAnswersController
+              .onPageLoad(userAnswersId)
         }
 
         "must go to Check Your Answers when no is selected" in {
@@ -526,8 +528,8 @@ class Cwf1NavigatorSpec extends SpecBase {
             .value
 
           navigator.nextPage(DoYouHaveABusinessNamePage, CheckMode, userAnswers) mustBe
-            controllers.cwf1.routes.AreYouAnAgentController
-              .onPageLoad(userAnswersId, CheckMode) // TODO make change controller to route CYA page
+            controllers.cwf1.routes.CheckYourAnswersController
+              .onPageLoad(userAnswersId)
         }
 
         "must go to Index when answer is missing" in {
@@ -541,16 +543,16 @@ class Cwf1NavigatorSpec extends SpecBase {
           val userAnswers = emptyUserAnswers.set(DoYouWorkForAnotherPersonOrFirmPage, true).success.value
 
           navigator.nextPage(DoYouWorkForAnotherPersonOrFirmPage, CheckMode, userAnswers) mustBe
-            controllers.cwf1.routes.DoYouWorkForAnotherPersonOrFirmController
-              .onPageLoad(userAnswersId, CheckMode) // TODO change to name of the person or firm page
+            controllers.cwf1.routes.PersonOrFirmNameController
+              .onPageLoad(userAnswersId, CheckMode)
         }
 
         "must go to Check Your Answers when no is selected" in {
           val userAnswers = emptyUserAnswers.set(DoYouWorkForAnotherPersonOrFirmPage, false).success.value
 
           navigator.nextPage(DoYouWorkForAnotherPersonOrFirmPage, CheckMode, userAnswers) mustBe
-            controllers.cwf1.routes.AreYouAnAgentController
-              .onPageLoad(userAnswersId, CheckMode) // TODO make change controller to route CYA page
+            controllers.cwf1.routes.CheckYourAnswersController
+              .onPageLoad(userAnswersId)
         }
 
         "must go to StartController when answer is missing" in {
@@ -564,8 +566,7 @@ class Cwf1NavigatorSpec extends SpecBase {
           val userAnswers = emptyUserAnswers.set(IsBusinessAddressSameAsHomeAddressPage, false).success.value
 
           navigator.nextPage(IsBusinessAddressSameAsHomeAddressPage, CheckMode, userAnswers) mustBe
-            controllers.cwf1.routes.IsBusinessAddressSameAsHomeAddressController
-              .onPageLoad(userAnswersId, CheckMode) // TODO change to business address lookup
+            controllers.cwf1.routes.AddressLookupController.change(AddressType.Business, userAnswers.id)
         }
 
         "must go to Check Your Answers when no is selected and business address already exists" in {
@@ -579,16 +580,16 @@ class Cwf1NavigatorSpec extends SpecBase {
             .value
 
           navigator.nextPage(IsBusinessAddressSameAsHomeAddressPage, CheckMode, userAnswers) mustBe
-            controllers.cwf1.routes.AreYouAnAgentController
-              .onPageLoad(userAnswersId, CheckMode) // TODO make change controller to route CYA page
+            controllers.cwf1.routes.CheckYourAnswersController
+              .onPageLoad(userAnswersId)
         }
 
         "must go to Check Your Answers when yes is selected" in {
           val userAnswers = emptyUserAnswers.set(IsBusinessAddressSameAsHomeAddressPage, true).success.value
 
           navigator.nextPage(IsBusinessAddressSameAsHomeAddressPage, CheckMode, userAnswers) mustBe
-            controllers.cwf1.routes.AreYouAnAgentController
-              .onPageLoad(userAnswersId, CheckMode) // TODO make change controller to route CYA page
+            controllers.cwf1.routes.CheckYourAnswersController
+              .onPageLoad(userAnswersId)
         }
 
         "must go to StartController when answer is missing" in {
@@ -601,8 +602,8 @@ class Cwf1NavigatorSpec extends SpecBase {
         case object UnknownPage extends Page
 
         navigator.nextPage(UnknownPage, CheckMode, emptyUserAnswers) mustBe
-          controllers.cwf1.routes.AreYouAnAgentController
-            .onPageLoad(userAnswersId, CheckMode) // TODO make change controller to route CYA page
+          controllers.cwf1.routes.CheckYourAnswersController
+            .onPageLoad(userAnswersId)
       }
     }
   }

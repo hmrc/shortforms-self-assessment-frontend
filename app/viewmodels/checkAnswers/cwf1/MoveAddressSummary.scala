@@ -29,19 +29,17 @@ object MoveAddressSummary {
 
   private val dateFormatter = DateTimeFormatter.ofPattern("d MMMM yyyy")
 
-  def rows(answers: UserAnswers)(implicit messages: Messages): Seq[SummaryListRow] =
-    answers.get(MoveAddressPage).toSeq.flatMap { answer =>
-      Seq(
-        SummaryListRowViewModel(
-          key = "cwf1.moveAddress.checkYourAnswersLabel",
-          value = ValueViewModel(answer.format(dateFormatter)),
-          actions = Seq(
-            ActionItemViewModel(
-              "site.change",
-              controllers.cwf1.routes.MoveAddressController.onPageLoad(answers.id, CheckMode).url
-            ).withVisuallyHiddenText(messages("cwf1.moveAddress.change.hidden"))
-              .withAttribute("id" -> "move-address-date")
-          )
+  def row(answers: UserAnswers)(implicit messages: Messages): Option[SummaryListRow] =
+    answers.get(MoveAddressPage).map { answer =>
+      SummaryListRowViewModel(
+        key = "cwf1.moveAddress.checkYourAnswersLabel",
+        value = ValueViewModel(answer.format(dateFormatter)),
+        actions = Seq(
+          ActionItemViewModel(
+            "site.change",
+            controllers.cwf1.routes.MoveAddressController.onPageLoad(answers.id, CheckMode).url
+          ).withVisuallyHiddenText(messages("cwf1.moveAddress.change.hidden"))
+            .withAttribute("id" -> "move-address-date")
         )
       )
     }

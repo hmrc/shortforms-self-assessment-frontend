@@ -38,7 +38,7 @@ class AgentDetailsSummarySpec extends SpecBase {
       val userAnswers   = emptyUserAnswers.set(AgentDetailsPage, agentsDetails).success.value
 
       val result =
-        AgentDetailsSummary.rows(userAnswers)
+        AgentDetailsSummary.rows(userAnswers).value
 
       result must have size 2
 
@@ -54,16 +54,17 @@ class AgentDetailsSummarySpec extends SpecBase {
       result(1).actions.value.items.head.href mustBe expectedUrl
     }
 
-    "must return onw rows when only agent's full name exists" in {
+    "must return two rows with not provided when only agent's full name exists" in {
       val agentsDetails = AgentDetails(fullName = "Name", clientReference = None)
       val userAnswers   = emptyUserAnswers.set(AgentDetailsPage, agentsDetails).success.value
 
       val result =
-        AgentDetailsSummary.rows(userAnswers)
+        AgentDetailsSummary.rows(userAnswers).value
 
-      result must have size 1
+      result must have size 2
 
       result.head.value.content.toString must include("Name")
+      result(1).value.content.toString   must include("site.notProvided")
 
       val expectedUrl =
         controllers.cwf1.routes.AgentDetailsController

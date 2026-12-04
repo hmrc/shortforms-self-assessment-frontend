@@ -29,21 +29,19 @@ object DateOfBirthSummary {
 
   private val dateFormatter = DateTimeFormatter.ofPattern("d MMMM yyyy")
 
-  def rows(
+  def row(
     answers: UserAnswers
-  )(implicit messages: Messages): Seq[SummaryListRow] =
-    answers.get(DateOfBirthPage).toSeq.flatMap { answer =>
-      Seq(
-        SummaryListRowViewModel(
-          key = "cwf1.dateOfBirth.checkYourAnswersLabel",
-          value = ValueViewModel(answer.format(dateFormatter)),
-          actions = Seq(
-            ActionItemViewModel(
-              "site.change",
-              controllers.cwf1.routes.DateOfBirthController.onPageLoad(answers.id, CheckMode).url
-            ).withVisuallyHiddenText(messages("cwf1.dateOfBirth.change.hidden"))
-              .withAttribute("id" -> "date-of-birth")
-          )
+  )(implicit messages: Messages): Option[SummaryListRow] =
+    answers.get(DateOfBirthPage).map { answer =>
+      SummaryListRowViewModel(
+        key = "cwf1.dateOfBirth.checkYourAnswersLabel",
+        value = ValueViewModel(answer.format(dateFormatter)),
+        actions = Seq(
+          ActionItemViewModel(
+            "site.change",
+            controllers.cwf1.routes.DateOfBirthController.onPageLoad(answers.id, CheckMode).url
+          ).withVisuallyHiddenText(messages("cwf1.dateOfBirth.change.hidden"))
+            .withAttribute("id" -> "date-of-birth")
         )
       )
     }

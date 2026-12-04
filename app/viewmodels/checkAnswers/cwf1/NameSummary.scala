@@ -26,30 +26,19 @@ import viewmodels.implicits.*
 
 object NameSummary {
 
-  def rows(answers: UserAnswers)(implicit messages: Messages): Seq[SummaryListRow] =
-    answers.get(NamePage).toSeq.flatMap { name =>
-      Seq(
-        SummaryListRowViewModel(
-          key = "cwf1.name.firstName.checkYourAnswersLabel",
-          value = ValueViewModel(Text(name.firstName)),
-          actions = Seq(
-            ActionItemViewModel(
-              "site.change",
-              controllers.cwf1.routes.NameController.onPageLoad(answers.id, CheckMode).url
-            ).withVisuallyHiddenText(messages("cwf1.name.firstName.change.hidden"))
-              .withAttribute("id" -> "first-name")
-          )
+  def row(answers: UserAnswers)(implicit messages: Messages): Option[SummaryListRow] =
+    answers.get(NamePage).map { name =>
+      SummaryListRowViewModel(
+        key = "cwf1.name.checkYourAnswersLabel",
+        value = ValueViewModel(
+          Text(s"${name.firstName} ${name.lastName}")
         ),
-        SummaryListRowViewModel(
-          key = "cwf1.name.lastName.checkYourAnswersLabel",
-          value = ValueViewModel(Text(name.lastName)),
-          actions = Seq(
-            ActionItemViewModel(
-              "site.change",
-              controllers.cwf1.routes.NameController.onPageLoad(answers.id, CheckMode).url
-            ).withVisuallyHiddenText(messages("cwf1.name.lastName.change.hidden"))
-              .withAttribute("id" -> "last-name")
-          )
+        actions = Seq(
+          ActionItemViewModel(
+            "site.change",
+            controllers.cwf1.routes.NameController.onPageLoad(answers.id, CheckMode).url
+          ).withVisuallyHiddenText(messages("cwf1.name.change.hidden"))
+            .withAttribute("id" -> "name")
         )
       )
     }

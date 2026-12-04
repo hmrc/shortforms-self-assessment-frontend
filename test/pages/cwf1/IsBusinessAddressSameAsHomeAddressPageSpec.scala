@@ -21,13 +21,34 @@ import models.address.{AddressDetails, ConfirmedAddress}
 
 class IsBusinessAddressSameAsHomeAddressPageSpec extends SpecBase {
 
-  private val businessAddress = ConfirmedAddress(AddressDetails(Seq("1 Test Street")), auditRef = "audit-reference")
+  private val homeAddress =
+    ConfirmedAddress(AddressDetails(Seq("1 Home Street")), auditRef = "home-audit-reference")
 
+  private val businessAddress =
+    ConfirmedAddress(AddressDetails(Seq("1 Business Street")), auditRef = "business-audit-reference")
   "IsBusinessAddressSameAsHomeAddressPage" - {
 
     "cleanup" - {
 
-      "must remove BusinessAddressPage when Yes is selected" in {
+      "must copy HomeAddressPage to BusinessAddressPage when Yes is selected and a home address exists" in {
+
+        val userAnswers = emptyUserAnswers
+          .set(HomeAddressPage, homeAddress)
+          .success
+          .value
+          .set(BusinessAddressPage, businessAddress)
+          .success
+          .value
+
+        val updatedUserAnswers = userAnswers
+          .set(IsBusinessAddressSameAsHomeAddressPage, true)
+          .success
+          .value
+
+        updatedUserAnswers.get(BusinessAddressPage) mustBe Some(homeAddress)
+      }
+
+      "must leave BusinessAddressPage unchanged when Yes is selected and no home address exists" in {
 
         val userAnswers = emptyUserAnswers
           .set(BusinessAddressPage, businessAddress)
@@ -39,10 +60,10 @@ class IsBusinessAddressSameAsHomeAddressPageSpec extends SpecBase {
           .success
           .value
 
-        updatedUserAnswers.get(BusinessAddressPage) mustBe None
+        updatedUserAnswers.get(BusinessAddressPage) mustBe Some(businessAddress)
       }
 
-      "must keep BusinessAddressPage when No is selected" in {
+      "must remove BusinessAddressPage when No is selected" in {
 
         val userAnswers = emptyUserAnswers
           .set(BusinessAddressPage, businessAddress)
@@ -54,7 +75,19 @@ class IsBusinessAddressSameAsHomeAddressPageSpec extends SpecBase {
           .success
           .value
 
-        updatedUserAnswers.get(BusinessAddressPage) mustBe Some(businessAddress)
+        updatedUserAnswers.get(BusinessAddressPage) mustBe None
+      }
+
+      "must do nothing when No is selected and BusinessAddressPage is not present" in {
+
+        val userAnswers = emptyUserAnswers
+
+        val updatedUserAnswers = userAnswers
+          .set(IsBusinessAddressSameAsHomeAddressPage, false)
+          .success
+          .value
+
+        updatedUserAnswers.get(BusinessAddressPage) mustBe None
       }
     }
   }

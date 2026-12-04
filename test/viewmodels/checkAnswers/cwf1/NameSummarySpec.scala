@@ -29,7 +29,7 @@ class NameSummarySpec extends SpecBase {
   "NameSummary" - {
 
     "must return no rows when name answers do not exist" in {
-      val result = NameSummary.rows(emptyUserAnswers)(msgs)
+      val result = NameSummary.row(emptyUserAnswers)(msgs)
 
       result mustBe empty
     }
@@ -43,30 +43,21 @@ class NameSummarySpec extends SpecBase {
           .success
           .value
 
-      val result = NameSummary.rows(userAnswers)(msgs)
+      val result = NameSummary.row(userAnswers)(msgs).value
 
-      result must have size 2
-
-      result.head.value.content.asHtml.toString must include("Jane")
-      result(1).value.content.asHtml.toString   must include("Doe")
+      result.value.content.asHtml.toString must include("Jane Doe")
 
       val expectedUrl =
         controllers.cwf1.routes.NameController
           .onPageLoad(userAnswersId, CheckMode)
           .url
 
-      result.head.actions.value.items.head.href mustBe expectedUrl
-      result(1).actions.value.items.head.href mustBe expectedUrl
+      result.actions.value.items.head.href mustBe expectedUrl
 
-      result.head.actions.value.items.head.visuallyHiddenText.value mustBe
-        msgs("cwf1.name.firstName.change.hidden")
+      result.actions.value.items.head.visuallyHiddenText.value mustBe
+        msgs("cwf1.name.change.hidden")
 
-      result(1).actions.value.items.head.visuallyHiddenText.value mustBe
-        msgs("cwf1.name.lastName.change.hidden")
-
-      result.head.actions.value.items.head.attributes("id") must include("first-name")
-      result(1).actions.value.items.head.attributes("id")   must include("last-name")
-
+      result.actions.value.items.head.attributes("id") must include("name")
     }
 
     "must escape the name so it is displayed as text" in {
@@ -78,9 +69,9 @@ class NameSummarySpec extends SpecBase {
           .success
           .value
 
-      val result = NameSummary.rows(userAnswers)(msgs)
+      val result = NameSummary.row(userAnswers)(msgs).value
 
-      result.head.value.content.asHtml.toString must include("&lt;b&gt;Jane&lt;/b&gt;")
+      result.value.content.asHtml.toString must include("&lt;b&gt;Jane&lt;/b&gt;")
     }
   }
 }
