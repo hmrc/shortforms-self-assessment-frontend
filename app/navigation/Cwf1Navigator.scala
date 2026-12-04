@@ -96,14 +96,16 @@ class Cwf1Navigator @Inject() () extends Navigator {
       ua =>
         ua.get(DoYouHaveABusinessNamePage) match {
           case Some(true)  =>
-            controllers.cwf1.routes.DoYouHaveABusinessNameController
-              .onPageLoad(ua.id, NormalMode) // TODO change to enter business name
+            controllers.cwf1.routes.BusinessNameController
+              .onPageLoad(ua.id, NormalMode)
           case Some(false) =>
             controllers.cwf1.routes.SelfEmployedWorkController
               .onPageLoad(ua.id, NormalMode)
           case _           =>
             controllers.cwf1.routes.StartController.onPageLoad()
         }
+    case BusinessNamePage                      =>
+      ua => controllers.cwf1.routes.SelfEmployedWorkController.onPageLoad(ua.id, NormalMode)
     case ContactDetailsPage                     =>
       ua =>
         controllers.cwf1.routes.AddressLookupController
@@ -143,8 +145,8 @@ class Cwf1Navigator @Inject() () extends Navigator {
             controllers.cwf1.routes.DoYouWorkForAnotherPersonOrFirmController
               .onPageLoad(ua.id, NormalMode) // TODO: Redirect to name of the person or firm page (DTR-9745)
           case Some(false) =>
-            controllers.cwf1.routes.DoYouWorkForAnotherPersonOrFirmController
-              .onPageLoad(ua.id, NormalMode) // TODO: Redirect to the next page in the journey (DTR-9745)
+            controllers.cwf1.routes.CheckYourAnswersController
+              .onPageLoad(ua.id)
           case _           =>
             controllers.cwf1.routes.StartController.onPageLoad()
         }
@@ -158,9 +160,10 @@ class Cwf1Navigator @Inject() () extends Navigator {
       ua => controllers.cwf1.routes.AreYouUkResidentController.onPageLoad(ua.id, NormalMode)
     case BusinessAddressPage                    =>
       ua =>
-        controllers.cwf1.routes.DoYouHaveABusinessNameController
-          .onPageLoad(ua.id, NormalMode) // TODO do you work for another person/firm
+        controllers.cwf1.routes.DoYouWorkForAnotherPersonOrFirmController
+          .onPageLoad(ua.id, NormalMode)
     case PersonOrFirmAddressPage                =>
+      ua => controllers.cwf1.routes.CheckYourAnswersController.onPageLoad(ua.id)
       ua =>
         controllers.cwf1.routes.DoYouHaveABusinessNameController.onPageLoad(ua.id, NormalMode) // TODO CYA
         controllers.cwf1.routes.DoYouHaveABusinessNameController
