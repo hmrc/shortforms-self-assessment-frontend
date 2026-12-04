@@ -43,7 +43,7 @@ class NameSummarySpec extends SpecBase {
           .success
           .value
 
-      val result = NameSummary.rows(userAnswers)(msgs)
+      val result = NameSummary.rows(userAnswers)(msgs).value
 
       result must have size 2
 
@@ -78,7 +78,7 @@ class NameSummarySpec extends SpecBase {
           .success
           .value
 
-      val result = NameSummary.rows(userAnswers)(msgs)
+      val result = NameSummary.rows(userAnswers)(msgs).value
 
       result.head.value.content.asHtml.toString must include("&lt;b&gt;Jane&lt;/b&gt;")
     }

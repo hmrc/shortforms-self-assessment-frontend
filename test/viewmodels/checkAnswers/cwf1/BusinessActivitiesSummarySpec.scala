@@ -46,7 +46,7 @@ class BusinessActivitiesSummarySpec extends SpecBase {
           .value
 
       val row =
-        BusinessActivitiesSummary.row(userAnswers)(msgs).loneElement
+        BusinessActivitiesSummary.row(userAnswers)(msgs).value
 
       val contentItem = row.value.content.asHtml.toString
 

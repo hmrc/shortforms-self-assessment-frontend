@@ -38,7 +38,7 @@ class AgentDetailsSummarySpec extends SpecBase {
       val userAnswers   = emptyUserAnswers.set(AgentDetailsPage, agentsDetails).success.value
 
       val result =
-        AgentDetailsSummary.rows(userAnswers)
+        AgentDetailsSummary.rows(userAnswers).value
 
       result must have size 2
 
@@ -59,7 +59,7 @@ class AgentDetailsSummarySpec extends SpecBase {
       val userAnswers   = emptyUserAnswers.set(AgentDetailsPage, agentsDetails).success.value
 
       val result =
-        AgentDetailsSummary.rows(userAnswers)
+        AgentDetailsSummary.rows(userAnswers).value
 
       result must have size 1
 
