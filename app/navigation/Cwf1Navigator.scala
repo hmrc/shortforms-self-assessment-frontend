@@ -171,6 +171,10 @@ class Cwf1Navigator @Inject() () extends Navigator {
       ua =>
         controllers.cwf1.routes.BusinessActivitiesController
           .onPageLoad(ua.id, NormalMode) // TODO: Redirect to Travel Page
+    case PersonOrFirmNamePage                   =>
+      ua =>
+        controllers.cwf1.routes.PersonOrFirmNameController
+          .onPageLoad(ua.id, NormalMode) // TODO DTR-9734 country or territory of the person or firm's address
     case _                                      =>
       _ => controllers.cwf1.routes.StartController.onPageLoad()
   }
