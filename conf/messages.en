@@ -620,6 +620,12 @@ cwf1.contactDetails.error.phoneNumber.invalid = The phone number must only inclu
 cwf1.contactDetails.emailAddress.change.hidden = What are your contact details?
 cwf1.contactDetails.phoneNumber.change.hidden = What are your contact details?
 
+cwf1.isBusinessAddressSameAsHomeAddress.title = Is your business address the same as your home address?
+cwf1.isBusinessAddressSameAsHomeAddress.heading = Is your business address the same as your home address?
+cwf1.isBusinessAddressSameAsHomeAddress.checkYourAnswersLabel = Is your business address the same as your home address?
+cwf1.isBusinessAddressSameAsHomeAddress.error.required = Select Yes if your business address is the same as your home address
+cwf1.isBusinessAddressSameAsHomeAddress.change.hidden = Is your business address the same as your home address?
+
 resubmissionError.title = You have already submitted this application
 resubmissionError.heading = You have already submitted this application
 resubmissionError.p1 = We have successfully received your recent application.

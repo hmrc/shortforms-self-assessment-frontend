@@ -124,6 +124,18 @@ class Cwf1Navigator @Inject() () extends Navigator {
           case _           =>
             controllers.cwf1.routes.StartController.onPageLoad()
         }
+    case IsBusinessAddressSameAsHomeAddressPage =>
+      ua =>
+        ua.get(IsBusinessAddressSameAsHomeAddressPage) match {
+          case Some(true)  =>
+            controllers.cwf1.routes.IsBusinessAddressSameAsHomeAddressController
+              .onPageLoad(ua.id, NormalMode) // TODO: Redirect to work for another person or firm page
+          case Some(false) =>
+            controllers.cwf1.routes.IsBusinessAddressSameAsHomeAddressController
+              .onPageLoad(ua.id, NormalMode) // TODO: Redirect to business address lookup
+          case _           =>
+            controllers.cwf1.routes.StartController.onPageLoad()
+        }
     case DoYouWorkForAnotherPersonOrFirmPage    =>
       ua =>
         ua.get(DoYouWorkForAnotherPersonOrFirmPage) match {
@@ -149,6 +161,11 @@ class Cwf1Navigator @Inject() () extends Navigator {
         controllers.cwf1.routes.DoYouHaveABusinessNameController
           .onPageLoad(ua.id, NormalMode) // TODO do you work for another person/firm
     case PersonOrFirmAddressPage                =>
+      ua =>
+        controllers.cwf1.routes.DoYouHaveABusinessNameController.onPageLoad(ua.id, NormalMode) // TODO CYA
+        controllers.cwf1.routes.DoYouHaveABusinessNameController
+          .onPageLoad(ua.id, NormalMode) // TODO do you work for another person/firm
+    case PersonOrFirmAddressPage                =>
       ua => controllers.cwf1.routes.DoYouHaveABusinessNameController.onPageLoad(ua.id, NormalMode) // TODO CYA
     case BusinessActivitiesPage                 =>
       ua =>
@@ -164,6 +181,7 @@ class Cwf1Navigator @Inject() () extends Navigator {
     case DoYouHaveABusinessNamePage             => doYouHaveABusinessNameCheckRoute
     case MoveAddressPage                        => moveAddressCheckRoute
     case AreYouUkResidentPage                   => areYouUkResidentCheckRoute
+    case IsBusinessAddressSameAsHomeAddressPage => isBusinessAddressSameAsHomeAddressCheckRoute
     case DoYouWorkForAnotherPersonOrFirmPage    => doYouWorkForAnotherPersonOrFirmCheckRoute
     case _                                      => checkYourAnswersRoute
   }
@@ -235,6 +253,17 @@ class Cwf1Navigator @Inject() () extends Navigator {
       case Some(_)                                          =>
         checkYourAnswersRoute(ua)
       case None                                             =>
+        controllers.cwf1.routes.StartController.onPageLoad()
+    }
+
+  private def isBusinessAddressSameAsHomeAddressCheckRoute(ua: UserAnswers): Call =
+    ua.get(IsBusinessAddressSameAsHomeAddressPage) match {
+      case Some(false) if ua.get(BusinessAddressPage).isEmpty =>
+        controllers.cwf1.routes.IsBusinessAddressSameAsHomeAddressController
+          .onPageLoad(ua.id, CheckMode) // TODO: Redirect to business address lookup
+      case Some(_)                                            =>
+        checkYourAnswersRoute(ua)
+      case None                                               =>
         controllers.cwf1.routes.StartController.onPageLoad()
     }
 
