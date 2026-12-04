@@ -27,12 +27,12 @@
     p: Paragraph
 )
 
-@(form: Form[_], journeyId: String, mode: Mode)(implicit request: Request[_], messages: Messages)
+@(form: Form[_], journeyId: String)(implicit request: Request[_], messages: Messages)
 
 @layout(pageTitle = title(form, messages("cwf1.declaration.title"), serviceName = "service.cwf1.name")
 ) {
 
-    @formHelper(action = controllers.cwf1.routes.DeclarationController.onSubmit(journeyId, mode), Symbol("autoComplete") -> "off") {
+    @formHelper(action = controllers.cwf1.routes.DeclarationController.onSubmit(journeyId), Symbol("autoComplete") -> "off") {
 
         @if(form.errors.nonEmpty) {
             @govukErrorSummary(ErrorSummaryViewModel(form))

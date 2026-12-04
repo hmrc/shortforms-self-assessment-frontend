@@ -20,22 +20,17 @@ import base.SpecBase
 import controllers.MockAppControllerComponents
 import forms.cwf1.DeclarationFormProvider
 import models.cwf1.Declaration
-import models.{NormalMode, UserAnswers}
-import navigation.{Cwf1Navigator, FakeNavigator}
+import models.UserAnswers
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito.{verify, when}
 import org.scalatestplus.mockito.MockitoSugar
-import pages.cwf1.DeclarationPage
 import play.api.data.{Form, FormError}
 import play.api.mvc.Call
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import play.twirl.api.Html
-import repositories.SessionRepository
 import views.html.cwf1.DeclarationView
-
-import scala.concurrent.Future
 
 class DeclarationControllerSpec extends SpecBase with MockitoSugar {
 
@@ -44,46 +39,24 @@ class DeclarationControllerSpec extends SpecBase with MockitoSugar {
   "Declaration Controller" - {
 
     "must return OK and the correct view for a GET" in new Setup {
-      private val result = controllerUnderTest.onPageLoad(userAnswersId, NormalMode)(FakeRequest())
+      private val result = controllerUnderTest.onPageLoad(userAnswersId)(FakeRequest())
 
       status(result) mustEqual OK
       contentAsString(result) mustEqual mockContent
-    }
-
-    "must populate the view correctly on a GET when the question has previously been answered" in new Setup(
-      userAnswers = emptyUserAnswers.set(DeclarationPage, Declaration("value 1", "value 2")).success.value
-    ) {
-      private val result = controllerUnderTest.onPageLoad(userAnswersId, NormalMode)(FakeRequest())
-
-      status(result) mustEqual OK
-      contentAsString(result) mustEqual mockContent
-
-      val formCaptor = ArgumentCaptor.forClass(classOf[Form[Declaration]])
-
-      verify(mockView).apply(
-        formCaptor.capture(),
-        eqTo(userAnswersId),
-        eqTo(NormalMode)
-      )(any(), any())
-
-      formCaptor.getValue.value mustBe Some(
-        Declaration("value 1", "value 2")
-      )
     }
 
     "must redirect to the next page when valid data is submitted" in new Setup {
-      when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
-
       val request =
         FakeRequest()
           .withFormUrlEncodedBody(("fullName", "scott"), ("capacity", "agent"))
 
-      private val result = controllerUnderTest.onSubmit(userAnswersId, NormalMode)(request)
+      private val result = controllerUnderTest.onSubmit(userAnswersId)(request)
 
       status(result) mustEqual SEE_OTHER
-      redirectLocation(result).value mustEqual onwardRoute.url
+      redirectLocation(result).value mustEqual controllers.cwf1.routes.DeclarationController
+        .onPageLoad(userAnswersId)
+        .url // TODO change this to confirmation controller post completion of confirmation user story
 
-      verify(mockSessionRepository).set(any())
     }
 
     "must return a Bad Request and errors when invalid data is submitted" in new Setup {
@@ -93,17 +66,17 @@ class DeclarationControllerSpec extends SpecBase with MockitoSugar {
 
       val boundForm = form.bind(Map("value" -> "invalid value"))
 
-      private val result = controllerUnderTest.onSubmit(userAnswersId, NormalMode)(request)
+      private val result = controllerUnderTest.onSubmit(userAnswersId)(request)
 
       status(result) mustEqual BAD_REQUEST
-      contentAsString(result) mustEqual mockContent
+
+      contentAsString(result) mustEqual "DeclarationView"
 
       val formCaptor = ArgumentCaptor.forClass(classOf[Form[Declaration]])
 
       verify(mockView).apply(
         formCaptor.capture(),
-        eqTo(userAnswersId),
-        eqTo(NormalMode)
+        eqTo(userAnswersId)
       )(any(), any())
 
       formCaptor.getValue.errors must contain(
@@ -121,18 +94,14 @@ class DeclarationControllerSpec extends SpecBase with MockitoSugar {
     protected val mockView: DeclarationView = mock[DeclarationView]
     protected val mockContent               = "DeclarationView"
 
-    when(mockView(any(), any(), any())(any(), any()))
+    when(mockView(any(), any())(any(), any()))
       .thenReturn(Html(mockContent))
 
     private val formProvider = new DeclarationFormProvider()
     protected val form       = formProvider()
 
-    protected val mockSessionRepository: SessionRepository = mock[SessionRepository]
-
     protected lazy val controllerUnderTest = new DeclarationController(
       new MockAppControllerComponents(userAnswers),
-      mockSessionRepository,
-      new Cwf1Navigator with FakeNavigator(onwardRoute),
       formProvider,
       mockView
     )

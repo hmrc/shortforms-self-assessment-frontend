@@ -238,7 +238,5 @@ POST        /cwf1/work-person-firm/:journeyId                         controller
 GET         /cwf1/work-person-firm/change/:journeyId                  controllers.cwf1.DoYouWorkForAnotherPersonOrFirmController.onPageLoad(journeyId: String, mode: Mode = CheckMode)
 POST        /cwf1/work-person-firm/change/:journeyId                  controllers.cwf1.DoYouWorkForAnotherPersonOrFirmController.onSubmit(journeyId: String, mode: Mode = CheckMode)
 
-GET        /cwf1/declaration/:journeyId                        controllers.cwf1.DeclarationController.onPageLoad(journeyId: String, mode: Mode = NormalMode)
-POST       /cwf1/declaration/:journeyId                        controllers.cwf1.DeclarationController.onSubmit(journeyId: String, mode: Mode = NormalMode)
-GET        /cwf1/declaration/change/:journeyId                  controllers.cwf1.DeclarationController.onPageLoad(journeyId: String, mode: Mode = CheckMode)
-POST       /cwf1/declaration/:journeyId                 controllers.cwf1.DeclarationController.onSubmit(journeyId: String, mode: Mode = CheckMode)
+GET        /cwf1/declaration/:journeyId                        controllers.cwf1.DeclarationController.onPageLoad(journeyId: String)
+POST       /cwf1/declaration/:journeyId                        controllers.cwf1.DeclarationController.onSubmit(journeyId: String)

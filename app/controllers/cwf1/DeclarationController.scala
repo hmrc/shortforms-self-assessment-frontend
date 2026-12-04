@@ -18,11 +18,7 @@ package controllers.cwf1
 
 import controllers.{AppController, AppControllerComponents}
 import forms.cwf1.DeclarationFormProvider
-import models.Mode
-import navigation.Cwf1Navigator
-import pages.cwf1.DeclarationPage
 import play.api.mvc.{Action, AnyContent}
-import repositories.SessionRepository
 import views.html.cwf1.DeclarationView
 
 import javax.inject.Inject
@@ -30,35 +26,26 @@ import scala.concurrent.Future
 
 class DeclarationController @Inject() (
   val controllerComponents: AppControllerComponents,
-  sessionRepository: SessionRepository,
-  navigator: Cwf1Navigator,
   formProvider: DeclarationFormProvider,
   view: DeclarationView
 ) extends AppController {
 
   val form = formProvider()
 
-  def onPageLoad(journeyId: String, mode: Mode): Action[AnyContent] = CWF1DataAction(journeyId) { implicit request =>
-
-    val preparedForm = request.userAnswers.get(DeclarationPage) match {
-      case None        => form
-      case Some(value) => form.fill(value)
-    }
-
-    Ok(view(preparedForm, journeyId, mode))
+  def onPageLoad(journeyId: String): Action[AnyContent] = CWF1DataAction(journeyId) { implicit request =>
+    Ok(view(form, journeyId))
   }
 
-  def onSubmit(journeyId: String, mode: Mode): Action[AnyContent] = CWF1DataAction(journeyId).async {
-    implicit request =>
-      form
-        .bindFromRequest()
-        .fold(
-          formWithErrors => Future.successful(BadRequest(view(formWithErrors, journeyId, mode))),
-          value =>
-            for {
-              updatedAnswers <- Future.fromTry(request.userAnswers.set(DeclarationPage, value))
-              _              <- sessionRepository.set(updatedAnswers)
-            } yield Redirect(navigator.nextPage(DeclarationPage, mode, updatedAnswers))
-        )
+  def onSubmit(journeyId: String): Action[AnyContent] = CWF1DataAction(journeyId).async { implicit request =>
+    form
+      .bindFromRequest()
+      .fold(
+        formWithErrors => Future.successful(BadRequest(view(formWithErrors, journeyId))),
+        _ =>
+          Future.successful(
+            Redirect(controllers.cwf1.routes.DeclarationController.onPageLoad(journeyId))
+          ) // TODO Route to this confirmation Page
+      )
+
   }
 }

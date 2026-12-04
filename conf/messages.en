@@ -756,6 +756,4 @@ cwf1.declaration.error.capacity.required = Enter the capacity in which you are c
 cwf1.declaration.error.capacity.invalid = The capacity must be 20 characters or less
 cwf1.declaration.error.fullName.length = The name must be 100 characters or less
 cwf1.declaration.error.capacity.length = The capacity must be 20 characters or less
-cwf1.declaration.fullName.change.hidden = Declaration
-cwf1.declaration.capacity.change.hidden = Declaration
 
