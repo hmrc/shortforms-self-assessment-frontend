@@ -237,3 +237,8 @@ GET         /cwf1/work-person-firm/:journeyId                         controller
 POST        /cwf1/work-person-firm/:journeyId                         controllers.cwf1.DoYouWorkForAnotherPersonOrFirmController.onSubmit(journeyId: String, mode: Mode = NormalMode)
 GET         /cwf1/work-person-firm/change/:journeyId                  controllers.cwf1.DoYouWorkForAnotherPersonOrFirmController.onPageLoad(journeyId: String, mode: Mode = CheckMode)
 POST        /cwf1/work-person-firm/change/:journeyId                  controllers.cwf1.DoYouWorkForAnotherPersonOrFirmController.onSubmit(journeyId: String, mode: Mode = CheckMode)
+
+GET         /cwf1/business-home-address/:journeyId                    controllers.cwf1.IsBusinessAddressSameAsHomeAddressController.onPageLoad(journeyId: String, mode: Mode = NormalMode)
+POST        /cwf1/business-home-address/:journeyId                    controllers.cwf1.IsBusinessAddressSameAsHomeAddressController.onSubmit(journeyId: String, mode: Mode = NormalMode)
+GET         /cwf1/business-home-address/change/:journeyId             controllers.cwf1.IsBusinessAddressSameAsHomeAddressController.onPageLoad(journeyId: String, mode: Mode = CheckMode)
+POST        /cwf1/business-home-address/change/:journeyId             controllers.cwf1.IsBusinessAddressSameAsHomeAddressController.onSubmit(journeyId: String, mode: Mode = CheckMode)
