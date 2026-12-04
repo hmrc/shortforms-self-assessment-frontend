@@ -736,3 +736,9 @@ cwf1.businessActivities.checkYourAnswersLabel = Business activities
 cwf1.businessActivities.error.required = Select any business activities that are relevant to you, or select ‘None of these apply to me’
 cwf1.businessActivities.error.invalidSelection = Select any business activities that are relevant to you, or select ‘None of these apply to me’
 cwf1.businessActivities.change.hidden = Business activities
+
+cwf1.doYouWorkForAnotherPersonOrFirm.title = Do you work for another person or firm?
+cwf1.doYouWorkForAnotherPersonOrFirm.heading = Do you work for another person or firm?
+cwf1.doYouWorkForAnotherPersonOrFirm.checkYourAnswersLabel = Do you work for another person or firm?
+cwf1.doYouWorkForAnotherPersonOrFirm.error.required = Select Yes if you work for another person or firm
+cwf1.doYouWorkForAnotherPersonOrFirm.change.hidden = Do you work for another person or firm?
