@@ -18,19 +18,20 @@ package viewmodels.checkAnswers.sa1
 
 import base.SpecBase
 import models.CheckMode
+import org.scalatest.LoneElement
 import pages.sa1.MoveAddressPage
 import play.api.test.Helpers.stubMessages
 
 import java.time.LocalDate
 
-class MoveAddressSummarySpec extends SpecBase {
+class MoveAddressSummarySpec extends SpecBase with LoneElement {
 
   private val msgs = stubMessages()
 
   "MoveAddressSummary" - {
 
     "must return no rows when the move address answer does not exist" in {
-      val result = MoveAddressSummary.rows(emptyUserAnswers)(msgs)
+      val result = MoveAddressSummary.row(emptyUserAnswers)(msgs)
 
       result mustBe empty
     }
@@ -43,17 +44,17 @@ class MoveAddressSummarySpec extends SpecBase {
         .success
         .value
 
-      val result = MoveAddressSummary.rows(userAnswers)(msgs)
+      val result = MoveAddressSummary.row(userAnswers)(msgs).value
+      result.value.content.toString must include("10 May 1990")
+      result.key.content.toString   must include(msgs("sa1.moveAddress.checkYourAnswersLabel"))
 
-      result                                                        must have size 1
-      result.head.value.content.toString                            must include("10 May 1990")
-      result.head.key.content.toString                              must include(msgs("sa1.moveAddress.checkYourAnswersLabel"))
-      result.head.actions.value.items.head.href mustBe controllers.sa1.routes.MoveAddressController
+      val actionItem = result.actions.value.items.loneElement
+      actionItem.href mustBe controllers.sa1.routes.MoveAddressController
         .onPageLoad(userAnswersId, CheckMode)
         .url
-      result.head.actions.value.items.head.content.toString         must include(msgs("site.change"))
-      result.head.actions.value.items.head.visuallyHiddenText.value must include(msgs("sa1.moveAddress.change.hidden"))
-      result.head.actions.value.items.head.attributes("id")         must include("date-moved-to-address")
+      actionItem.content.toString         must include(msgs("site.change"))
+      actionItem.visuallyHiddenText.value must include(msgs("sa1.moveAddress.change.hidden"))
+      actionItem.attributes("id")         must include("date-moved-to-address")
 
     }
   }

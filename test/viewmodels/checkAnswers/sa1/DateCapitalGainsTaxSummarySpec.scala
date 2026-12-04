@@ -18,12 +18,13 @@ package viewmodels.checkAnswers.sa1
 
 import base.SpecBase
 import models.CheckMode
+import org.scalatest.LoneElement
 import pages.sa1.DateCapitalGainsTaxPage
 import play.api.i18n.Messages
 
 import java.time.LocalDate
 
-class DateCapitalGainsTaxSummarySpec extends SpecBase {
+class DateCapitalGainsTaxSummarySpec extends SpecBase with LoneElement {
 
   private given Messages = play.api.test.Helpers.stubMessages()
 
@@ -40,12 +41,14 @@ class DateCapitalGainsTaxSummarySpec extends SpecBase {
         result.key.content.asHtml.toString() mustEqual "sa1.dateCapitalGainsTax.checkYourAnswersLabel"
 
         result.value.content.asHtml.toString() mustEqual "26 October 2000"
-        result.actions.get.items.size mustEqual 1
-        result.actions.get.items.head.href mustEqual controllers.sa1.routes.DateCapitalGainsTaxController
+        result.actions.value.items.size mustEqual 1
+
+        val actionItem = result.actions.value.items.loneElement
+        actionItem.href mustEqual controllers.sa1.routes.DateCapitalGainsTaxController
           .onPageLoad(userAnswers.id, CheckMode)
           .url
-        result.actions.get.items.head.content.asHtml.toString() must include("site.change")
-        result.actions.get.items.head.visuallyHiddenText.value mustEqual "sa1.dateCapitalGainsTax.change.hidden"
+        actionItem.content.asHtml.toString() must include("site.change")
+        actionItem.visuallyHiddenText.value mustEqual "sa1.dateCapitalGainsTax.change.hidden"
       }
     }
 

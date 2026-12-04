@@ -34,14 +34,15 @@ object WhyTaxReturnSummary {
   private val dateFormatter =
     DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.UK)
 
-  def rows(answers: UserAnswers)(implicit messages: Messages): Seq[SummaryListRow] =
-    answers
-      .get(WhyTaxReturnPage)
-      .toSeq
-      .flatMap(selected => WhyTaxReturn.values.filter(selected.contains))
-      .flatMap { reason =>
-        createReasonRow(reason, answers) +: createDateRow(reason, answers).toSeq
-      }
+  def rows(answers: UserAnswers)(implicit messages: Messages): Option[Seq[SummaryListRow]] =
+    answers.get(WhyTaxReturnPage).map { selected =>
+      WhyTaxReturn.values
+        .withFilter(selected.contains)
+        .flatMap { reason =>
+          createReasonRow(reason, answers) +:
+            createDateRow(reason, answers).toSeq
+        }
+    }
 
   private def createReasonRow(
     reason: WhyTaxReturn,
@@ -89,7 +90,7 @@ object WhyTaxReturnSummary {
       case WhyTaxReturn.Other              => answers.get(OtherReasonPage).map(_.reasonDate)
     }
 
-    val value = date.fold(HtmlContent(messages("site.notProvided"))) { startDate =>
+    val value = date.fold(HtmlContent(messages("site.enterInformation"))) { startDate =>
       HtmlContent(HtmlFormat.escape(startDate.format(dateFormatter)).toString)
     }
 

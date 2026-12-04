@@ -16,6 +16,7 @@ site.govuk = GOV.UK
 site.sa.caption = Self Assessment
 site.registerForSa.caption = Register for Self Assessment
 site.notProvided = Not provided
+site.enterInformation = Enter information
 site.add = Add
 site.or = or
 

@@ -26,17 +26,17 @@ import viewmodels.implicits.*
 
 object NoNinoReasonSummary {
 
-  def row(answers: UserAnswers)(implicit messages: Messages): Option[SummaryListRow] =
+  def row(answers: UserAnswers)(implicit messages: Messages): Seq[SummaryListRow] =
     answers.get(DoYouHaveANinoPage) match {
       case Some(false) =>
         val reason     = answers.get(NoNinoReasonPage)
         val isProvided = reason.isDefined
 
-        Some(
+        Seq(
           SummaryListRowViewModel(
             key = "sa1.noNinoReason.checkYourAnswersLabel",
             value = ValueViewModel(
-              HtmlFormat.escape(reason.getOrElse(messages("site.notProvided"))).toString
+              HtmlFormat.escape(reason.getOrElse(messages("site.enterInformation"))).toString
             ),
             actions = Seq(
               ActionItemViewModel(
@@ -50,6 +50,6 @@ object NoNinoReasonSummary {
           )
         )
 
-      case _ => None
+      case _ => Seq.empty
     }
 }

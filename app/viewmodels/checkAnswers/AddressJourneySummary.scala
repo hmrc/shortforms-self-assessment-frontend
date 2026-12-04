@@ -17,6 +17,7 @@
 package viewmodels.checkAnswers
 
 import models.UserAnswers
+import models.address.AddressDetails
 import pages.AddressPage
 import play.api.i18n.Messages
 import play.twirl.api.HtmlFormat
@@ -25,27 +26,33 @@ import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryListRow
 import viewmodels.govuk.summarylist.*
 
 object AddressJourneySummary {
-  def rows(answers: UserAnswers)(implicit messages: Messages): Seq[SummaryListRow] =
-    answers.get(AddressPage).toSeq.map { confirmed =>
-
-      val addressHtml = HtmlFormat.fill(
-        confirmed.address.displayLines.map { line =>
-          HtmlFormat.raw(
-            s"<div>${HtmlFormat.escape(line).body}</div>"
+  def row(answers: UserAnswers)(implicit messages: Messages): Option[SummaryListRow] =
+    answers.get(AddressPage).flatMap { confirmed =>
+      confirmed.address match {
+        case AddressDetails(lines, _, postcode, _, _, _) if lines.size >= 2 && postcode.exists(_.trim.nonEmpty) =>
+          val addressHtml = HtmlFormat.fill(
+            confirmed.address.displayLines.map { line =>
+              HtmlFormat.raw(
+                s"<div>${HtmlFormat.escape(line).body}</div>"
+              )
+            }
           )
-        }
-      )
 
-      SummaryListRowViewModel(
-        KeyViewModel(Text(messages("sa1.address.checkYourAnswersLabel"))),
-        ValueViewModel(HtmlContent(addressHtml)),
-        Seq(
-          ActionItemViewModel(
-            Text(messages("site.change")),
-            controllers.sa1.routes.AddressLookupController.change(answers.id).url
-          ).withVisuallyHiddenText(messages("sa1.address.change.hidden"))
-            .withAttribute("id" -> "address")
-        )
-      )
+          Some(
+            SummaryListRowViewModel(
+              KeyViewModel(Text(messages("sa1.address.checkYourAnswersLabel"))),
+              ValueViewModel(HtmlContent(addressHtml)),
+              Seq(
+                ActionItemViewModel(
+                  Text(messages("site.change")),
+                  controllers.sa1.routes.AddressLookupController.change(answers.id).url
+                ).withVisuallyHiddenText(messages("sa1.address.change.hidden")).withAttribute("id" -> "address")
+              )
+            )
+          )
+
+        case _ =>
+          None
+      }
     }
 }

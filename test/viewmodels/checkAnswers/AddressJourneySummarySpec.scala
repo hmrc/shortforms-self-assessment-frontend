@@ -18,25 +18,26 @@ package viewmodels.checkAnswers
 
 import base.SpecBase
 import models.address.{AddressDetails, ConfirmedAddress}
+import org.scalatest.LoneElement
 import pages.AddressPage
 import play.api.test.Helpers.stubMessages
 
-class AddressJourneySummarySpec extends SpecBase {
+class AddressJourneySummarySpec extends SpecBase with LoneElement {
 
   private val msgs = stubMessages()
 
   "AddressJourneySummary" - {
 
     "must return no rows when address answer does not exist" in {
-      val result = AddressJourneySummary.rows(emptyUserAnswers)(msgs)
+      val result = AddressJourneySummary.row(emptyUserAnswers)(msgs)
 
       result mustBe empty
     }
 
-    "must return one row when address answer exists" in {
+    "must return no rows when lines is empty" in {
       val confirmedAddress = ConfirmedAddress(
         address = AddressDetails(
-          lines = Seq("10 Downing Street"),
+          lines = Seq.empty,
           town = Some("London"),
           postcode = Some("SW1A 2AA")
         ),
@@ -49,38 +50,17 @@ class AddressJourneySummarySpec extends SpecBase {
           .success
           .value
 
-      val result = AddressJourneySummary.rows(userAnswers)(msgs)
+      val result = AddressJourneySummary.row(userAnswers)(msgs)
 
-      result must have size 1
-
-      val addressContent = result.head.value.content.asHtml.toString
-
-      addressContent must include("10 Downing Street")
-      addressContent must include("London")
-      addressContent must include("SW1A 2AA")
-
-      result.head.key.content.asHtml.toString must include(
-        msgs("sa1.address.checkYourAnswersLabel")
-      )
-
-      result.head.actions.value.items.head.href mustBe
-        controllers.sa1.routes.AddressLookupController.change(userAnswersId).url
-
-      result.head.actions.value.items.head.content.asHtml.toString must include(
-        msgs("site.change")
-      )
-
-      result.head.actions.value.items.head.visuallyHiddenText.value mustBe
-        msgs("sa1.address.change.hidden")
-
-      result.head.actions.value.items.head.attributes("id") must include("address")
-
+      result mustBe empty
     }
 
-    "must HTML-escape address display lines" in {
+    "must return no rows when lines array has less than 2 elements" in {
       val confirmedAddress = ConfirmedAddress(
         address = AddressDetails(
-          lines = Seq("<b>10 Downing Street</b>", "London & Westminster")
+          lines = Seq("Address 1"),
+          town = Some("London"),
+          postcode = Some("SW1A 2AA")
         ),
         auditRef = "audit-reference"
       )
@@ -91,9 +71,94 @@ class AddressJourneySummarySpec extends SpecBase {
           .success
           .value
 
-      val result = AddressJourneySummary.rows(userAnswers)(msgs)
+      val result = AddressJourneySummary.row(userAnswers)(msgs)
 
-      val addressContent = result.head.value.content.asHtml.toString
+      result mustBe empty
+    }
+
+    "must return no rows when postcode is None" in {
+      val confirmedAddress = ConfirmedAddress(
+        address = AddressDetails(
+          lines = Seq.empty,
+          town = Some("London"),
+          postcode = None
+        ),
+        auditRef = "audit-reference"
+      )
+
+      val userAnswers =
+        emptyUserAnswers
+          .set(AddressPage, confirmedAddress)
+          .success
+          .value
+
+      val result = AddressJourneySummary.row(userAnswers)(msgs)
+
+      result mustBe empty
+    }
+
+    "must return one row when address answer exists" in {
+      val confirmedAddress = ConfirmedAddress(
+        address = AddressDetails(
+          lines = Seq("10 Downing Street", "Address 2"),
+          town = Some("London"),
+          postcode = Some("SW1A 2AA")
+        ),
+        auditRef = "audit-reference"
+      )
+
+      val userAnswers =
+        emptyUserAnswers
+          .set(AddressPage, confirmedAddress)
+          .success
+          .value
+
+      val result = AddressJourneySummary.row(userAnswers)(msgs).value
+
+      val addressContent = result.value.content.asHtml.toString
+
+      addressContent must include("10 Downing Street")
+      addressContent must include("Address 2")
+      addressContent must include("London")
+      addressContent must include("SW1A 2AA")
+
+      result.key.content.asHtml.toString must include(
+        msgs("sa1.address.checkYourAnswersLabel")
+      )
+
+      val actionItem = result.actions.value.items.loneElement
+      actionItem.href mustBe
+        controllers.sa1.routes.AddressLookupController.change(userAnswersId).url
+
+      actionItem.content.asHtml.toString must include(
+        msgs("site.change")
+      )
+
+      actionItem.visuallyHiddenText.value mustBe
+        msgs("sa1.address.change.hidden")
+
+      actionItem.attributes("id") must include("address")
+
+    }
+
+    "must HTML-escape address display lines" in {
+      val confirmedAddress = ConfirmedAddress(
+        address = AddressDetails(
+          lines = Seq("<b>10 Downing Street</b>", "London & Westminster"),
+          postcode = Some("SW1A 2AA")
+        ),
+        auditRef = "audit-reference"
+      )
+
+      val userAnswers =
+        emptyUserAnswers
+          .set(AddressPage, confirmedAddress)
+          .success
+          .value
+
+      val result = AddressJourneySummary.row(userAnswers)(msgs).value
+
+      val addressContent = result.value.content.asHtml.toString
 
       addressContent must include("&lt;b&gt;10 Downing Street&lt;/b&gt;")
       addressContent must include("London &amp; Westminster")

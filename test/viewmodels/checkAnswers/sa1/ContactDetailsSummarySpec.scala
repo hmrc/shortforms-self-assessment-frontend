@@ -48,7 +48,7 @@ class ContactDetailsSummarySpec extends SpecBase {
           .value
 
       val result =
-        ContactDetailsSummary.rows(userAnswers)(msgs)
+        ContactDetailsSummary.rows(userAnswers)(msgs).value
 
       result must have size 2
 

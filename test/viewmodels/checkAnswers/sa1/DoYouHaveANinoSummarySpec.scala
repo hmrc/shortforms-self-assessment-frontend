@@ -18,11 +18,12 @@ package viewmodels.checkAnswers.sa1
 
 import base.SpecBase
 import models.CheckMode
+import org.scalatest.LoneElement
 import pages.sa1.DoYouHaveANinoPage
 import play.api.i18n.Messages
 import uk.gov.hmrc.govukfrontend.views.viewmodels.content.Text
 
-class DoYouHaveANinoSummarySpec extends SpecBase {
+class DoYouHaveANinoSummarySpec extends SpecBase with LoneElement {
   private given Messages = play.api.test.Helpers.stubMessages()
 
   "DoYouHaveANinoSummary" - {
@@ -38,13 +39,15 @@ class DoYouHaveANinoSummarySpec extends SpecBase {
         val contentString = row.value.content.asInstanceOf[Text].asHtml.toString()
         contentString mustEqual "site.yes"
 
-        row.actions.get.items.size mustEqual 1
-        row.actions.get.items.head.href mustEqual controllers.sa1.routes.DoYouHaveANinoController
+        row.actions.value.items.size mustEqual 1
+
+        val actionItem = row.actions.value.items.loneElement
+        actionItem.href mustEqual controllers.sa1.routes.DoYouHaveANinoController
           .onPageLoad(userAnswersId, CheckMode)
           .url
-        row.actions.get.items.head.content.asHtml.toString() must include("site.change")
-        row.actions.get.items.head.visuallyHiddenText.value mustEqual "sa1.doYouHaveANino.change.hidden"
-        row.actions.get.items.head.attributes("id") mustBe "national-insurance-number-yes-no"
+        actionItem.content.asHtml.toString() must include("site.change")
+        actionItem.visuallyHiddenText.value mustEqual "sa1.doYouHaveANino.change.hidden"
+        actionItem.attributes("id") mustBe "national-insurance-number-yes-no"
 
       }
 
@@ -59,13 +62,15 @@ class DoYouHaveANinoSummarySpec extends SpecBase {
         val contentString = row.value.content.asInstanceOf[Text].asHtml.toString()
         contentString mustEqual "site.no"
 
-        row.actions.get.items.size mustEqual 1
-        row.actions.get.items.head.href mustEqual controllers.sa1.routes.DoYouHaveANinoController
+        row.actions.value.items.size mustEqual 1
+
+        val actionItem = row.actions.value.items.loneElement
+        actionItem.href mustEqual controllers.sa1.routes.DoYouHaveANinoController
           .onPageLoad(userAnswersId, CheckMode)
           .url
-        row.actions.get.items.head.content.asHtml.toString() must include("site.change")
-        row.actions.get.items.head.visuallyHiddenText.value mustEqual "sa1.doYouHaveANino.change.hidden"
-        row.actions.get.items.head.attributes("id") mustBe "national-insurance-number-yes-no"
+        actionItem.content.asHtml.toString() must include("site.change")
+        actionItem.visuallyHiddenText.value mustEqual "sa1.doYouHaveANino.change.hidden"
+        actionItem.attributes("id") mustBe "national-insurance-number-yes-no"
 
       }
     }
