@@ -51,7 +51,7 @@ class AgentDetailsSummarySpec extends SpecBase {
         .value
 
       val result =
-        AgentDetailsSummary.rows(userAnswers)
+        AgentDetailsSummary.rows(userAnswers).value
 
       result mustBe empty
     }
