@@ -748,3 +748,18 @@ cwf1.doYouWorkForAnotherPersonOrFirm.heading = Do you work for another person or
 cwf1.doYouWorkForAnotherPersonOrFirm.checkYourAnswersLabel = Do you work for another person or firm?
 cwf1.doYouWorkForAnotherPersonOrFirm.error.required = Select Yes if you work for another person or firm
 cwf1.doYouWorkForAnotherPersonOrFirm.change.hidden = Do you work for another person or firm?
+
+cwf1.declaration.title = Declaration
+cwf1.declaration.heading = Declaration
+cwf1.declaration.p1 = I confirm that the information I have given is correct and complete to the best of my knowledge. I will tell HMRC straight away if my circumstances change in a way that affects the answers I have given.
+cwf1.declaration.fullName = Full name of person completing this form
+cwf1.declaration.capacity = Capacity in which you are completing this form
+cwf1.declaration.capacity.hint = For example, sole trader, individual, self-employed customer, agent.
+cwf1.declaration.checkYourAnswersLabel = Declaration
+cwf1.declaration.error.fullName.required = Enter the name of the person completing this form
+cwf1.declaration.error.fullName.invalid = The name can only include letters, apostrophes, hyphens or spaces
+cwf1.declaration.error.capacity.required = Enter the capacity in which you are completing this form
+cwf1.declaration.error.capacity.invalid = The capacity must be 20 characters or less
+cwf1.declaration.error.fullName.length = The name must be 100 characters or less
+cwf1.declaration.error.capacity.length = The capacity must be 20 characters or less
+
