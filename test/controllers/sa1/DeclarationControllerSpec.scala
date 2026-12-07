@@ -17,13 +17,13 @@
 package controllers.sa1
 
 import base.{SA1UserAnswersFixtures, SpecBase}
-import connectors.{IFormAcknowledgement, IFormSubmissionError}
+import models.{IFormAcknowledgement, IFormSubmissionError}
 import controllers.MockAppControllerComponents
 import forms.sa1.DeclarationFormProvider
 import models.sa1.SA1Submission
 import models.{SubmissionConfirmation, UserAnswers}
 import org.mockito.ArgumentCaptor
-import org.mockito.ArgumentMatchers.any
+import org.mockito.ArgumentMatchers.{any, anyString}
 import org.mockito.Mockito.{mock, never, times, verify, when}
 import pages.sa1.DeclarationPage
 import play.api.data.Form
@@ -34,6 +34,7 @@ import play.api.test.Helpers.*
 import play.twirl.api.Html
 import repositories.SessionRepository
 import services.sa1.{SA1SubmissionError, SA1SubmissionService}
+import uk.gov.hmrc.auth.core.AffinityGroup
 import uk.gov.hmrc.http.HeaderCarrier
 import views.html.SystemErrorView
 import views.html.sa1.DeclarationView
@@ -60,7 +61,7 @@ class DeclarationControllerSpec extends SpecBase {
       status(result) mustBe BAD_REQUEST
       capturedForm().errors.map(_.message) mustBe Seq("sa1.declaration.name.error.length")
       verify(sessionRepository, never()).set(any[UserAnswers])
-      verify(submissionService, never()).submit(any[SA1Submission])(any[HeaderCarrier])
+      verify(submissionService, never()).submit(any[SA1Submission], anyString(), any[AffinityGroup])(any[HeaderCarrier])
     }
 
     "must save the declaration, submit the SA1 payload and redirect to the confirmation page with the saved acknowledgement" in new Setup {
@@ -76,7 +77,7 @@ class DeclarationControllerSpec extends SpecBase {
         SubmissionConfirmation("ack-123", Instant.parse("2026-11-13T14:18:34.301Z"))
       )
 
-      verify(submissionService).submit(any[SA1Submission])(any[HeaderCarrier])
+      verify(submissionService).submit(any[SA1Submission], anyString(), any[AffinityGroup])(any[HeaderCarrier])
     }
 
     "must accept an empty name because the declaration name is optional" in new Setup {
@@ -91,7 +92,7 @@ class DeclarationControllerSpec extends SpecBase {
     }
 
     "must show the system error page with a reference and return 502 when iForms rejects the submission" in new Setup {
-      when(submissionService.submit(any[SA1Submission])(any[HeaderCarrier]))
+      when(submissionService.submit(any[SA1Submission], anyString(), any[AffinityGroup])(any[HeaderCarrier]))
         .thenReturn(
           Future.successful(
             Left(SA1SubmissionError.IFormsFailed(IFormSubmissionError.UnexpectedStatus(422, "rejected")))
@@ -106,7 +107,7 @@ class DeclarationControllerSpec extends SpecBase {
     }
 
     "must show the system error page with a reference and return 500 when the SA1 XML cannot be generated" in new Setup {
-      when(submissionService.submit(any[SA1Submission])(any[HeaderCarrier]))
+      when(submissionService.submit(any[SA1Submission], anyString(), any[AffinityGroup])(any[HeaderCarrier]))
         .thenReturn(Future.successful(Left(SA1SubmissionError.GenerationFailed("invalid ShortForm"))))
 
       val result = controller.onSubmit(userAnswersId)(FakeRequest().withFormUrlEncodedBody("value" -> "Jane Doe"))
@@ -117,7 +118,7 @@ class DeclarationControllerSpec extends SpecBase {
     }
 
     "must show the system error page with a reference and return 502 when the submission service fails unexpectedly" in new Setup {
-      when(submissionService.submit(any[SA1Submission])(any[HeaderCarrier]))
+      when(submissionService.submit(any[SA1Submission], anyString(), any[AffinityGroup])(any[HeaderCarrier]))
         .thenReturn(Future.failed(new RuntimeException("auth unavailable")))
 
       val result = controller.onSubmit(userAnswersId)(FakeRequest().withFormUrlEncodedBody("value" -> "Jane Doe"))
@@ -134,7 +135,7 @@ class DeclarationControllerSpec extends SpecBase {
 
       status(result) mustBe INTERNAL_SERVER_ERROR
       systemErrorReference() must fullyMatch regex "[A-Z0-9]{16}"
-      verify(submissionService, never()).submit(any[SA1Submission])(any[HeaderCarrier])
+      verify(submissionService, never()).submit(any[SA1Submission], anyString(), any[AffinityGroup])(any[HeaderCarrier])
     }
   }
 
@@ -145,7 +146,7 @@ class DeclarationControllerSpec extends SpecBase {
     when(sessionRepository.set(any[UserAnswers])).thenReturn(Future.successful(true))
 
     protected val submissionService: SA1SubmissionService = mock(classOf[SA1SubmissionService])
-    when(submissionService.submit(any[SA1Submission])(any[HeaderCarrier]))
+    when(submissionService.submit(any[SA1Submission], anyString(), any[AffinityGroup])(any[HeaderCarrier]))
       .thenReturn(
         Future.successful(Right(IFormAcknowledgement("ack-123", Instant.parse("2026-11-13T14:18:34.301Z"))))
       )

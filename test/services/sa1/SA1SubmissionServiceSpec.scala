@@ -17,27 +17,19 @@
 package services.sa1
 
 import base.SpecBase
-import connectors.{IFormAcknowledgement, IFormSubmissionConnector, IFormSubmissionError}
+import connectors.IFormSubmissionConnector
+import models.{IFormAcknowledgement, IFormSubmissionError}
 import models.sa1.{SA1Address, SA1Reasons, SA1Submission}
 import org.mockito.ArgumentCaptor
-import org.mockito.ArgumentMatchers.{any, anyString}
-import org.mockito.Mockito.{mock, never, reset, verify, when}
-import uk.gov.hmrc.auth.core.retrieve.{Credentials, ~}
-import uk.gov.hmrc.auth.core.authorise.Predicate
-import uk.gov.hmrc.auth.core.retrieve.Retrieval
-import uk.gov.hmrc.auth.core.{AffinityGroup, AuthConnector}
+import org.mockito.ArgumentMatchers.anyString
+import org.mockito.Mockito.{mock, never, verify, when}
+import uk.gov.hmrc.auth.core.AffinityGroup
 import uk.gov.hmrc.http.{HeaderCarrier, SessionId}
 
 import java.time.{Instant, LocalDate}
-import scala.concurrent.{ExecutionContext, Future}
+import scala.concurrent.Future
 
 class SA1SubmissionServiceSpec extends SpecBase {
-
-  private type SignedIn = Option[Credentials] ~ Option[AffinityGroup]
-
-  private val authConnector       = mock(classOf[AuthConnector])
-  private val iFormSubmissionConn = mock(classOf[IFormSubmissionConnector])
-  private val service             = new SA1SubmissionService(authConnector, iFormSubmissionConn)
 
   private val sessionHeaders  = HeaderCarrier(sessionId = Some(SessionId("session-123")))
   private val acknowledgement = IFormAcknowledgement("ack-ref-1", Instant.parse("2026-12-03T10:00:00Z"))
@@ -64,20 +56,19 @@ class SA1SubmissionServiceSpec extends SpecBase {
     personCompletingForm = Some("Sherlock Holmes")
   )
 
-  private def resetMocks(): Unit = reset(authConnector, iFormSubmissionConn)
-
-  private def signedInAs(credentials: Option[Credentials], affinityGroup: Option[AffinityGroup]): Unit =
-    when(authConnector.authorise(any[Predicate], any[Retrieval[SignedIn]])(any[HeaderCarrier], any[ExecutionContext]))
-      .thenReturn(Future.successful(new ~(credentials, affinityGroup)))
+  private class Setup {
+    protected val iFormSubmissionConn: IFormSubmissionConnector = mock(classOf[IFormSubmissionConnector])
+    protected val service: SA1SubmissionService                 = new SA1SubmissionService(iFormSubmissionConn)
+  }
 
   "SA1SubmissionService" - {
 
-    "must submit the generated XML with the signed-in credentials and session, returning the acknowledgement" in {
-      resetMocks()
-      signedInAs(Some(Credentials("provider-123", "GovernmentGateway")), Some(AffinityGroup.Individual))
+    "must submit the generated XML with the supplied credentials and session, returning the acknowledgement" in new Setup {
       when(iFormSubmissionConn.submit(anyString())).thenReturn(Future.successful(Right(acknowledgement)))
 
-      service.submit(submission)(sessionHeaders).futureValue mustBe Right(acknowledgement)
+      service
+        .submit(submission, "provider-123", AffinityGroup.Individual)(sessionHeaders)
+        .futureValue mustBe Right(acknowledgement)
 
       val xml = ArgumentCaptor.forClass(classOf[String])
       verify(iFormSubmissionConn).submit(xml.capture())
@@ -86,39 +77,32 @@ class SA1SubmissionServiceSpec extends SpecBase {
       xml.getValue must include("<UserType>Other</UserType>")
     }
 
-    "must send the Agent user type when the signed-in affinity group is Agent" in {
-      resetMocks()
-      signedInAs(Some(Credentials("agent-456", "GovernmentGateway")), Some(AffinityGroup.Agent))
+    "must send the Agent user type when the affinity group is Agent" in new Setup {
       when(iFormSubmissionConn.submit(anyString())).thenReturn(Future.successful(Right(acknowledgement)))
 
-      service.submit(submission)(sessionHeaders).futureValue mustBe Right(acknowledgement)
+      service.submit(submission, "agent-456", AffinityGroup.Agent)(sessionHeaders).futureValue mustBe Right(
+        acknowledgement
+      )
 
       val xml = ArgumentCaptor.forClass(classOf[String])
       verify(iFormSubmissionConn).submit(xml.capture())
       xml.getValue must include("<UserType>Agent</UserType>")
     }
 
-    "must return the iForms error unchanged when iForms rejects the submission" in {
-      resetMocks()
+    "must return the iForms error unchanged when iForms rejects the submission" in new Setup {
       val error = IFormSubmissionError.UnexpectedStatus(422, "unprocessable")
-      signedInAs(Some(Credentials("provider-123", "GovernmentGateway")), Some(AffinityGroup.Individual))
       when(iFormSubmissionConn.submit(anyString())).thenReturn(Future.successful(Left(error)))
 
-      service.submit(submission)(sessionHeaders).futureValue mustBe Left(SA1SubmissionError.IFormsFailed(error))
+      service
+        .submit(submission, "provider-123", AffinityGroup.Individual)(sessionHeaders)
+        .futureValue mustBe Left(SA1SubmissionError.IFormsFailed(error))
     }
 
-    "must fail without calling iForms when there is no session ID" in {
-      resetMocks()
-      service.submit(submission)(HeaderCarrier()).failed.futureValue mustBe a[IllegalStateException]
-
-      verify(iFormSubmissionConn, never()).submit(anyString())
-    }
-
-    "must fail without calling iForms when no credentials are returned" in {
-      resetMocks()
-      signedInAs(None, Some(AffinityGroup.Individual))
-
-      service.submit(submission)(sessionHeaders).failed.futureValue mustBe a[IllegalStateException]
+    "must fail without calling iForms when there is no session ID" in new Setup {
+      service
+        .submit(submission, "provider-123", AffinityGroup.Individual)(HeaderCarrier())
+        .failed
+        .futureValue mustBe a[IllegalStateException]
 
       verify(iFormSubmissionConn, never()).submit(anyString())
     }

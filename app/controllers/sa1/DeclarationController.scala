@@ -18,10 +18,11 @@ package controllers.sa1
 
 import controllers.{AppController, AppControllerComponents}
 import forms.sa1.DeclarationFormProvider
+import models.requests.DataRequest
 import models.{SubmissionConfirmation, UserAnswers}
 import pages.sa1.DeclarationPage
 import play.api.Logging
-import play.api.mvc.{Action, AnyContent, Request, Result}
+import play.api.mvc.{Action, AnyContent, Result}
 import repositories.SessionRepository
 import services.SA1SubmissionMapper
 import services.sa1.{SA1SubmissionError, SA1SubmissionService}
@@ -68,7 +69,7 @@ class DeclarationController @Inject() (
     }
 
   private def submitSA1(journeyId: String, answers: UserAnswers)(implicit
-    request: Request[?],
+    request: DataRequest[?],
     hc: HeaderCarrier
   ): Future[Result] =
     SA1SubmissionMapper.map(answers) match {
@@ -78,7 +79,7 @@ class DeclarationController @Inject() (
         Future.successful(InternalServerError(systemErrorView(Some(reference))))
       case Right(submission) =>
         submissionService
-          .submit(submission)
+          .submit(submission, request.credentialId, request.affinityGroup)
           .flatMap {
             case Right(acknowledgement)                            =>
               val confirmation =

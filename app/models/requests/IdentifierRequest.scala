@@ -17,6 +17,12 @@
 package models.requests
 
 import play.api.mvc.{Request, WrappedRequest}
+import uk.gov.hmrc.auth.core.AffinityGroup
 
-class IdentifierRequest[A](request: Request[A], val userId: String, val nino: Option[String])
-    extends WrappedRequest[A](request)
+class IdentifierRequest[A](
+  request: Request[A],
+  val userId: String,
+  val nino: Option[String],
+  val credentialId: String,
+  val affinityGroup: AffinityGroup
+) extends WrappedRequest[A](request)

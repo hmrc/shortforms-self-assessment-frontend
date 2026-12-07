@@ -36,6 +36,7 @@ import views.html.ResubmissionErrorView
 
 import java.time.Instant
 import scala.concurrent.Future
+import uk.gov.hmrc.auth.core.AffinityGroup
 
 class DataRequiredActionSpec extends SpecBase with MockitoSugar {
 
@@ -51,7 +52,8 @@ class DataRequiredActionSpec extends SpecBase with MockitoSugar {
     lastUpdated = Instant.parse("2026-10-12T10:00:00Z")
   )
 
-  private val identifierRequest = IdentifierRequest(FakeRequest(), userId, nino)
+  private val identifierRequest =
+    IdentifierRequest(FakeRequest(), userId, nino, "test-credential-id", AffinityGroup.Individual)
 
   "DataRequiredActionImpl" - {
 

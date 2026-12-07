@@ -18,6 +18,7 @@ package connectors
 
 import base.ISpecBase
 import com.github.tomakehurst.wiremock.client.WireMock.*
+import models.{IFormAcknowledgement, IFormSubmissionError}
 import com.github.tomakehurst.wiremock.http.Fault
 import play.api.Application
 import play.api.inject.guice.GuiceApplicationBuilder

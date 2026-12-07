@@ -16,12 +16,10 @@
 
 package services.sa1
 
-import connectors.{IFormAcknowledgement, IFormSubmissionConnector, IFormSubmissionError}
+import connectors.IFormSubmissionConnector
+import models.{IFormAcknowledgement, IFormSubmissionError}
 import models.sa1.{SA1Submission, Submitter}
-import uk.gov.hmrc.auth.core.authorise.EmptyPredicate
-import uk.gov.hmrc.auth.core.retrieve.v2.Retrievals
-import uk.gov.hmrc.auth.core.retrieve.~
-import uk.gov.hmrc.auth.core.AuthConnector
+import uk.gov.hmrc.auth.core.AffinityGroup
 import uk.gov.hmrc.http.HeaderCarrier
 
 import java.time.ZoneId
@@ -36,36 +34,23 @@ enum SA1SubmissionError {
 
 @Singleton
 class SA1SubmissionService @Inject() (
-  authConnector: AuthConnector,
   iFormSubmissionConnector: IFormSubmissionConnector
 )(implicit ec: ExecutionContext) {
 
   private val SubmissionZone = ZoneId.of("Europe/London")
 
-  def submit(submission: SA1Submission)(implicit
+  def submit(submission: SA1Submission, credentialId: String, affinityGroup: AffinityGroup)(implicit
     hc: HeaderCarrier
   ): Future[Either[SA1SubmissionError, IFormAcknowledgement]] =
-    lookupSubmitter().flatMap { submitter =>
-      SA1XmlGenerator.generate(submission, submitter, ZonedDateTime.now(SubmissionZone)) match {
-        case Left(reason) => Future.successful(Left(SA1SubmissionError.GenerationFailed(reason)))
-        case Right(xml)   =>
-          iFormSubmissionConnector.submit(xml).map(_.left.map(SA1SubmissionError.IFormsFailed(_)))
-      }
-    }
-
-  private def lookupSubmitter()(implicit hc: HeaderCarrier): Future[Submitter] =
     hc.sessionId match {
-      case None            => Future.failed(new IllegalStateException("No session ID available for SA1 submission"))
+      case None            =>
+        Future.failed(new IllegalStateException("No session ID available for SA1 submission"))
       case Some(sessionId) =>
-        authConnector
-          .authorise(EmptyPredicate, Retrievals.credentials and Retrievals.affinityGroup)
-          .flatMap {
-            case Some(credentials) ~ affinityGroup =>
-              Future.successful(
-                Submitter(credentials.providerId, sessionId.value, affinityGroup.map(_.toString))
-              )
-            case None ~ _                          =>
-              Future.failed(new IllegalStateException("No credentials available for SA1 submission"))
-          }
+        val submitter = Submitter(credentialId, sessionId.value, Some(affinityGroup.toString))
+        SA1XmlGenerator.generate(submission, submitter, ZonedDateTime.now(SubmissionZone)) match {
+          case Left(reason) => Future.successful(Left(SA1SubmissionError.GenerationFailed(reason)))
+          case Right(xml)   =>
+            iFormSubmissionConnector.submit(xml).map(_.left.map(SA1SubmissionError.IFormsFailed(_)))
+        }
     }
 }

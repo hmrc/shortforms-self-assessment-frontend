@@ -56,10 +56,11 @@ class AuthenticatedIdentifierAction @Inject() (
         Retrievals.confidenceLevel and
         Retrievals.allEnrolments and
         Retrievals.internalId and
-        Retrievals.nino
+        Retrievals.nino and
+        Retrievals.credentials
     ) {
 
-      case Some(affinityGroup) ~ confidenceLevel ~ enrolments ~ Some(internalId) ~ nino =>
+      case Some(affinityGroup) ~ confidenceLevel ~ enrolments ~ Some(internalId) ~ nino ~ Some(credentials) =>
         val hasValidAgentEnrolment = config.agentEnrolments.exists(enrolmentName =>
           enrolments
             .getEnrolment(enrolmentName)
@@ -68,7 +69,7 @@ class AuthenticatedIdentifierAction @Inject() (
 
         (affinityGroup, hasValidAgentEnrolment, confidenceLevel.level) match {
           case (AffinityGroup.Agent, true, _) =>
-            block(new IdentifierRequest(request, internalId, None))
+            block(new IdentifierRequest(request, internalId, None, credentials.providerId, affinityGroup))
 
           case (AffinityGroup.Agent, false, _) =>
             logger.info(
@@ -77,10 +78,10 @@ class AuthenticatedIdentifierAction @Inject() (
             throw InsufficientEnrolments("The agent has no valid enrolments")
 
           case (AffinityGroup.Individual, _, cl) if cl >= config.requiredConfidenceLevel =>
-            block(new IdentifierRequest(request, internalId, nino))
+            block(new IdentifierRequest(request, internalId, nino, credentials.providerId, affinityGroup))
 
           case (AffinityGroup.Organisation, _, cl) if cl >= config.requiredConfidenceLevel =>
-            block(new IdentifierRequest(request, internalId, nino))
+            block(new IdentifierRequest(request, internalId, nino, credentials.providerId, affinityGroup))
 
           case (AffinityGroup.Individual, _, _) | (AffinityGroup.Organisation, _, _) =>
             logger.info(
@@ -91,8 +92,8 @@ class AuthenticatedIdentifierAction @Inject() (
           case _ =>
             throw UnsupportedAffinityGroup("Unsupported user type or group configuration")
         }
-      case _                                                                            =>
-        throw new UnauthorizedException("Unable to retrieve internalId")
+      case _                                                                                                =>
+        throw new UnauthorizedException("Unable to retrieve internalId or credentials")
 
     }
   } recover {

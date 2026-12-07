@@ -54,14 +54,14 @@ class SA1SubmissionMapperSpec extends SpecBase {
       SA1SubmissionMapper.map(answers) mustBe Right(expectedSubmission)
     }
 
-    "must not use the third address line as the town when the address has no town field" in {
-      val noTownField = answers
+    "must ignore the third address line and use the last ALF entry as the town when all three lines are filled" in {
+      val allLines = answers
         .set(
           pages.AddressPage,
           models.address.ConfirmedAddress(
             address = models.address.AddressDetails(
-              lines = Seq("1A Floyd Road", "testCity", "TestCityCity", "United Kingdom"),
-              postcode = Some("PR2 6AU")
+              lines = Seq("1 Main Street", "Flat 2", "Third Line", "London"),
+              postcode = Some("SW1A 1AA")
             ),
             auditRef = "audit-ref-2"
           )
@@ -69,8 +69,34 @@ class SA1SubmissionMapperSpec extends SpecBase {
         .success
         .value
 
-      SA1SubmissionMapper.map(noTownField).map(_.address) mustBe Right(
-        SA1Address(line1 = "1A Floyd Road", line2 = "testCity", town = None, postcode = "PR2 6AU", country = None)
+      SA1SubmissionMapper.map(allLines).map(_.address) mustBe Right(
+        SA1Address(
+          line1 = "1 Main Street",
+          line2 = "Flat 2",
+          town = Some("London"),
+          postcode = "SW1A 1AA",
+          country = None
+        )
+      )
+    }
+
+    "must use the only ALF entry after line 1 as the town when line 2 and line 3 are blank" in {
+      val lineOneOnly = answers
+        .set(
+          pages.AddressPage,
+          models.address.ConfirmedAddress(
+            address = models.address.AddressDetails(
+              lines = Seq("1 Main Street", "London"),
+              postcode = Some("SW1A 1AA")
+            ),
+            auditRef = "audit-ref-3"
+          )
+        )
+        .success
+        .value
+
+      SA1SubmissionMapper.map(lineOneOnly).map(_.address) mustBe Right(
+        SA1Address(line1 = "1 Main Street", line2 = "", town = Some("London"), postcode = "SW1A 1AA", country = None)
       )
     }
 
