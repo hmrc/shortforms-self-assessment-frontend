@@ -65,7 +65,7 @@ class IvResultSpec extends SpecBase {
                   "origin": "shortform",
                   "completionURL": "/shortforms/form/SA1",
                   "failureURL": "/shortforms/upliftFailure",
-                  "confidenceLevel": 250
+                  "confidenceLevel": 200
                 },
                 "nino": null,
                 "availableEvidenceOptions": [],

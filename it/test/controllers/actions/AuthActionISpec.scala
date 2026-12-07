@@ -93,7 +93,7 @@ class AuthActionISpec extends ISpecBase with MockitoSugar {
         val result = Harness.onPageLoad()(FakeRequest())
 
         status(result) mustBe SEE_OTHER
-        redirectLocation(result).value.contains("mdtp/uplift?origin=shortform&confidenceLevel=250")
+        redirectLocation(result).value.contains("mdtp/uplift?origin=shortform&confidenceLevel=200")
       }
     }
 
