@@ -104,7 +104,7 @@ class AuthenticatedIdentifierAction @Inject() (
         getHost + controllers.identityVerification.routes.IvController.handleIvFailure(None).url
       val queryParams         = Map(
         "origin"          -> Seq("shortform"),
-        "confidenceLevel" -> Seq("200"),
+        "confidenceLevel" -> Seq(config.requiredConfidenceLevel.toString),
         "completionURL"   -> Seq(loggedCompletionUrl),
         "failureURL"      -> Seq(loggedFailureUrl)
       )
