@@ -60,8 +60,7 @@ class CheckYourAnswersController @Inject() (
   }
 
   def onSubmit(journeyId: String): Action[AnyContent] = CWF1DataAction(journeyId) { implicit request =>
-    // TODO: Redirect to Declaration page
-    Redirect(controllers.sa1.routes.DeclarationController.onPageLoad(journeyId))
+    Redirect(controllers.cwf1.routes.DeclarationController.onPageLoad(journeyId))
   }
 
   private def agentDetailsRows(ua: UserAnswers)(implicit messages: Messages) =

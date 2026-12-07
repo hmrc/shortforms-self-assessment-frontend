@@ -33,9 +33,7 @@ case object MoveAddressPage extends QuestionPage[LocalDate] {
     value match {
       case Some(date) if date.isBefore(LocalDate.now().minusYears(3)) =>
         userAnswers.remove(PreviousHomeAddressPage)
-
-      case _ =>
+      case _                                                          =>
         super.cleanup(value, userAnswers)
     }
-
 }

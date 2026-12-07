@@ -40,6 +40,16 @@ class CheckYourAnswersControllerSpec extends SpecBase with MockitoSugar {
       status(result) mustEqual OK
       contentAsString(result) mustEqual stubContent
     }
+
+    "must redirect to declaration page when submitted" in new Setup {
+      private val result = controllerUnderTest.onSubmit(userAnswersId)(FakeRequest())
+
+      status(result) mustBe SEE_OTHER
+
+      redirectLocation(result) mustBe
+        Some(routes.DeclarationController.onPageLoad(userAnswersId).url)
+    }
+
   }
 
   private class Setup(

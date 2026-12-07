@@ -22,7 +22,9 @@ import models.cwf1.AgentDetails
 
 class AreYouAnAgentPageSpec extends SpecBase {
 
-  val confirmedAddress: ConfirmedAddress = ConfirmedAddress(
+  private val agentDetails = AgentDetails("Agent Name", Some("Client Reference"))
+
+  private val confirmedAddress: ConfirmedAddress = ConfirmedAddress(
     address = AddressDetails(
       lines = Seq("1 Main Street", "Flat 2"),
       town = Some("London"),
@@ -31,6 +33,7 @@ class AreYouAnAgentPageSpec extends SpecBase {
     ),
     auditRef = "audit-ref-1"
   )
+
   "AreYouAnAgentPage" - {
 
     "cleanup" - {
@@ -38,7 +41,7 @@ class AreYouAnAgentPageSpec extends SpecBase {
       "must remove AgentDetailsPage and AgentAddressPage when false is selected" in {
 
         val userAnswers = emptyUserAnswers
-          .set(AgentDetailsPage, AgentDetails("John", Some("123455")))
+          .set(AgentDetailsPage, agentDetails)
           .success
           .value
           .set(AgentAddressPage, confirmedAddress)
@@ -57,7 +60,7 @@ class AreYouAnAgentPageSpec extends SpecBase {
       "must not remove AgentDetailsPage and AgentAddressPage when true is selected" in {
 
         val userAnswers = emptyUserAnswers
-          .set(AgentDetailsPage, AgentDetails("John", Some("123455")))
+          .set(AgentDetailsPage, agentDetails)
           .success
           .value
           .set(AgentAddressPage, confirmedAddress)
@@ -69,14 +72,14 @@ class AreYouAnAgentPageSpec extends SpecBase {
           .success
           .value
 
-        updatedUserAnswers.get(AgentDetailsPage) mustBe Some(AgentDetails("John", Some("123455")))
+        updatedUserAnswers.get(AgentDetailsPage) mustBe Some(agentDetails)
         updatedUserAnswers.get(AgentAddressPage) mustBe Some(confirmedAddress)
       }
 
       "must not remove AgentDetailsPage and AgentAddressPage when no value is provided" in {
 
         val userAnswers = emptyUserAnswers
-          .set(AgentDetailsPage, AgentDetails("John", Some("123455")))
+          .set(AgentDetailsPage, agentDetails)
           .success
           .value
           .set(AgentAddressPage, confirmedAddress)
@@ -88,7 +91,7 @@ class AreYouAnAgentPageSpec extends SpecBase {
           .success
           .value
 
-        updatedUserAnswers.get(AgentDetailsPage) mustBe Some(AgentDetails("John", Some("123455")))
+        updatedUserAnswers.get(AgentDetailsPage) mustBe Some(agentDetails)
         updatedUserAnswers.get(AgentAddressPage) mustBe Some(confirmedAddress)
       }
     }

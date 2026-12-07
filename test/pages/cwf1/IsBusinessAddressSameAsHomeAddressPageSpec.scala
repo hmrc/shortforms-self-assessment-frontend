@@ -26,12 +26,10 @@ class IsBusinessAddressSameAsHomeAddressPageSpec extends SpecBase {
 
   private val businessAddress =
     ConfirmedAddress(AddressDetails(Seq("1 Business Street")), auditRef = "business-audit-reference")
+
   "IsBusinessAddressSameAsHomeAddressPage" - {
-
     "cleanup" - {
-
       "must copy HomeAddressPage to BusinessAddressPage when Yes is selected and a home address exists" in {
-
         val userAnswers = emptyUserAnswers
           .set(HomeAddressPage, homeAddress)
           .success
@@ -49,7 +47,6 @@ class IsBusinessAddressSameAsHomeAddressPageSpec extends SpecBase {
       }
 
       "must leave BusinessAddressPage unchanged when Yes is selected and no home address exists" in {
-
         val userAnswers = emptyUserAnswers
           .set(BusinessAddressPage, businessAddress)
           .success
@@ -64,7 +61,6 @@ class IsBusinessAddressSameAsHomeAddressPageSpec extends SpecBase {
       }
 
       "must remove BusinessAddressPage when No is selected" in {
-
         val userAnswers = emptyUserAnswers
           .set(BusinessAddressPage, businessAddress)
           .success
@@ -79,7 +75,6 @@ class IsBusinessAddressSameAsHomeAddressPageSpec extends SpecBase {
       }
 
       "must do nothing when No is selected and BusinessAddressPage is not present" in {
-
         val userAnswers = emptyUserAnswers
 
         val updatedUserAnswers = userAnswers
