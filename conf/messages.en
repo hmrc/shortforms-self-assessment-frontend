@@ -722,6 +722,15 @@ cwf1.businessName.heading = What is your business name?
 cwf1.businessName.checkYourAnswersLabel = Business Name
 cwf1.businessName.change.hidden = Business Name
 
+cwf1.confirmation.title = Confirmation
+cwf1.confirmation.panel.heading = Application complete
+cwf1.confirmation.panel.reference = Your reference number is {0}
+cwf1.confirmation.submittedAt = Application submitted to HMRC at {0}.
+cwf1.confirmation.next.heading = What happens next
+cwf1.confirmation.next.content = We have received your application for Self Assessment. We will contact you if we need any more information.
+cwf1.confirmation.backToAccount = Back to your account
+cwf1.confirmation.backToAccount.hidden = account homepage
+
 cwf1.businessActivities.title = Business activities
 cwf1.businessActivities.heading = Business activities
 cwf1.businessActivities.subHeading = Do any of these apply to you or your business?
