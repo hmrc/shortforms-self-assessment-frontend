@@ -22,7 +22,7 @@ import handlers.ErrorHandler
 import models.{JourneyType, SubmissionConfirmation, UserAnswers}
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.{any, eq as eqTo}
-import org.mockito.Mockito.{mock, never, verify, when}
+import org.mockito.Mockito.{mock, verify, when}
 import play.api.i18n.Messages
 import play.api.libs.json.Json
 import play.api.mvc.Results.NotFound

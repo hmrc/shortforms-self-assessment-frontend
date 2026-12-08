@@ -22,10 +22,9 @@ import models.JourneyType.CWF1ST
 import play.api.libs.json.Json
 import play.api.mvc.{Action, AnyContent}
 import repositories.SessionRepository
-import utils.DateTimeFormats.submittedAtFormat
 import views.html.cwf1.ConfirmationView
 
-import java.time.{LocalDateTime, ZoneId}
+import java.time.ZoneId
 import javax.inject.Inject
 
 class ConfirmationController @Inject() (
@@ -35,7 +34,7 @@ class ConfirmationController @Inject() (
   errorHandler: ErrorHandler
 ) extends AppController {
 
-  private val londonTime = ZoneId.of("Europe/London")
+  ZoneId.of("Europe/London")
 
   def onPageLoad(journeyId: String): Action[AnyContent] =
     IdentifierAction.async { implicit request =>

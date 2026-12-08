@@ -16,15 +16,16 @@
 
 package controllers.sa1
 
-import connectors.SA1SubmissionConnector
 import controllers.{AppController, AppControllerComponents}
 import forms.sa1.DeclarationFormProvider
+import models.requests.DataRequest
 import models.{SubmissionConfirmation, UserAnswers}
 import pages.sa1.DeclarationPage
 import play.api.Logging
-import play.api.mvc.{Action, AnyContent, Request, Result}
+import play.api.mvc.{Action, AnyContent, Result}
 import repositories.SessionRepository
 import services.SA1SubmissionMapper
+import services.sa1.{SA1SubmissionError, SA1SubmissionService}
 import uk.gov.hmrc.http.HeaderCarrier
 import utils.ErrorReference
 import views.html.SystemErrorView
@@ -38,7 +39,7 @@ class DeclarationController @Inject() (
   val controllerComponents: AppControllerComponents,
   sessionRepository: SessionRepository,
   formProvider: DeclarationFormProvider,
-  submissionConnector: SA1SubmissionConnector,
+  submissionService: SA1SubmissionService,
   view: DeclarationView,
   systemErrorView: SystemErrorView
 ) extends AppController
@@ -68,7 +69,7 @@ class DeclarationController @Inject() (
     }
 
   private def submitSA1(journeyId: String, answers: UserAnswers)(implicit
-    request: Request[?],
+    request: DataRequest[?],
     hc: HeaderCarrier
   ): Future[Result] =
     SA1SubmissionMapper.map(answers) match {
@@ -77,13 +78,25 @@ class DeclarationController @Inject() (
         logger.error(s"[DeclarationController][submitSA1] reference=$reference Unable to build SA1 submission: $error")
         Future.successful(InternalServerError(systemErrorView(Some(reference))))
       case Right(submission) =>
-        submissionConnector
-          .submit(submission)
-          .flatMap { response =>
-            val confirmation = SubmissionConfirmation(response.acknowledgementRef, response.receivedTimestamp)
-            sessionRepository
-              .set(answers.copy(confirmation = Some(confirmation)))
-              .map(_ => Redirect(routes.ConfirmationController.onPageLoad(journeyId)))
+        submissionService
+          .submit(submission, request.userId, request.affinityGroup)
+          .flatMap {
+            case Right(acknowledgement)                            =>
+              val confirmation =
+                SubmissionConfirmation(acknowledgement.acknowledgementRef, acknowledgement.receivedTimestamp)
+              sessionRepository
+                .set(answers.copy(confirmation = Some(confirmation)))
+                .map(_ => Redirect(routes.ConfirmationController.onPageLoad(journeyId)))
+            case Left(SA1SubmissionError.GenerationFailed(reason)) =>
+              val reference = ErrorReference.generate()
+              logger.error(
+                s"[DeclarationController][submitSA1] reference=$reference Unable to generate SA1 XML: $reason"
+              )
+              Future.successful(InternalServerError(systemErrorView(Some(reference))))
+            case Left(SA1SubmissionError.IFormsFailed(error))      =>
+              val reference = ErrorReference.generate()
+              logger.error(s"[DeclarationController][submitSA1] reference=$reference iForms submission failed: $error")
+              Future.successful(BadGateway(systemErrorView(Some(reference))))
           }
           .recover { case NonFatal(e) =>
             val reference = ErrorReference.generate()

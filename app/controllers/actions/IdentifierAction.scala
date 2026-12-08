@@ -68,7 +68,7 @@ class AuthenticatedIdentifierAction @Inject() (
 
         (affinityGroup, hasValidAgentEnrolment, confidenceLevel.level) match {
           case (AffinityGroup.Agent, true, _) =>
-            block(new IdentifierRequest(request, internalId, None))
+            block(new IdentifierRequest(request, internalId, None, affinityGroup))
 
           case (AffinityGroup.Agent, false, _) =>
             logger.info(
@@ -77,10 +77,10 @@ class AuthenticatedIdentifierAction @Inject() (
             throw InsufficientEnrolments("The agent has no valid enrolments")
 
           case (AffinityGroup.Individual, _, cl) if cl >= config.requiredConfidenceLevel =>
-            block(new IdentifierRequest(request, internalId, nino))
+            block(new IdentifierRequest(request, internalId, nino, affinityGroup))
 
           case (AffinityGroup.Organisation, _, cl) if cl >= config.requiredConfidenceLevel =>
-            block(new IdentifierRequest(request, internalId, nino))
+            block(new IdentifierRequest(request, internalId, nino, affinityGroup))
 
           case (AffinityGroup.Individual, _, _) | (AffinityGroup.Organisation, _, _) =>
             logger.info(

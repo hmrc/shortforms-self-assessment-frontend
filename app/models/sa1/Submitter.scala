@@ -16,15 +16,4 @@
 
 package models.sa1
 
-import play.api.libs.json.*
-
-import java.time.Instant
-
-final case class SA1Response(
-  acknowledgementRef: String,
-  receivedTimestamp: Instant
-)
-
-object SA1Response {
-  implicit val reads: Reads[SA1Response] = Json.reads
-}
+final case class Submitter(credentialId: String, sessionId: String, affinityGroup: Option[String])

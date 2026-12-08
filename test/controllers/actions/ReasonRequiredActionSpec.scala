@@ -67,7 +67,12 @@ class ReasonRequiredActionSpec extends SpecBase with Results with Status with Ta
 
   private def fakeDataRequest(userAnswers: UserAnswers = emptyUserAnswers) =
     new DataRequest(
-      new IdentifierRequest(play.api.test.FakeRequest(), journeyId, Some("NM772208B")),
+      new IdentifierRequest(
+        play.api.test.FakeRequest(),
+        journeyId,
+        Some("NM772208B"),
+        uk.gov.hmrc.auth.core.AffinityGroup.Individual
+      ),
       userAnswers
     )
 }

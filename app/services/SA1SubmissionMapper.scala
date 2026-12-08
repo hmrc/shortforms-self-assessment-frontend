@@ -70,13 +70,23 @@ object SA1SubmissionMapper {
     }
 
   private def toAddress(confirmed: ConfirmedAddress): SA1Address = {
-    val lines = confirmed.address.lines
+    val address                                                                = confirmed.address
+    val (line1, line2, town): (Option[String], Option[String], Option[String]) = address.town match {
+      case Some(_) => (address.lines.headOption, address.lines.lift(1), address.town)
+      case None    =>
+        address.lines match {
+          case Seq(l1, l2, _, town) => (Some(l1), Some(l2), Some(town))
+          case Seq(l1, l2, town)    => (Some(l1), Some(l2), Some(town))
+          case Seq(l1, town)        => (Some(l1), None, Some(town))
+          case other                => (other.headOption, other.lift(1), None)
+        }
+    }
     SA1Address(
-      line1 = lines.headOption.getOrElse(""),
-      line2 = lines.lift(1).getOrElse(""),
-      town = confirmed.address.town,
-      postcode = confirmed.address.postcode.getOrElse(""),
-      country = confirmed.address.country.map(_.name)
+      line1 = line1.getOrElse(""),
+      line2 = line2.getOrElse(""),
+      town = town,
+      postcode = address.postcode.getOrElse(""),
+      country = address.country.map(_.name)
     )
   }
 
