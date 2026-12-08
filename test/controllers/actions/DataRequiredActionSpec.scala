@@ -53,7 +53,7 @@ class DataRequiredActionSpec extends SpecBase with MockitoSugar {
   )
 
   private val identifierRequest =
-    IdentifierRequest(FakeRequest(), userId, nino, "test-credential-id", AffinityGroup.Individual)
+    IdentifierRequest(FakeRequest(), userId, nino, AffinityGroup.Individual)
 
   "DataRequiredActionImpl" - {
 

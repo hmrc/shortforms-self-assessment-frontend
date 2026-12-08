@@ -71,7 +71,6 @@ class ReasonRequiredActionSpec extends SpecBase with Results with Status with Ta
         play.api.test.FakeRequest(),
         journeyId,
         Some("NM772208B"),
-        "test-credential-id",
         uk.gov.hmrc.auth.core.AffinityGroup.Individual
       ),
       userAnswers

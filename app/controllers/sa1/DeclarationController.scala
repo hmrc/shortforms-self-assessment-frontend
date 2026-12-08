@@ -79,7 +79,7 @@ class DeclarationController @Inject() (
         Future.successful(InternalServerError(systemErrorView(Some(reference))))
       case Right(submission) =>
         submissionService
-          .submit(submission, request.credentialId, request.affinityGroup)
+          .submit(submission, request.userId, request.affinityGroup)
           .flatMap {
             case Right(acknowledgement)                            =>
               val confirmation =
