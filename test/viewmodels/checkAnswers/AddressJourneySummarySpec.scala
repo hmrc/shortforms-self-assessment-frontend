@@ -21,6 +21,8 @@ import models.address.{AddressDetails, ConfirmedAddress}
 import org.scalatest.LoneElement
 import pages.AddressPage
 import play.api.test.Helpers.stubMessages
+import models.cwf1.AddressType
+import pages.cwf1._
 
 class AddressJourneySummarySpec extends SpecBase with LoneElement {
 
@@ -97,12 +99,12 @@ class AddressJourneySummarySpec extends SpecBase with LoneElement {
       result mustBe empty
     }
 
-    "must return one row when address answer exists" in {
+    "must return no rows when postcode contains only whitespace" in {
       val confirmedAddress = ConfirmedAddress(
         address = AddressDetails(
-          lines = Seq("10 Downing Street", "Address 2"),
+          lines = Seq("Address 1", "Address 2"),
           town = Some("London"),
-          postcode = Some("SW1A 2AA")
+          postcode = Some("   ")
         ),
         auditRef = "audit-reference"
       )
@@ -113,33 +115,107 @@ class AddressJourneySummarySpec extends SpecBase with LoneElement {
           .success
           .value
 
-      val result = AddressJourneySummary.row(userAnswers, AddressPage)(msgs).value
+      val result = AddressJourneySummary.row(userAnswers, AddressPage)(msgs)
 
-      val addressContent = result.value.content.asHtml.toString
+      result mustBe empty
+    }
 
-      addressContent must include("10 Downing Street")
-      addressContent must include("Address 2")
-      addressContent must include("London")
-      addressContent must include("SW1A 2AA")
-
-      result.key.content.asHtml.toString must include(
-        msgs("sa1.address.checkYourAnswersLabel")
+    "must return no rows when postcode is empty" in {
+      val confirmedAddress = ConfirmedAddress(
+        address = AddressDetails(
+          lines = Seq("Address 1", "Address 2"),
+          town = Some("London"),
+          postcode = Some("")
+        ),
+        auditRef = "audit-reference"
       )
 
-      val actionItem = result.actions.value.items.loneElement
+      val userAnswers =
+        emptyUserAnswers
+          .set(AddressPage, confirmedAddress)
+          .success
+          .value
 
-      actionItem.href mustBe
-        controllers.sa1.routes.AddressLookupController.change(userAnswersId).url
+      val result = AddressJourneySummary.row(userAnswers, AddressPage)(msgs)
 
-      actionItem.content.asHtml.toString must include(
-        msgs("site.change")
+      result mustBe empty
+    }
+
+    Seq(
+      (
+        AgentAddressPage,
+        "cwf1.agentAddress.checkYourAnswersLabel",
+        "cwf1.agentAddress.change.hidden",
+        "agent-address",
+        controllers.cwf1.routes.AddressLookupController.change(AddressType.Agent, userAnswersId).url
+      ),
+      (
+        HomeAddressPage,
+        "cwf1.homeAddress.checkYourAnswersLabel",
+        "cwf1.homeAddress.change.hidden",
+        "home-address",
+        controllers.cwf1.routes.AddressLookupController.change(AddressType.Home, userAnswersId).url
+      ),
+      (
+        PreviousHomeAddressPage,
+        "cwf1.previousHomeAddress.checkYourAnswersLabel",
+        "cwf1.previousHomeAddress.change.hidden",
+        "previous-home-address",
+        controllers.cwf1.routes.AddressLookupController.change(AddressType.PreviousHome, userAnswersId).url
+      ),
+      (
+        BusinessAddressPage,
+        "cwf1.businessAddress.checkYourAnswersLabel",
+        "cwf1.businessAddress.change.hidden",
+        "business-address",
+        controllers.cwf1.routes.AddressLookupController.change(AddressType.Business, userAnswersId).url
+      ),
+      (
+        PersonOrFirmAddressPage,
+        "cwf1.personOrFirmAddress.checkYourAnswersLabel",
+        "cwf1.personOrFirmAddress.change.hidden",
+        "person-or-firm-address",
+        controllers.cwf1.routes.AddressLookupController.change(AddressType.PersonOrFirm, userAnswersId).url
       )
+    ).foreach { case (page, labelKey, hiddenTextKey, expectedId, expectedUrl) =>
+      s"must generate the correct row for $page" in {
 
-      actionItem.visuallyHiddenText.value mustBe
-        msgs("sa1.address.change.hidden")
+        val confirmedAddress = ConfirmedAddress(
+          address = AddressDetails(
+            lines = Seq("Address 1", "Address 2"),
+            town = Some("London"),
+            postcode = Some("SW1A 2AA")
+          ),
+          auditRef = "audit-reference"
+        )
 
-      actionItem.attributes("id") must include("address")
+        val userAnswers =
+          emptyUserAnswers
+            .set(page, confirmedAddress)
+            .success
+            .value
 
+        val result =
+          AddressJourneySummary.row(userAnswers, page)(msgs).value
+
+        result.key.content.asHtml.toString must include(
+          msgs(labelKey)
+        )
+
+        val actionItem =
+          result.actions.value.items.loneElement
+
+        actionItem.href mustBe expectedUrl
+
+        actionItem.content.asHtml.toString must include(
+          msgs("site.change")
+        )
+
+        actionItem.visuallyHiddenText.value mustBe
+          msgs(hiddenTextKey)
+
+        actionItem.attributes("id") must include(expectedId)
+      }
     }
 
     "must HTML-escape address display lines" in {

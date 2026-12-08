@@ -390,6 +390,37 @@ class Cwf1NavigatorSpec extends SpecBase {
         }
       }
 
+      "when Agent Details page" - {
+        "must go to Address Lookup when agent address is missing" in {
+          val userAnswers = emptyUserAnswers
+            .set(AgentDetailsPage, AgentDetails("Name", Some("ref")))
+            .success
+            .value
+
+          navigator.nextPage(AgentDetailsPage, CheckMode, userAnswers) mustBe
+            controllers.cwf1.routes.AddressLookupController.change(AddressType.Agent, userAnswersId)
+        }
+
+        "must go to Check Your Answers when agent address is present" in {
+          val userAnswers = emptyUserAnswers
+            .set(AgentDetailsPage, AgentDetails("Name", Some("ref")))
+            .success
+            .value
+            .set(AgentAddressPage, ConfirmedAddress(AddressDetails(Seq("1 Test Street")), auditRef = "audit-reference"))
+            .success
+            .value
+
+          navigator.nextPage(AgentDetailsPage, CheckMode, userAnswers) mustBe
+            controllers.cwf1.routes.CheckYourAnswersController
+              .onPageLoad(userAnswersId)
+        }
+
+        "must go to Start when agent details are missing" in {
+          navigator.nextPage(AgentDetailsPage, CheckMode, emptyUserAnswers) mustBe
+            controllers.cwf1.routes.StartController.onPageLoad()
+        }
+      }
+
       "when Have Registered Before" - {
 
         "must go to Enter UTR when yes is selected and utr is missing" in {
@@ -539,12 +570,26 @@ class Cwf1NavigatorSpec extends SpecBase {
       }
 
       "when do you work for another person or firm page" - {
-        "must go to name of the person or firm page when yes is selected" in {
+        "must go to name of the person or firm page when yes is selected and name is missing" in {
           val userAnswers = emptyUserAnswers.set(DoYouWorkForAnotherPersonOrFirmPage, true).success.value
 
           navigator.nextPage(DoYouWorkForAnotherPersonOrFirmPage, CheckMode, userAnswers) mustBe
             controllers.cwf1.routes.PersonOrFirmNameController
               .onPageLoad(userAnswersId, CheckMode)
+        }
+
+        "must go to name of the person or firm page when yes is selected and name is present" in {
+          val userAnswers = emptyUserAnswers
+            .set(DoYouWorkForAnotherPersonOrFirmPage, true)
+            .success
+            .value
+            .set(PersonOrFirmNamePage, "firm")
+            .success
+            .value
+
+          navigator.nextPage(DoYouWorkForAnotherPersonOrFirmPage, CheckMode, userAnswers) mustBe
+            controllers.cwf1.routes.CheckYourAnswersController
+              .onPageLoad(userAnswersId)
         }
 
         "must go to Check Your Answers when no is selected" in {
@@ -595,6 +640,82 @@ class Cwf1NavigatorSpec extends SpecBase {
         "must go to StartController when answer is missing" in {
           navigator.nextPage(IsBusinessAddressSameAsHomeAddressPage, CheckMode, emptyUserAnswers) mustBe
             controllers.cwf1.routes.StartController.onPageLoad()
+        }
+      }
+
+      "when are you uk resident page" - {
+        "must go to Have You Come From Non Eu Country when false is selected and value is missing" in {
+          val userAnswers = emptyUserAnswers.set(AreYouUkResidentPage, false).success.value
+
+          navigator.nextPage(AreYouUkResidentPage, CheckMode, userAnswers) mustBe
+            controllers.cwf1.routes.HaveYouComeFromNonEuCountryController
+              .onPageLoad(userAnswers.id, CheckMode)
+        }
+
+        "must go to Check Your Answers when false is selected and value is present" in {
+          val userAnswers = emptyUserAnswers
+            .set(AreYouUkResidentPage, false)
+            .success
+            .value
+            .set(HaveYouComeFromNonEuCountryPage, true)
+            .success
+            .value
+
+          navigator.nextPage(AreYouUkResidentPage, CheckMode, userAnswers) mustBe
+            controllers.cwf1.routes.CheckYourAnswersController
+              .onPageLoad(userAnswersId)
+        }
+
+        "must go to Check Your Answers when true is selected" in {
+          val userAnswers = emptyUserAnswers.set(AreYouUkResidentPage, true).success.value
+
+          navigator.nextPage(AreYouUkResidentPage, CheckMode, userAnswers) mustBe
+            controllers.cwf1.routes.CheckYourAnswersController
+              .onPageLoad(userAnswersId)
+        }
+
+        "must go to Start page when Are You UK Resident page is not answered" in {
+          navigator.nextPage(AreYouUkResidentPage, CheckMode, emptyUserAnswers) mustBe
+            controllers.cwf1.routes.StartController
+              .onPageLoad()
+        }
+      }
+
+      "when do you have a previous last name page" - {
+        "must go to Enter Previous Last Name page when true is selected and last name is missing" in {
+          val userAnswers = emptyUserAnswers.set(DoYouHaveAPreviousLastNamePage, true).success.value
+
+          navigator.nextPage(DoYouHaveAPreviousLastNamePage, CheckMode, userAnswers) mustBe
+            controllers.cwf1.routes.EnterPreviousLastNameController
+              .onPageLoad(userAnswers.id, CheckMode)
+        }
+
+        "must go to Check Your Answers page when true is selected and last name is present" in {
+          val userAnswers = emptyUserAnswers
+            .set(DoYouHaveAPreviousLastNamePage, true)
+            .success
+            .value
+            .set(EnterPreviousLastNamePage, "Last Name")
+            .success
+            .value
+
+          navigator.nextPage(DoYouHaveAPreviousLastNamePage, CheckMode, userAnswers) mustBe
+            controllers.cwf1.routes.CheckYourAnswersController
+              .onPageLoad(userAnswersId)
+        }
+
+        "must go to Check Your Answers when false is selected" in {
+          val userAnswers = emptyUserAnswers.set(DoYouHaveAPreviousLastNamePage, false).success.value
+
+          navigator.nextPage(DoYouHaveAPreviousLastNamePage, CheckMode, userAnswers) mustBe
+            controllers.cwf1.routes.CheckYourAnswersController
+              .onPageLoad(userAnswersId)
+        }
+
+        "must go to Start page when Do You Have A Previous Last Name is not answered" in {
+          navigator.nextPage(DoYouHaveAPreviousLastNamePage, CheckMode, emptyUserAnswers) mustBe
+            controllers.cwf1.routes.StartController
+              .onPageLoad()
         }
       }
 

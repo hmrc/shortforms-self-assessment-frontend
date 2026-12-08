@@ -185,6 +185,7 @@ class Cwf1Navigator @Inject() () extends Navigator {
     case DoYouHaveABusinessNamePage             => doYouHaveABusinessNameCheckRoute
     case MoveAddressPage                        => moveAddressCheckRoute
     case AreYouUkResidentPage                   => areYouUkResidentCheckRoute
+    case AgentDetailsPage                       => agentDetailsCheckRoute
     case IsBusinessAddressSameAsHomeAddressPage => isBusinessAddressSameAsHomeAddressCheckRoute
     case DoYouWorkForAnotherPersonOrFirmPage    => doYouWorkForAnotherPersonOrFirmCheckRoute
     case DoYouHaveAPreviousLastNamePage         => doYouHaveAPreviousLastNameCheckRoute
@@ -206,6 +207,16 @@ class Cwf1Navigator @Inject() () extends Navigator {
       case Some(_)                                          =>
         checkYourAnswersRoute(ua)
       case None                                             =>
+        controllers.cwf1.routes.StartController.onPageLoad()
+    }
+
+  private def agentDetailsCheckRoute(ua: UserAnswers): Call =
+    ua.get(AgentDetailsPage) match {
+      case Some(_) if ua.get(AgentAddressPage).isEmpty =>
+        controllers.cwf1.routes.AddressLookupController.change(AddressType.Agent, ua.id)
+      case Some(_)                                     =>
+        checkYourAnswersRoute(ua)
+      case None                                        =>
         controllers.cwf1.routes.StartController.onPageLoad()
     }
 

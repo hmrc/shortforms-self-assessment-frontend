@@ -32,10 +32,14 @@ object BusinessActivitiesSummary {
       val value = ValueViewModel(
         HtmlContent(
           answer
-            .map { answer =>
-              s"<li>${HtmlFormat.escape(messages(s"cwf1.businessActivities.$answer"))}</li>"
+            .map { activity =>
+              s"<li>${HtmlFormat.escape(messages(s"cwf1.businessActivities.$activity"))}</li>"
             }
-            .mkString("<ul>", "", "</ul>")
+            .mkString(
+              """<ul style="list-style-type: disc; padding-left: 20px; margin: 0;">""",
+              "",
+              "</ul>"
+            )
         )
       )
 
