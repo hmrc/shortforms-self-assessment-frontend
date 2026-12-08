@@ -21,7 +21,6 @@ import models.CheckMode
 import org.scalatest.LoneElement.convertToCollectionLoneElementWrapper
 import pages.cwf1.DoYouWorkForAnotherPersonOrFirmPage
 import play.api.i18n.Messages
-import uk.gov.hmrc.govukfrontend.views.viewmodels.content.Text
 
 class DoYouWorkForAnotherPersonOrFirmSummarySpec extends SpecBase {
 
@@ -36,7 +35,7 @@ class DoYouWorkForAnotherPersonOrFirmSummarySpec extends SpecBase {
         val row = DoYouWorkForAnotherPersonOrFirmSummary.row(userAnswers).value
 
         row.key.content.asHtml.toString() mustEqual "cwf1.doYouWorkForAnotherPersonOrFirm.checkYourAnswersLabel"
-        row.value.content.asInstanceOf[Text].asHtml.toString() mustEqual "site.yes"
+        row.value.content.asHtml.toString() mustEqual "site.yes"
 
         val actionItem = row.actions.get.items.loneElement
         actionItem.href mustEqual controllers.cwf1.routes.DoYouWorkForAnotherPersonOrFirmController
@@ -54,14 +53,25 @@ class DoYouWorkForAnotherPersonOrFirmSummarySpec extends SpecBase {
 
         val row = DoYouWorkForAnotherPersonOrFirmSummary.row(userAnswers).value
 
-        row.value.content.asInstanceOf[Text].asHtml.toString() mustEqual "site.no"
+        row.value.content.asHtml.toString() mustEqual "site.no"
       }
     }
 
     "when the answer is not present" - {
-      "must return None" in {
+      "must return a row with Enter information link" in {
+        val userAnswers = emptyUserAnswers
 
-        DoYouWorkForAnotherPersonOrFirmSummary.row(emptyUserAnswers).isEmpty mustEqual true
+        val row = DoYouWorkForAnotherPersonOrFirmSummary.row(userAnswers).value
+
+        row.key.content.asHtml.toString() mustEqual "cwf1.doYouWorkForAnotherPersonOrFirm.checkYourAnswersLabel"
+
+        val contentString = row.value.content.asHtml.toString()
+        contentString must include("site.enterInformation")
+        contentString must include(
+          controllers.cwf1.routes.DoYouWorkForAnotherPersonOrFirmController
+            .onPageLoad(userAnswers.id, CheckMode)
+            .url
+        )
       }
     }
   }

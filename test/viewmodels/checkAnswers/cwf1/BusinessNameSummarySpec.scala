@@ -19,7 +19,7 @@ package viewmodels.checkAnswers.cwf1
 import base.SpecBase
 import models.CheckMode
 import org.scalatest.LoneElement
-import pages.cwf1.BusinessNamePage
+import pages.cwf1.{BusinessNamePage, DoYouHaveABusinessNamePage}
 import play.api.i18n.Messages
 
 class BusinessNameSummarySpec extends SpecBase with LoneElement {
@@ -27,36 +27,66 @@ class BusinessNameSummarySpec extends SpecBase with LoneElement {
 
   "NameSummary must" - {
 
-    "return no rows when answer does NOT exist" in {
-      val result = BusinessNameSummary.row(emptyUserAnswers)
+    "when business has a name page was selected as 'Yes" - {
 
-      result mustBe empty
+      "return one row when Enter information link when answer does NOT exist" in {
+
+        val userAnswers = emptyUserAnswers.set(DoYouHaveABusinessNamePage, true).success.value
+
+        val row = BusinessNameSummary.row(userAnswers).value
+
+        row.key.content.asHtml.toString() mustEqual "cwf1.businessName.checkYourAnswersLabel"
+
+        val contentString = row.value.content.asHtml.toString()
+        contentString must include("site.enterInformation")
+        contentString must include(
+          controllers.cwf1.routes.BusinessNameController
+            .onPageLoad(userAnswers.id, CheckMode)
+            .url
+        )
+      }
+
+      "return one row when answer exists" in {
+        val businessName = "ACME Inc"
+
+        val userAnswers = emptyUserAnswers
+          .set(DoYouHaveABusinessNamePage, true)
+          .success
+          .value
+          .update(BusinessNamePage, businessName)
+
+        val result = BusinessNameSummary.row(userAnswers).value
+        result.value.content.asHtml.toString mustBe "ACME Inc"
+
+        val expectedUrl = controllers.cwf1.routes.BusinessNameController.onPageLoad(userAnswersId, CheckMode).url
+
+        val actionItem = result.actions.value.items.loneElement
+        actionItem.href mustBe expectedUrl
+        actionItem.visuallyHiddenText.value mustBe "cwf1.businessName.change.hidden"
+        actionItem.attributes("id") mustBe "business-name"
+      }
+
+      "escape the name to prevent HTML injection" in {
+        val businessName = "<b>ACME Inc</b>"
+
+        val userAnswers = emptyUserAnswers
+          .set(DoYouHaveABusinessNamePage, true)
+          .success
+          .value
+          .update(BusinessNamePage, businessName)
+
+        val result = BusinessNameSummary.row(userAnswers).value
+
+        result.value.content.asHtml.toString mustBe "&lt;b&gt;ACME Inc&lt;/b&gt;"
+      }
     }
 
-    "return one row when answer exists" in {
-      val businessName = "ACME Inc"
+    "when business has a name page was selected as 'No" - {
+      "must return None" in {
+        val result = BusinessNameSummary.row(emptyUserAnswers)
 
-      val userAnswers = emptyUserAnswers.update(BusinessNamePage, businessName)
-
-      val result = BusinessNameSummary.row(userAnswers).value
-      result.value.content.asHtml.toString mustBe "ACME Inc"
-
-      val expectedUrl = controllers.cwf1.routes.BusinessNameController.onPageLoad(userAnswersId, CheckMode).url
-
-      val actionItem = result.actions.value.items.loneElement
-      actionItem.href mustBe expectedUrl
-      actionItem.visuallyHiddenText.value mustBe "cwf1.businessName.change.hidden"
-      actionItem.attributes("id") mustBe "business-name"
-    }
-
-    "escape the name to prevent HTML injection" in {
-      val businessName = "<b>ACME Inc</b>"
-
-      val userAnswers = emptyUserAnswers.update(BusinessNamePage, businessName)
-
-      val result = BusinessNameSummary.row(userAnswers).value
-
-      result.value.content.asHtml.toString mustBe "&lt;b&gt;ACME Inc&lt;/b&gt;"
+        result mustBe None
+      }
     }
   }
 }

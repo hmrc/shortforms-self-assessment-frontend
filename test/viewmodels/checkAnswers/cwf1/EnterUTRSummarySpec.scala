@@ -27,11 +27,20 @@ class EnterUTRSummarySpec extends SpecBase {
 
   "EnterUTRSummary" - {
 
-    "must return no row when the UTR has not been provided" in {
-      val result =
-        EnterUTRSummary.row(emptyUserAnswers)(msgs)
+    "must return a row with Enter Information link when the UTR has not been provided" in {
+      val userAnswers = emptyUserAnswers
 
-      result mustBe empty
+      val row = EnterUTRSummary.row(userAnswers)(msgs).value
+
+      row.key.content.asHtml.toString() mustEqual "cwf1.enterUTR.checkYourAnswersLabel"
+
+      val contentString = row.value.content.asHtml.toString()
+      contentString must include("site.enterInformation")
+      contentString must include(
+        controllers.cwf1.routes.EnterUTRController
+          .onPageLoad(userAnswers.id, CheckMode)
+          .url
+      )
     }
 
     "must return a populated row when the UTR answer exists" in {

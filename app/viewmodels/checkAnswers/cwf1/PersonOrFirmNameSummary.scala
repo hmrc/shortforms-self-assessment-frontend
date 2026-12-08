@@ -17,28 +17,52 @@
 package viewmodels.checkAnswers.cwf1
 
 import models.{CheckMode, UserAnswers}
-import pages.cwf1.PersonOrFirmNamePage
+import pages.cwf1.{DoYouWorkForAnotherPersonOrFirmPage, PersonOrFirmNamePage}
 import play.api.i18n.Messages
 import play.twirl.api.HtmlFormat
+import uk.gov.hmrc.govukfrontend.views.Aliases.HtmlContent
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryListRow
 import viewmodels.govuk.summarylist.*
 import viewmodels.implicits.*
 
 object PersonOrFirmNameSummary {
 
-  def row(answers: UserAnswers)(implicit messages: Messages): Option[SummaryListRow] =
-    answers.get(PersonOrFirmNamePage).map { answer =>
-      SummaryListRowViewModel(
-        key = "cwf1.personOrFirmName.checkYourAnswersLabel",
-        value = ValueViewModel(HtmlFormat.escape(answer).toString),
-        actions = Seq(
-          ActionItemViewModel(
-            "site.change",
-            controllers.cwf1.routes.PersonOrFirmNameController.onPageLoad(answers.id, CheckMode).url
+  def row(answers: UserAnswers)(implicit messages: Messages): Option[SummaryListRow] = {
+    val maybeAnswers = answers.get(PersonOrFirmNamePage)
+
+    val workForAnother = answers.get(DoYouWorkForAnotherPersonOrFirmPage)
+
+    workForAnother match {
+      case Some(true) =>
+        Some(
+          SummaryListRowViewModel(
+            key = "cwf1.personOrFirmName.checkYourAnswersLabel",
+            value = maybeAnswers.fold(
+              ValueViewModel(
+                HtmlContent(
+                  s"""<a class="govuk-link"
+                     |href="${controllers.cwf1.routes.PersonOrFirmNameController
+                      .onPageLoad(answers.id, CheckMode)
+                      .url}">
+                     |${messages("site.enterInformation")}
+                     |</a>""".stripMargin
+                )
+              )
+            )(answer => ValueViewModel(HtmlFormat.escape(answer).toString)),
+            actions =
+              if (maybeAnswers.nonEmpty)
+                Seq(
+                  ActionItemViewModel(
+                    "site.change",
+                    controllers.cwf1.routes.PersonOrFirmNameController.onPageLoad(answers.id, CheckMode).url
+                  )
+                    .withVisuallyHiddenText(messages("cwf1.personOrFirmName.change.hidden"))
+                    .withAttribute("id" -> "person-firm-name")
+                )
+              else Nil
           )
-            .withVisuallyHiddenText(messages("cwf1.personOrFirmName.change.hidden"))
-            .withAttribute("id" -> "person-firm-name")
         )
-      )
+      case _          => None
     }
+  }
 }

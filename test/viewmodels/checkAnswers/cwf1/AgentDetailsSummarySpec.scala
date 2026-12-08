@@ -19,28 +19,60 @@ package viewmodels.checkAnswers.cwf1
 import base.SpecBase
 import models.CheckMode
 import models.cwf1.AgentDetails
-import pages.cwf1.AgentDetailsPage
+import pages.cwf1.{AgentDetailsPage, AreYouAnAgentPage}
 import play.api.i18n.Messages
 
 class AgentDetailsSummarySpec extends SpecBase {
   private given Messages = play.api.test.Helpers.stubMessages()
 
   "AgentDetailsSummary" - {
-    "must return no rows when agent's details do not exist" in {
+    "must return a row with Enter information link when agent's details do not exist" in {
+      val userAnswers = emptyUserAnswers.set(AreYouAnAgentPage, true).success.value
+
       val result =
-        AgentDetailsSummary.rows(emptyUserAnswers)
+        AgentDetailsSummary.rows(userAnswers).value
+
+      result.head.key.content.asHtml.toString() mustEqual "cwf1.agentDetails.fullName.checkYourAnswersLabel"
+      result(1).key.content.asHtml.toString() mustEqual "cwf1.agentDetails.clientReference.checkYourAnswersLabel"
+
+      val contentString = result.head.value.content.asHtml.toString()
+      contentString must include("site.enterInformation")
+      contentString must include(
+        controllers.cwf1.routes.AgentDetailsController
+          .onPageLoad(userAnswers.id, CheckMode)
+          .url
+      )
+    }
+
+    "must return no rows when user is not an agent" in {
+      val userAnswers = emptyUserAnswers
+        .set(AreYouAnAgentPage, false)
+        .success
+        .value
+
+      val result =
+        AgentDetailsSummary.rows(userAnswers)
 
       result mustBe empty
     }
 
-    "must return two rows when agent's details exist" in {
+    "must return two rows when agent's details exist and user is an agent" in {
       val agentsDetails = AgentDetails(fullName = "Name", clientReference = Some("12345667"))
-      val userAnswers   = emptyUserAnswers.set(AgentDetailsPage, agentsDetails).success.value
+      val userAnswers   = emptyUserAnswers
+        .set(AreYouAnAgentPage, true)
+        .success
+        .value
+        .set(AgentDetailsPage, agentsDetails)
+        .success
+        .value
 
       val result =
         AgentDetailsSummary.rows(userAnswers).value
 
       result must have size 2
+
+      result.head.key.content.asHtml.toString() mustEqual "cwf1.agentDetails.fullName.checkYourAnswersLabel"
+      result(1).key.content.asHtml.toString() mustEqual "cwf1.agentDetails.clientReference.checkYourAnswersLabel"
 
       result(1).value.content.toString   must include("12345667")
       result.head.value.content.toString must include("Name")
@@ -54,17 +86,31 @@ class AgentDetailsSummarySpec extends SpecBase {
       result(1).actions.value.items.head.href mustBe expectedUrl
     }
 
-    "must return two rows with not provided when only agent's full name exists" in {
+    "must return two rows with Enter information link when only agent's full name exists and user is an agent" in {
       val agentsDetails = AgentDetails(fullName = "Name", clientReference = None)
-      val userAnswers   = emptyUserAnswers.set(AgentDetailsPage, agentsDetails).success.value
+      val userAnswers   = emptyUserAnswers
+        .set(AreYouAnAgentPage, true)
+        .success
+        .value
+        .set(AgentDetailsPage, agentsDetails)
+        .success
+        .value
 
       val result =
         AgentDetailsSummary.rows(userAnswers).value
 
       result must have size 2
 
+      result.head.key.content.asHtml.toString() mustEqual "cwf1.agentDetails.fullName.checkYourAnswersLabel"
+      result(1).key.content.asHtml.toString() mustEqual "cwf1.agentDetails.clientReference.checkYourAnswersLabel"
+
       result.head.value.content.toString must include("Name")
-      result(1).value.content.toString   must include("site.notProvided")
+      result(1).value.content.toString   must include("site.enterInformation")
+      result(1).value.content.toString   must include(
+        controllers.cwf1.routes.AgentDetailsController
+          .onPageLoad(userAnswers.id, CheckMode)
+          .url
+      )
 
       val expectedUrl =
         controllers.cwf1.routes.AgentDetailsController

@@ -17,8 +17,9 @@
 package viewmodels.checkAnswers.cwf1
 
 import models.{CheckMode, UserAnswers}
-import pages.cwf1.BusinessNamePage
+import pages.cwf1.{BusinessNamePage, DoYouHaveABusinessNamePage}
 import play.api.i18n.Messages
+import uk.gov.hmrc.govukfrontend.views.Aliases.HtmlContent
 import uk.gov.hmrc.govukfrontend.views.viewmodels.content.Text
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryListRow
 import viewmodels.govuk.summarylist.*
@@ -26,19 +27,41 @@ import viewmodels.implicits.*
 
 object BusinessNameSummary {
 
-  def row(answers: UserAnswers)(implicit messages: Messages): Option[SummaryListRow] =
-    answers.get(BusinessNamePage).map { businessName =>
-      SummaryListRowViewModel(
-        key = "cwf1.businessName.checkYourAnswersLabel",
-        value = ValueViewModel(Text(businessName)),
-        actions = Seq(
-          ActionItemViewModel(
-            "site.change",
-            controllers.cwf1.routes.BusinessNameController.onPageLoad(answers.id, CheckMode).url
+  def row(answers: UserAnswers)(implicit messages: Messages): Option[SummaryListRow] = {
+    val maybeAnswer = answers.get(BusinessNamePage)
+
+    val businessHasName = answers.get(DoYouHaveABusinessNamePage)
+
+    businessHasName match {
+      case Some(true) =>
+        Some(
+          SummaryListRowViewModel(
+            key = "cwf1.businessName.checkYourAnswersLabel",
+            value = maybeAnswer.fold(
+              ValueViewModel(
+                HtmlContent(
+                  s"""<a class="govuk-link"
+                       |href="${controllers.cwf1.routes.BusinessNameController.onPageLoad(answers.id, CheckMode).url}">
+                       |${messages("site.enterInformation")}
+                       |</a>""".stripMargin
+                )
+              )
+            )(businessName => ValueViewModel(Text(businessName))),
+            actions =
+              if (maybeAnswer.nonEmpty)
+                Seq(
+                  ActionItemViewModel(
+                    "site.change",
+                    controllers.cwf1.routes.BusinessNameController.onPageLoad(answers.id, CheckMode).url
+                  )
+                    .withVisuallyHiddenText(messages("cwf1.businessName.change.hidden"))
+                    .withAttribute("id" -> "business-name")
+                )
+              else Nil
           )
-            .withVisuallyHiddenText(messages("cwf1.businessName.change.hidden"))
-            .withAttribute("id" -> "business-name")
         )
-      )
+      case _          =>
+        None
     }
+  }
 }

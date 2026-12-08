@@ -19,28 +19,45 @@ package viewmodels.checkAnswers.cwf1
 import models.{CheckMode, UserAnswers}
 import pages.cwf1.DoYouWorkForAnotherPersonOrFirmPage
 import play.api.i18n.Messages
+import uk.gov.hmrc.govukfrontend.views.viewmodels.content.HtmlContent
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryListRow
 import viewmodels.govuk.summarylist.*
 import viewmodels.implicits.*
 
 object DoYouWorkForAnotherPersonOrFirmSummary {
 
-  def row(answers: UserAnswers)(implicit messages: Messages): Option[SummaryListRow] =
-    answers.get(DoYouWorkForAnotherPersonOrFirmPage).map { answer =>
+  def row(answers: UserAnswers)(implicit messages: Messages): Option[SummaryListRow] = {
+    val maybeAnswer = answers.get(DoYouWorkForAnotherPersonOrFirmPage)
 
-      val value = if (answer) "site.yes" else "site.no"
+    val value = if (maybeAnswer.getOrElse(false)) "site.yes" else "site.no"
 
+    Some(
       SummaryListRowViewModel(
         key = "cwf1.doYouWorkForAnotherPersonOrFirm.checkYourAnswersLabel",
-        value = ValueViewModel(value),
-        actions = Seq(
-          ActionItemViewModel(
-            "site.change",
-            controllers.cwf1.routes.DoYouWorkForAnotherPersonOrFirmController.onPageLoad(answers.id, CheckMode).url
+        value = ValueViewModel(
+          HtmlContent(
+            if (maybeAnswer.nonEmpty) messages(value)
+            else
+              s"""<a class="govuk-link" href="${controllers.cwf1.routes.DoYouWorkForAnotherPersonOrFirmController
+                  .onPageLoad(answers.id, CheckMode)
+                  .url}">
+             |${messages("site.enterInformation")}
+             |</a>""".stripMargin
           )
-            .withVisuallyHiddenText(messages("cwf1.doYouWorkForAnotherPersonOrFirm.change.hidden"))
-            .withAttribute("id" -> "work-person-firm")
-        )
+        ),
+        actions =
+          if (maybeAnswer.nonEmpty)
+            Seq(
+              ActionItemViewModel(
+                "site.change",
+                controllers.cwf1.routes.DoYouWorkForAnotherPersonOrFirmController.onPageLoad(answers.id, CheckMode).url
+              )
+                .withVisuallyHiddenText(messages("cwf1.doYouWorkForAnotherPersonOrFirm.change.hidden"))
+                .withAttribute("id" -> "work-person-firm")
+            )
+          else Nil
       )
-    }
+    )
+
+  }
 }

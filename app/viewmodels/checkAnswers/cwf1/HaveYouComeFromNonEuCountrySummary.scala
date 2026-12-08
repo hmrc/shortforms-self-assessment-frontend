@@ -17,8 +17,9 @@
 package viewmodels.checkAnswers.cwf1
 
 import models.{CheckMode, UserAnswers}
-import pages.cwf1.HaveYouComeFromNonEuCountryPage
+import pages.cwf1.{AreYouUkResidentPage, HaveYouComeFromNonEuCountryPage}
 import play.api.i18n.Messages
+import uk.gov.hmrc.govukfrontend.views.viewmodels.content.HtmlContent
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryListRow
 import viewmodels.govuk.summarylist.*
 import viewmodels.implicits.*
@@ -26,21 +27,41 @@ import viewmodels.implicits.*
 object HaveYouComeFromNonEuCountrySummary {
 
   def row(answers: UserAnswers)(implicit messages: Messages): Option[SummaryListRow] =
-    answers.get(HaveYouComeFromNonEuCountryPage).map { answer =>
+    val maybeAnswer = answers.get(HaveYouComeFromNonEuCountryPage)
 
-      val value = if (answer) "site.yes" else "site.no"
+    val areYouUkResident = answers.get(AreYouUkResidentPage)
 
-      SummaryListRowViewModel(
-        key = "cwf1.haveYouComeFromNonEuCountry.checkYourAnswersLabel",
-        value = ValueViewModel(value),
-        actions = Seq(
-          ActionItemViewModel(
-            "site.change",
-            controllers.cwf1.routes.HaveYouComeFromNonEuCountryController.onPageLoad(answers.id, CheckMode).url
+    val value = if (maybeAnswer.getOrElse(false)) "site.yes" else "site.no"
+
+    areYouUkResident match {
+      case Some(false) =>
+        Some(
+          SummaryListRowViewModel(
+            key = "cwf1.haveYouComeFromNonEuCountry.checkYourAnswersLabel",
+            value = ValueViewModel(
+              HtmlContent(
+                if (maybeAnswer.nonEmpty) messages(value)
+                else
+                  s"""<a class="govuk-link" href="${controllers.cwf1.routes.HaveYouComeFromNonEuCountryController
+                      .onPageLoad(answers.id, CheckMode)
+                      .url}">
+                 |${messages("site.enterInformation")}
+                 |</a>""".stripMargin
+              )
+            ),
+            actions =
+              if (maybeAnswer.nonEmpty)
+                Seq(
+                  ActionItemViewModel(
+                    "site.change",
+                    controllers.cwf1.routes.HaveYouComeFromNonEuCountryController.onPageLoad(answers.id, CheckMode).url
+                  )
+                    .withVisuallyHiddenText(messages("cwf1.haveYouComeFromNonEuCountry.change.hidden"))
+                    .withAttribute("id" -> "travel-uk")
+                )
+              else Nil
           )
-            .withVisuallyHiddenText(messages("cwf1.haveYouComeFromNonEuCountry.change.hidden"))
-            .withAttribute("id" -> "travel-uk")
         )
-      )
+      case _           => None
     }
 }

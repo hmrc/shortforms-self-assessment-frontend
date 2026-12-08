@@ -17,7 +17,7 @@
 package viewmodels.checkAnswers.cwf1
 
 import models.{CheckMode, UserAnswers}
-import pages.cwf1.AgentDetailsPage
+import pages.cwf1.{AgentDetailsPage, AreYouAnAgentPage}
 import play.api.i18n.Messages
 import uk.gov.hmrc.govukfrontend.views.viewmodels.content.HtmlContent
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryListRow
@@ -26,40 +26,75 @@ import viewmodels.implicits.*
 
 object AgentDetailsSummary {
 
-  def rows(answers: UserAnswers)(implicit messages: Messages): Option[Seq[SummaryListRow]] =
-    answers.get(AgentDetailsPage).map { answer =>
+  def rows(answers: UserAnswers)(implicit messages: Messages): Option[Seq[SummaryListRow]] = {
+    val maybeAgentDetails = answers.get(AgentDetailsPage)
 
-      val fullNameRow = SummaryListRowViewModel(
-        key = "cwf1.agentDetails.fullName.checkYourAnswersLabel",
-        value = ValueViewModel(HtmlContent(answer.fullName)),
-        actions = Seq(
-          ActionItemViewModel(
-            "site.change",
-            controllers.cwf1.routes.AgentDetailsController.onPageLoad(answers.id, CheckMode).url
-          )
-            .withVisuallyHiddenText(messages("cwf1.agentDetails.fullName.change.hidden"))
-            .withAttribute("id" -> "agent-full-name")
-        )
-      )
+    val areYouAnAgent = answers.get(AreYouAnAgentPage)
 
-      val clientReferenceRow = {
-        val clientReference = answer.clientReference
-        SummaryListRowViewModel(
-          key = "cwf1.agentDetails.clientReference.checkYourAnswersLabel",
-          value = ValueViewModel(HtmlContent(clientReference.getOrElse(messages("site.notProvided")))),
-          actions = Seq(
-            ActionItemViewModel(
-              if (clientReference.nonEmpty) "site.change" else "site.add",
-              controllers.cwf1.routes.AgentDetailsController
-                .onPageLoad(answers.id, CheckMode)
-                .url
+    areYouAnAgent match {
+      case Some(true) =>
+        val fullNameRow = SummaryListRowViewModel(
+          key = "cwf1.agentDetails.fullName.checkYourAnswersLabel",
+          value = ValueViewModel(
+            HtmlContent(
+              maybeAgentDetails
+                .map(_.fullName)
+                .getOrElse(
+                  s"""<a class="govuk-link" href="${controllers.cwf1.routes.AgentDetailsController
+                      .onPageLoad(answers.id, CheckMode)
+                      .url}">
+                   |${messages("site.enterInformation")}
+                   |</a>""".stripMargin
+                )
             )
-              .withVisuallyHiddenText(messages("cwf1.agentDetails.clientReference.change.hidden"))
-              .withAttribute("id" -> "agent-client-ref")
-          )
+          ),
+          actions =
+            if (maybeAgentDetails.map(_.fullName).nonEmpty)
+              Seq(
+                ActionItemViewModel(
+                  "site.change",
+                  controllers.cwf1.routes.AgentDetailsController.onPageLoad(answers.id, CheckMode).url
+                )
+                  .withVisuallyHiddenText(messages("cwf1.agentDetails.fullName.change.hidden"))
+                  .withAttribute("id" -> "agent-full-name")
+              )
+            else Nil
         )
-      }
 
-      Seq(fullNameRow, clientReferenceRow)
+        val clientReferenceRow = {
+          val clientReference = maybeAgentDetails.flatMap(_.clientReference)
+          SummaryListRowViewModel(
+            key = "cwf1.agentDetails.clientReference.checkYourAnswersLabel",
+            value = ValueViewModel(
+              HtmlContent(
+                clientReference.getOrElse(
+                  s"""<a class="govuk-link" href="${controllers.cwf1.routes.AgentDetailsController
+                      .onPageLoad(answers.id, CheckMode)
+                      .url}">
+                     |${messages("site.enterInformation")}
+                     |</a>""".stripMargin
+                )
+              )
+            ),
+            actions =
+              if (clientReference.nonEmpty)
+                Seq(
+                  ActionItemViewModel(
+                    "site.change",
+                    controllers.cwf1.routes.AgentDetailsController
+                      .onPageLoad(answers.id, CheckMode)
+                      .url
+                  )
+                    .withVisuallyHiddenText(messages("cwf1.agentDetails.clientReference.change.hidden"))
+                    .withAttribute("id" -> "agent-client-ref")
+                )
+              else Nil
+          )
+        }
+        Some(Seq(fullNameRow, clientReferenceRow))
+
+      case _ =>
+        None
     }
+  }
 }

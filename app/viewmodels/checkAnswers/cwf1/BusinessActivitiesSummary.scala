@@ -20,16 +20,25 @@ import models.{CheckMode, UserAnswers}
 import pages.cwf1.BusinessActivitiesPage
 import play.api.i18n.Messages
 import play.twirl.api.HtmlFormat
-import uk.gov.hmrc.govukfrontend.views.viewmodels.content.HtmlContent
+import uk.gov.hmrc.govukfrontend.views.Aliases.HtmlContent
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryListRow
 import viewmodels.govuk.summarylist.*
 import viewmodels.implicits.*
 
 object BusinessActivitiesSummary {
 
-  def row(answers: UserAnswers)(implicit messages: Messages): Option[SummaryListRow] =
-    answers.get(BusinessActivitiesPage).map { answer =>
-      val value = ValueViewModel(
+  def row(answers: UserAnswers)(implicit messages: Messages): Option[SummaryListRow] = {
+    val maybeAnswer = answers.get(BusinessActivitiesPage)
+
+    val value = ValueViewModel(
+      maybeAnswer.fold(
+        HtmlContent(
+          s"""<a class="govuk-link"
+                 |href="${controllers.cwf1.routes.BusinessActivitiesController.onPageLoad(answers.id, CheckMode).url}">
+                 |${messages("site.enterInformation")}
+                 |</a>""".stripMargin
+        )
+      )(answer =>
         HtmlContent(
           answer
             .map { activity =>
@@ -42,17 +51,23 @@ object BusinessActivitiesSummary {
             )
         )
       )
+    )
 
+    Some(
       SummaryListRowViewModel(
         key = "cwf1.businessActivities.checkYourAnswersLabel",
         value = value,
-        actions = Seq(
-          ActionItemViewModel(
-            "site.change",
-            controllers.cwf1.routes.BusinessActivitiesController.onPageLoad(answers.id, CheckMode).url
-          )
-            .withVisuallyHiddenText(messages("cwf1.businessActivities.change.hidden"))
-        )
+        actions =
+          if (maybeAnswer.nonEmpty)
+            Seq(
+              ActionItemViewModel(
+                "site.change",
+                controllers.cwf1.routes.BusinessActivitiesController.onPageLoad(answers.id, CheckMode).url
+              )
+                .withVisuallyHiddenText(messages("cwf1.businessActivities.change.hidden"))
+            )
+          else Nil
       )
-    }
+    )
+  }
 }

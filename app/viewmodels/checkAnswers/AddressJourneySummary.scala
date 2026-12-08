@@ -31,36 +31,65 @@ object AddressJourneySummary {
   def row(answers: UserAnswers, page: QuestionPage[ConfirmedAddress])(implicit
     messages: Messages
   ): Option[SummaryListRow] =
-    answers.get(page).flatMap { confirmed =>
-      val addressConfig = config(answers, page)
+    val addressConfig = config(answers, page)
 
-      confirmed.address match {
-        case AddressDetails(lines, _, postcode, _, _, _) if lines.size >= 2 && postcode.exists(_.trim.nonEmpty) =>
-          val addressHtml = HtmlFormat.fill(
-            confirmed.address.displayLines.map { line =>
-              HtmlFormat.raw(
-                s"<div>${HtmlFormat.escape(line).body}</div>"
-              )
-            }
-          )
+    answers.get(page) match {
+      case Some(confirmed) =>
+        confirmed.address match {
+          case AddressDetails(lines, _, postcode, _, _, _) if lines.size >= 2 && postcode.exists(_.trim.nonEmpty) =>
+            val addressHtml = HtmlFormat.fill(
+              confirmed.address.displayLines.map { line =>
+                HtmlFormat.raw(
+                  s"<div>${HtmlFormat.escape(line).body}</div>"
+                )
+              }
+            )
 
-          Some(
-            SummaryListRowViewModel(
-              KeyViewModel(Text(messages(addressConfig.label))),
-              ValueViewModel(HtmlContent(addressHtml)),
-              Seq(
-                ActionItemViewModel(
-                  Text(messages("site.change")),
-                  addressConfig.changeUrl
-                ).withVisuallyHiddenText(messages(addressConfig.hiddenText))
-                  .withAttribute("id" -> addressConfig.id)
+            Some(
+              SummaryListRowViewModel(
+                KeyViewModel(Text(messages(addressConfig.label))),
+                ValueViewModel(HtmlContent(addressHtml)),
+                Seq(
+                  ActionItemViewModel(
+                    Text(messages("site.change")),
+                    addressConfig.changeUrl
+                  ).withVisuallyHiddenText(messages(addressConfig.hiddenText))
+                    .withAttribute("id" -> addressConfig.id)
+                )
               )
             )
-          )
+          case _                                                                                                  => None
+        }
 
-        case _ =>
-          None
-      }
+      case None =>
+        page match {
+          case PersonOrFirmAddressPage                    =>
+            val workForAnother = answers.get(DoYouWorkForAnotherPersonOrFirmPage)
+
+            workForAnother match {
+              case Some(true) =>
+                Some(
+                  SummaryListRowViewModel(
+                    KeyViewModel(Text(messages(addressConfig.label))),
+                    ValueViewModel(HtmlContent(s"""<a class="govuk-link" href="${addressConfig.changeUrl}">
+                       |${messages("site.enterInformation")}
+                       |</a>""".stripMargin))
+                  )
+                )
+              case _          => None
+            }
+          case AgentAddressPage | PreviousHomeAddressPage =>
+            Some(
+              SummaryListRowViewModel(
+                KeyViewModel(Text(messages(addressConfig.label))),
+                ValueViewModel(HtmlContent(s"""<a class="govuk-link" href="${addressConfig.changeUrl}">
+                   |${messages("site.enterInformation")}
+                   |</a>""".stripMargin))
+              )
+            )
+          case _                                          =>
+            None
+        }
     }
 }
 

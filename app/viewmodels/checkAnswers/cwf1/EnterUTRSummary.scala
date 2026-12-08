@@ -20,25 +20,45 @@ import models.{CheckMode, UserAnswers}
 import pages.cwf1.EnterUTRPage
 import play.api.i18n.Messages
 import play.twirl.api.HtmlFormat
+import uk.gov.hmrc.govukfrontend.views.Aliases.HtmlContent
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryListRow
 import viewmodels.govuk.summarylist.*
 import viewmodels.implicits.*
 
 object EnterUTRSummary {
 
-  def row(answers: UserAnswers)(implicit messages: Messages): Option[SummaryListRow] =
-    answers.get(EnterUTRPage).map { answer =>
+  def row(answers: UserAnswers)(implicit messages: Messages): Option[SummaryListRow] = {
+    val maybeAnswer = answers.get(EnterUTRPage)
+
+    Some(
       SummaryListRowViewModel(
         key = "cwf1.enterUTR.checkYourAnswersLabel",
-        value = ValueViewModel(HtmlFormat.escape(answer).toString),
-        actions = Seq(
-          ActionItemViewModel(
-            "site.change",
-            controllers.cwf1.routes.EnterUTRController.onPageLoad(answers.id, CheckMode).url
+        value = maybeAnswer.fold(
+          ValueViewModel(
+            HtmlContent(
+              s"""<a class="govuk-link"
+                   |href="${controllers.cwf1.routes.EnterUTRController.onPageLoad(answers.id, CheckMode).url}">
+                   |${messages("site.enterInformation")}
+                   |</a>""".stripMargin
+            )
           )
-            .withVisuallyHiddenText(messages("cwf1.enterUTR.change.hidden"))
-            .withAttribute("id" -> "unique-taxpayer-reference")
-        )
+        )(utr =>
+          ValueViewModel(
+            HtmlContent(HtmlFormat.escape(utr))
+          )
+        ),
+        actions =
+          if (maybeAnswer.nonEmpty)
+            Seq(
+              ActionItemViewModel(
+                "site.change",
+                controllers.cwf1.routes.EnterUTRController.onPageLoad(answers.id, CheckMode).url
+              )
+                .withVisuallyHiddenText(messages("cwf1.enterUTR.change.hidden"))
+                .withAttribute("id" -> "unique-taxpayer-reference")
+            )
+          else Nil
       )
-    }
+    )
+  }
 }

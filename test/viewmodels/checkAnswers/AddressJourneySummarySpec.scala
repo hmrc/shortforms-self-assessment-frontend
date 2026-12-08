@@ -18,11 +18,11 @@ package viewmodels.checkAnswers
 
 import base.SpecBase
 import models.address.{AddressDetails, ConfirmedAddress}
+import models.cwf1.AddressType
 import org.scalatest.LoneElement
 import pages.AddressPage
+import pages.cwf1.*
 import play.api.test.Helpers.stubMessages
-import models.cwf1.AddressType
-import pages.cwf1._
 
 class AddressJourneySummarySpec extends SpecBase with LoneElement {
 
@@ -216,6 +216,54 @@ class AddressJourneySummarySpec extends SpecBase with LoneElement {
 
         actionItem.attributes("id") must include(expectedId)
       }
+    }
+
+    "must return a row with Enter information link when AgentAddress does not exist" in {
+      val result = AddressJourneySummary.row(emptyUserAnswers, AgentAddressPage)(msgs).value
+
+      result.key.content.asHtml.toString() mustEqual "cwf1.agentAddress.checkYourAnswersLabel"
+
+      val contentString = result.value.content.asHtml.toString()
+      contentString must include("site.enterInformation")
+      contentString must include(
+        controllers.cwf1.routes.AddressLookupController.change(AddressType.Agent, userAnswersId).url
+      )
+    }
+
+    "must return a row with Enter information link when PreviousHomeAddress does not exist" in {
+      val result = AddressJourneySummary.row(emptyUserAnswers, PreviousHomeAddressPage)(msgs).value
+
+      result.key.content.asHtml.toString() mustEqual "cwf1.previousHomeAddress.checkYourAnswersLabel"
+
+      val contentString = result.value.content.asHtml.toString()
+      contentString must include("site.enterInformation")
+      contentString must include(
+        controllers.cwf1.routes.AddressLookupController.change(AddressType.PreviousHome, userAnswersId).url
+      )
+    }
+
+    "must return a row with Enter information link when PersonOrFirmAddressPage does not exist but user does work for another" in {
+
+      val userAnswers = emptyUserAnswers.set(DoYouWorkForAnotherPersonOrFirmPage, true).success.value
+
+      val result = AddressJourneySummary.row(userAnswers, PersonOrFirmAddressPage)(msgs).value
+
+      result.key.content.asHtml.toString() mustEqual "cwf1.personOrFirmAddress.checkYourAnswersLabel"
+
+      val contentString = result.value.content.asHtml.toString()
+      contentString must include("site.enterInformation")
+      contentString must include(
+        controllers.cwf1.routes.AddressLookupController.change(AddressType.PersonOrFirm, userAnswersId).url
+      )
+    }
+
+    "must return None when PersonOrFirmAddressPage does not exist and user doesn't work for another" in {
+
+      val userAnswers = emptyUserAnswers.set(DoYouWorkForAnotherPersonOrFirmPage, false).success.value
+
+      val result = AddressJourneySummary.row(userAnswers, PersonOrFirmAddressPage)(msgs)
+
+      result mustBe None
     }
 
     "must HTML-escape address display lines" in {
