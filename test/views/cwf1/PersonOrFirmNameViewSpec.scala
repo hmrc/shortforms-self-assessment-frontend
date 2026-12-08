@@ -74,7 +74,7 @@ class PersonOrFirmNameViewSpec extends SpecBase with GuiceOneAppPerSuite {
     }
 
     Seq(
-      ("is not entered", "", "Enter the name of the person or firm business name"),
+      ("is not entered", "", "Enter the name of the person or firm"),
       ("is too long", "A" * 101, "The name of the person or firm must be 100 characters or less"),
       (
         "has invalid characters",
