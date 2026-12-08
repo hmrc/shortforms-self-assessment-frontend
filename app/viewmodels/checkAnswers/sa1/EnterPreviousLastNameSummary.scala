@@ -19,6 +19,7 @@ package viewmodels.checkAnswers.sa1
 import models.{CheckMode, UserAnswers}
 import pages.sa1.{AddPreviousLastNamePage, PreviousLastNamePage}
 import play.api.i18n.Messages
+import uk.gov.hmrc.govukfrontend.views.Aliases.HtmlContent
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryListRow
 import viewmodels.govuk.summarylist.*
 import viewmodels.implicits.*
@@ -39,33 +40,63 @@ object EnterPreviousLastNameSummary {
         Seq(
           SummaryListRowViewModel(
             key = "sa1.enterPreviousLastName.checkYourAnswersLabel",
-            value = ValueViewModel(
-              previousName.map(_.previousLastName).getOrElse(messages("site.notProvided"))
-            ),
-            actions = Seq(
-              action(
-                answers.id,
-                previousName.isDefined,
-                "sa1.enterPreviousLastName.change.hidden",
-                "previous-last-name"
+            value = previousName.fold(
+              ValueViewModel(
+                HtmlContent(
+                  s"""<a class="govuk-link"
+                     |href="${controllers.sa1.routes.EnterPreviousLastNameController
+                      .onPageLoad(answers.id, CheckMode)
+                      .url}">
+                     |${messages("site.enterInformation")}
+                     |</a>""".stripMargin
+                )
               )
-            )
+            )(previousName =>
+              ValueViewModel(
+                previousName.previousLastName
+              )
+            ),
+            actions =
+              if (previousName.nonEmpty)
+                Seq(
+                  action(
+                    answers.id,
+                    previousName.isDefined,
+                    "sa1.enterPreviousLastName.change.hidden",
+                    "previous-last-name"
+                  )
+                )
+              else Nil
           ),
           SummaryListRowViewModel(
             key = "sa1.enterPreviousLastName.date.checkYourAnswersLabel",
-            value = ValueViewModel(
-              previousName
-                .map(_.lastNameChangeDate.format(dateFormatter))
-                .getOrElse(messages("site.notProvided"))
-            ),
-            actions = Seq(
-              action(
-                answers.id,
-                previousName.isDefined,
-                "sa1.enterPreviousLastName.date.change.hidden",
-                "previous-last-name-date"
+            value = previousName.fold(
+              ValueViewModel(
+                HtmlContent(
+                  s"""<a class="govuk-link"
+                     |href="${controllers.sa1.routes.EnterPreviousLastNameController
+                      .onPageLoad(answers.id, CheckMode)
+                      .url}">
+                     |${messages("site.enterInformation")}
+                     |</a>""".stripMargin
+                )
               )
-            )
+            )(previousName =>
+              ValueViewModel(
+                previousName.lastNameChangeDate.format(dateFormatter)
+              )
+            ),
+            actions =
+              if (previousName.nonEmpty)
+                Seq(
+                  action(
+                    answers.id,
+                    previousName.isDefined,
+                    "sa1.enterPreviousLastName.date.change.hidden",
+                    "previous-last-name-date"
+                  )
+                )
+              else Nil
           )
         )
 
@@ -79,7 +110,7 @@ object EnterPreviousLastNameSummary {
     id: String
   )(implicit messages: Messages) =
     ActionItemViewModel(
-      if (isProvided) "site.change" else "site.add",
+      "site.change",
       controllers.sa1.routes.EnterPreviousLastNameController
         .onPageLoad(journeyId, CheckMode)
         .url

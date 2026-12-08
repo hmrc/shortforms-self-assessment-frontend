@@ -20,6 +20,7 @@ import models.{CheckMode, UserAnswers}
 import pages.sa1.{DoYouHaveANinoPage, EnterNationalInsuranceNumberPage}
 import play.api.i18n.Messages
 import play.twirl.api.HtmlFormat
+import uk.gov.hmrc.govukfrontend.views.Aliases.HtmlContent
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryListRow
 import viewmodels.govuk.summarylist.*
 import viewmodels.implicits.*
@@ -35,20 +36,35 @@ object EnterNationalInsuranceNumberSummary {
         Seq(
           SummaryListRowViewModel(
             key = "sa1.enterNationalInsuranceNumber.checkYourAnswersLabel",
-            value = ValueViewModel(
-              HtmlFormat.escape(nino.getOrElse(messages("site.enterInformation"))).toString
+            value = nino.fold(
+              ValueViewModel(
+                HtmlContent(
+                  s"""<a class="govuk-link"
+                     |href="${controllers.sa1.routes.EnterNationalInsuranceNumberController
+                      .onPageLoad(answers.id, CheckMode)
+                      .url}">
+                     |${messages("site.enterInformation")}
+                     |</a>""".stripMargin
+                )
+              )
+            )(nino =>
+              ValueViewModel(
+                HtmlFormat.escape(nino).toString
+              )
             ),
-            actions = Seq(
-              ActionItemViewModel(
-                if (isProvided) "site.change" else "site.add",
-                controllers.sa1.routes.EnterNationalInsuranceNumberController.onPageLoad(answers.id, CheckMode).url
-              ).withVisuallyHiddenText(
-                messages("sa1.enterNationalInsuranceNumber.change.hidden")
-              ).withAttribute("id" -> "national-insurance-number")
-            )
+            actions =
+              if (isProvided)
+                Seq(
+                  ActionItemViewModel(
+                    "site.change",
+                    controllers.sa1.routes.EnterNationalInsuranceNumberController.onPageLoad(answers.id, CheckMode).url
+                  ).withVisuallyHiddenText(
+                    messages("sa1.enterNationalInsuranceNumber.change.hidden")
+                  ).withAttribute("id" -> "national-insurance-number")
+                )
+              else Nil
           )
         )
-
-      case _ => Seq.empty
+      case _          => Seq.empty
     }
 }

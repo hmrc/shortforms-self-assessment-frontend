@@ -62,7 +62,7 @@ class EnterNationalInsuranceNumberSummarySpec extends SpecBase with LoneElement 
       actionItem.href mustBe expectedUrl
     }
 
-    "must show not provided with an Add action when the user has a NINO but has not entered it" in {
+    "must show Enter information link when the user has a NINO but has not entered it" in {
       val userAnswers =
         emptyUserAnswers
           .set(DoYouHaveANinoPage, true)
@@ -72,11 +72,13 @@ class EnterNationalInsuranceNumberSummarySpec extends SpecBase with LoneElement 
       val result =
         EnterNationalInsuranceNumberSummary.row(userAnswers)(msgs)
 
-      val actionItem = result.head.actions.value.items.loneElement
-
       result                             must have size 1
       result.head.value.content.toString must include(msgs("site.enterInformation"))
-      actionItem.content.toString        must include(msgs("site.add"))
+      result.head.value.content.toString must include(
+        controllers.sa1.routes.EnterNationalInsuranceNumberController
+          .onPageLoad(userAnswers.id, CheckMode)
+          .url
+      )
     }
   }
 }
