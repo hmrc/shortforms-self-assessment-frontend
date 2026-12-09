@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- edited with XMLSpy v2008 (http://www.altova.com) by rz7q13 (Cap Gemini UK Plc) -->
 <!--
   ShortForms.xsd
-  Describes a Short Form Submission.
+  Describes a Short Form Submission
 
   Change History
   v0.1 - 06/05/2014 - Initial version
@@ -9,7 +10,8 @@
 <xs:schema xmlns:sf="http://www.hmrc.gov.uk/iforms-channel/shortform/1" xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="http://www.hmrc.gov.uk/iforms-channel/shortform/1" elementFormDefault="qualified" attributeFormDefault="unqualified" version="0.1">
 	<xs:element name="ShortForm">
 		<xs:annotation>
-			<xs:documentation>XML Document that describes a Short Form Submission.</xs:documentation>
+			<xs:documentation>XML Document that describes a Short Form Submission.  <!-- e.g. such as for the Shrot Form at https://online.hmrc.gov.uk/shortforms/form/SA1?dept-name=&sub-dept-name=&location=43&origin=http://www.hmrc.gov.uk -->
+			</xs:documentation>
 		</xs:annotation>
 		<xs:complexType>
 			<xs:sequence>
@@ -31,7 +33,7 @@
 							</xs:element>
 							<xs:element name="Session_ID" type="xs:string">
 								<xs:annotation>
-									<xs:documentation>The Session Identifier under which the submission was made.</xs:documentation>
+									<xs:documentation>The Session Identifier under which the submission was made.  e.g. 1PTTXoCJFpi5H0ThspA59GazfDGDQtWbRBymZBBfxoUk2wyLdlDR!853017282!174413679!80!443!1062163347156</xs:documentation>
 								</xs:annotation>
 							</xs:element>
 						</xs:sequence>

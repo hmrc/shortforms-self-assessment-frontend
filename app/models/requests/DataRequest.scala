@@ -19,4 +19,4 @@ package models.requests
 import models.UserAnswers
 
 class DataRequest[A](request: IdentifierRequest[A], val userAnswers: UserAnswers)
-    extends IdentifierRequest[A](request, request.userId, request.nino, request.affinityGroup)
+    extends IdentifierRequest[A](request, request.userId, request.nino, request.credentialId, request.affinityGroup)

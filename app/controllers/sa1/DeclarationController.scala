@@ -24,8 +24,7 @@ import pages.sa1.DeclarationPage
 import play.api.Logging
 import play.api.mvc.{Action, AnyContent, Result}
 import repositories.SessionRepository
-import services.SA1SubmissionMapper
-import services.sa1.{SA1SubmissionError, SA1SubmissionService}
+import services.sa1.{SA1SubmissionError, SA1SubmissionMapper, SA1SubmissionService}
 import uk.gov.hmrc.http.HeaderCarrier
 import utils.ErrorReference
 import views.html.SystemErrorView
@@ -79,7 +78,7 @@ class DeclarationController @Inject() (
         Future.successful(InternalServerError(systemErrorView(Some(reference))))
       case Right(submission) =>
         submissionService
-          .submit(submission, request.userId, request.affinityGroup)
+          .submit(submission, request.credentialId, request.affinityGroup)
           .flatMap {
             case Right(acknowledgement)                            =>
               val confirmation =

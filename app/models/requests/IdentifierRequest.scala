@@ -23,5 +23,6 @@ class IdentifierRequest[A](
   request: Request[A],
   val userId: String,
   val nino: Option[String],
+  val credentialId: String,
   val affinityGroup: AffinityGroup
 ) extends WrappedRequest[A](request)

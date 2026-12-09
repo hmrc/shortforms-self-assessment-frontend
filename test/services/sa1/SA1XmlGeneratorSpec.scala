@@ -20,7 +20,6 @@ import base.SpecBase
 import models.sa1.{SA1Address, SA1Reasons, SA1Submission, Submitter}
 
 import java.time.{LocalDate, ZoneId, ZonedDateTime}
-import javax.xml.parsers.DocumentBuilderFactory
 
 class SA1XmlGeneratorSpec extends SpecBase {
 
@@ -145,15 +144,18 @@ class SA1XmlGeneratorSpec extends SpecBase {
     }
   }
 
-  "SA1XmlValidator" - {
+  "IFormsEnvelopeValidator" - {
 
-    "must reject a ShortForm document that does not match the XSD" in {
-      val factory = DocumentBuilderFactory.newInstance()
-      factory.setNamespaceAware(true)
-      val doc     = factory.newDocumentBuilder().newDocument()
-      doc.appendChild(doc.createElementNS("http://www.hmrc.gov.uk/iforms-channel/shortform/1", "ShortForm"))
+    "must accept an envelope whose CredentialID is 38 characters" in {
+      SA1XmlGenerator
+        .generate(sa1Submission(), Submitter("a" * 38, "session-abc", None), submittedAt)
+        .isRight mustBe true
+    }
 
-      SA1XmlValidator.validate(doc).isLeft mustBe true
+    "must reject an envelope whose CredentialID exceeds 38 characters" in {
+      SA1XmlGenerator
+        .generate(sa1Submission(), Submitter("a" * 39, "session-abc", None), submittedAt)
+        .isLeft mustBe true
     }
   }
 }

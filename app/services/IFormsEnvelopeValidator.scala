@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package services.sa1
+package services
 
 import org.w3c.dom.Document
 import org.xml.sax.{ErrorHandler, SAXParseException}
@@ -24,22 +24,22 @@ import javax.xml.transform.dom.DOMSource
 import javax.xml.validation.{Schema, SchemaFactory}
 import scala.util.Try
 
-object SA1XmlValidator {
+object IFormsEnvelopeValidator {
 
   private lazy val schema: Schema =
     SchemaFactory
       .newInstance(XMLConstants.W3C_XML_SCHEMA_NS_URI)
-      .newSchema(getClass.getResource("/sa1/ShortForm.xsd"))
+      .newSchema(getClass.getResource("/iforms/iforms-envelope.xsd"))
 
-  def validate(shortForm: Document): Either[String, Unit] = {
+  def validate(envelope: Document): Either[String, Unit] = {
     val validator = schema.newValidator()
     validator.setErrorHandler(new ErrorHandler {
       override def warning(e: SAXParseException): Unit    = ()
       override def error(e: SAXParseException): Unit      = throw e
       override def fatalError(e: SAXParseException): Unit = throw e
     })
-    Try(validator.validate(new DOMSource(shortForm))).toEither.left
-      .map(e => s"ShortForm failed XSD validation: ${e.getMessage}")
+    Try(validator.validate(new DOMSource(envelope))).toEither.left
+      .map(e => s"Envelope failed XSD validation: ${e.getMessage}")
       .map(_ => ())
   }
 }
