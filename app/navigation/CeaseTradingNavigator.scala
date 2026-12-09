@@ -1,0 +1,66 @@
+/*
+ * Copyright 2026 HM Revenue & Customs
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package navigation
+
+import models.*
+import pages.*
+import pages.ceaseTrading.*
+import play.api.mvc.Call
+
+import javax.inject.{Inject, Singleton}
+
+@Singleton
+class CeaseTradingNavigator @Inject() () extends Navigator {
+
+  protected val normalRoutes: Page => UserAnswers => Call = {
+    case AreYouAnAgentPage =>
+      ua =>
+        ua.get(AreYouAnAgentPage) match {
+          case Some(true)  =>
+            controllers.ceaseTrading.routes.AreYouAnAgentController
+              .onPageLoad(ua.id, NormalMode) // TODO: Change this to agent details page once its built
+          case Some(false) =>
+            controllers.ceaseTrading.routes.AreYouAnAgentController
+              .onPageLoad(ua.id, NormalMode) // TODO: Change this to why are you stopping self employment page
+          case _           =>
+            controllers.ceaseTrading.routes.StartController.onPageLoad()
+        }
+    case _                 =>
+      _ => controllers.ceaseTrading.routes.StartController.onPageLoad()
+  }
+
+  protected val checkRouteMap: Page => UserAnswers => Call = {
+    case AreYouAnAgentPage => areYouAnAgentCheckRoute
+    case _                 => checkYourAnswersRoute
+  }
+
+  private def checkYourAnswersRoute(ua: UserAnswers): Call =
+    controllers.ceaseTrading.routes.AreYouAnAgentController
+      .onPageLoad(ua.id, CheckMode) // TODO: Change this to CYA Page once its built
+
+  private def areYouAnAgentCheckRoute(ua: UserAnswers): Call =
+    ua.get(AreYouAnAgentPage) match {
+      case Some(true)  =>
+        controllers.ceaseTrading.routes.AreYouAnAgentController
+          .onPageLoad(ua.id, CheckMode) // TODO: Change this to agent details page once its built
+      case Some(false) =>
+        checkYourAnswersRoute(ua)
+      case None        =>
+        controllers.ceaseTrading.routes.StartController.onPageLoad()
+    }
+
+}

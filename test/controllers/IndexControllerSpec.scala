@@ -54,12 +54,13 @@ class IndexControllerSpec extends SpecBase with MockitoSugar {
         controllers.cwf1.routes.StartController.onPageLoad().url
     }
 
-    "must return OK and the correct view for a GET when invoke by startCeaseTrading" in new Setup {
+    "must return Cease Trading start page startCeaseTrading is invoked" in new Setup {
       private val result = controllerUnderTest.startCeaseTrading()(FakeRequest())
 
-      status(result) mustEqual OK
+      status(result) mustEqual SEE_OTHER
 
-      contentAsString(result) mustEqual "Hello, Cease Trading!"
+      redirectLocation(result).value mustEqual
+        controllers.ceaseTrading.routes.StartController.onPageLoad().url
     }
   }
 
