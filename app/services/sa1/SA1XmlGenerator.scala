@@ -17,39 +17,32 @@
 package services.sa1
 
 import models.sa1.{SA1Submission, Submitter}
-import org.w3c.dom.{Document, Element}
+import org.w3c.dom.Document
 import play.api.Logging
+import services.IFormsEnvelope.{child, envelopeDocument, newDocument, serialise}
+import services.IFormsEnvelopeValidator
 import utils.DateTimeFormats
 
-import java.io.StringWriter
 import java.time.LocalDate
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
-import javax.xml.parsers.DocumentBuilderFactory
-import javax.xml.transform.dom.DOMSource
-import javax.xml.transform.stream.StreamResult
-import javax.xml.transform.{OutputKeys, TransformerFactory}
 
 object SA1XmlGenerator extends Logging {
 
-  private val EnvelopeNamespace  = "http://www.hmrc.gov.uk/iforms-channel/submission/envelope/request/1"
   private val ShortFormNamespace = "http://www.hmrc.gov.uk/iforms-channel/shortform/1"
   private val FormId             = "SA1"
-  private val VendorId           = "9998"
-  private val VendorName         = "vendorName"
-  private val ProductName        = "Short Form Portal Application"
-  private val ProductVersion     = "1"
   private val AgentUserType      = "Agent"
   private val OtherUserType      = "Other"
-  private val Language           = "eng"
   private val Checked            = "true"
 
   private val DateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
 
   def generate(submission: SA1Submission, submitter: Submitter, submittedAt: ZonedDateTime): Either[String, String] = {
     val shortForm = shortFormDocument(submission, submitter.sessionId, submittedAt)
-    SA1XmlValidator.validate(shortForm).map { _ =>
-      val xml = envelopeXml(shortForm, submitter.credentialId, submittedAt, submitterUserType(submitter.affinityGroup))
+    val envelope  =
+      envelopeDocument(shortForm, submitter.credentialId, submittedAt, submitterUserType(submitter.affinityGroup))
+    IFormsEnvelopeValidator.validate(envelope).map { _ =>
+      val xml = serialise(envelope)
       logger.info(s"[SA1XmlGenerator][generate] generated SA1 XML payload:\n$xml")
       xml
     }
@@ -121,36 +114,6 @@ object SA1XmlGenerator extends Logging {
     doc
   }
 
-  private def envelopeXml(
-    shortForm: Document,
-    credentialId: String,
-    createdAt: ZonedDateTime,
-    userType: String
-  ): String = {
-    val doc      = newDocument()
-    val envelope = doc.createElementNS(EnvelopeNamespace, "Envelope")
-    doc.appendChild(envelope)
-
-    val header    = child(doc, envelope, "Header")
-    val client    = child(doc, header, "Client")
-    val vendor    = child(doc, client, "Vendor")
-    child(doc, vendor, "ID", VendorId)
-    child(doc, vendor, "Name", VendorName)
-    val product   = child(doc, client, "Product")
-    child(doc, product, "Name", ProductName)
-    child(doc, product, "Version", ProductVersion)
-    val submitter = child(doc, header, "Submitter")
-    child(doc, submitter, "UserType", userType)
-    child(doc, submitter, "CredentialID", credentialId)
-    child(doc, header, "Language", Language)
-    child(doc, header, "DateCreated", DateTimeFormats.xmlDateTimeFormat.format(createdAt))
-
-    val body = child(doc, envelope, "Body")
-    body.appendChild(doc.importNode(shortForm.getDocumentElement, true))
-
-    serialise(doc)
-  }
-
   private def checkboxWithDate(
     checkbox: String,
     dateField: String,
@@ -162,26 +125,4 @@ object SA1XmlGenerator extends Logging {
     value.map(_.trim).filter(_.nonEmpty)
 
   private def formatDate(date: LocalDate): String = date.format(DateFormatter)
-
-  private def child(doc: Document, parent: Element, name: String, text: String = ""): Element = {
-    val element = doc.createElementNS(parent.getNamespaceURI, name)
-    if (text.nonEmpty) element.setTextContent(text)
-    parent.appendChild(element)
-    element
-  }
-
-  private def newDocument(): Document = {
-    val factory = DocumentBuilderFactory.newInstance()
-    factory.setNamespaceAware(true)
-    factory.newDocumentBuilder().newDocument()
-  }
-
-  private def serialise(doc: Document): String = {
-    val transformer = TransformerFactory.newInstance().newTransformer()
-    transformer.setOutputProperty(OutputKeys.ENCODING, "UTF-8")
-    transformer.setOutputProperty(OutputKeys.INDENT, "yes")
-    val writer      = new StringWriter()
-    transformer.transform(new DOMSource(doc), new StreamResult(writer))
-    writer.toString
-  }
 }

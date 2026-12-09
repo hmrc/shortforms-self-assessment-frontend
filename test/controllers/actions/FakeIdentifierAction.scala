@@ -26,7 +26,7 @@ import uk.gov.hmrc.auth.core.AffinityGroup
 class FakeIdentifierAction @Inject() (bodyParsers: PlayBodyParsers) extends IdentifierAction {
 
   override def invokeBlock[A](request: Request[A], block: IdentifierRequest[A] => Future[Result]): Future[Result] =
-    block(IdentifierRequest(request, "test-user-id", Some("NM772208B"), AffinityGroup.Individual))
+    block(IdentifierRequest(request, "test-user-id", Some("NM772208B"), "test-credential-id", AffinityGroup.Individual))
 
   override def parser: BodyParser[AnyContent] =
     bodyParsers.default
