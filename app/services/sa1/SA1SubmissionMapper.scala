@@ -24,7 +24,7 @@ import pages.sa1.*
 
 object SA1SubmissionMapper {
 
-  def map(answers: UserAnswers): Either[String, SA1Submission] =
+  def map(answers: UserAnswers, declaration: String): Either[String, SA1Submission] =
     for {
       name            <- required(answers.get(NamePage), "NamePage")
       dob             <- required(answers.get(DateOfBirthPage), "DateOfBirthPage")
@@ -47,7 +47,7 @@ object SA1SubmissionMapper {
       email = contact.emailAddress,
       reasons = sa1Reasons,
       dateLastNameChanged = previous.map(_.lastNameChangeDate),
-      personCompletingForm = answers.get(DeclarationPage).map(_.trim).filter(_.nonEmpty)
+      personCompletingForm = Some(declaration.trim).filter(_.nonEmpty)
     )
 
   private def required[A](value: Option[A], pageName: String): Either[String, A] =

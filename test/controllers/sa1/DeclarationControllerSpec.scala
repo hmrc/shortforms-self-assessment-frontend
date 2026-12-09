@@ -17,15 +17,13 @@
 package controllers.sa1
 
 import base.{SA1UserAnswersFixtures, SpecBase}
-import models.{IFormAcknowledgement, IFormSubmissionError}
 import controllers.MockAppControllerComponents
 import forms.sa1.DeclarationFormProvider
 import models.sa1.SA1Submission
-import models.{SubmissionConfirmation, UserAnswers}
+import models.{IFormAcknowledgement, IFormSubmissionError, SubmissionConfirmation, UserAnswers}
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.{any, anyString}
-import org.mockito.Mockito.{mock, never, times, verify, when}
-import pages.sa1.DeclarationPage
+import org.mockito.Mockito.*
 import play.api.data.Form
 import play.api.i18n.Messages
 import play.api.mvc.Request
@@ -33,7 +31,7 @@ import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import play.twirl.api.Html
 import repositories.SessionRepository
-import services.sa1.{SA1SubmissionError, SA1SubmissionService}
+import services.sa1.SA1SubmissionService
 import uk.gov.hmrc.auth.core.AffinityGroup
 import uk.gov.hmrc.http.HeaderCarrier
 import views.html.SystemErrorView
@@ -45,18 +43,19 @@ import scala.concurrent.Future
 class DeclarationControllerSpec extends SpecBase {
   "DeclarationController" - {
 
-    "must pre-populate the name when loading an answered declaration" in new Setup {
+    "must show the page" in new Setup {
       override protected val userAnswers: UserAnswers =
-        SA1UserAnswersFixtures.completeAnswers(userAnswersId, testUserId).set(DeclarationPage, "Jane Doe").success.value
+        SA1UserAnswersFixtures.completeAnswers(userAnswersId, testUserId)
 
-      val result = controller.onPageLoad(userAnswersId)(FakeRequest())
+      private val result = controller.onPageLoad(userAnswersId)(FakeRequest())
 
       status(result) mustBe OK
-      capturedForm().value mustBe Some("Jane Doe")
+      contentAsString(result) mustBe "Declaration view"
     }
 
     "must show errors and not save a name longer than 100 characters" in new Setup {
-      val result = controller.onSubmit(userAnswersId)(FakeRequest().withFormUrlEncodedBody("value" -> "A" * 101))
+      private val request = FakeRequest().withFormUrlEncodedBody("value" -> "A" * 101)
+      private val result  = controller.onSubmit(userAnswersId)(request)
 
       status(result) mustBe BAD_REQUEST
       capturedForm().errors.map(_.message) mustBe Seq("sa1.declaration.name.error.length")
@@ -65,14 +64,14 @@ class DeclarationControllerSpec extends SpecBase {
     }
 
     "must save the declaration, submit the SA1 payload and redirect to the confirmation page with the saved acknowledgement" in new Setup {
-      val result = controller.onSubmit(userAnswersId)(FakeRequest().withFormUrlEncodedBody("value" -> "Jane Doe"))
+      private val request = FakeRequest().withFormUrlEncodedBody("value" -> "Jane Doe")
+      private val result  = controller.onSubmit(userAnswersId)(request)
 
       status(result) mustBe SEE_OTHER
       redirectLocation(result).value mustBe routes.ConfirmationController.onPageLoad(userAnswersId).url
 
-      val savedAnswers = ArgumentCaptor.forClass(classOf[UserAnswers])
-      verify(sessionRepository, times(2)).set(savedAnswers.capture())
-      savedAnswers.getAllValues.get(0).get(DeclarationPage) mustBe Some("Jane Doe")
+      private val savedAnswers = ArgumentCaptor.forClass(classOf[UserAnswers])
+      verify(sessionRepository).set(savedAnswers.capture())
       savedAnswers.getValue.confirmation mustBe Some(
         SubmissionConfirmation("ack-123", Instant.parse("2026-11-13T14:18:34.301Z"))
       )
@@ -81,47 +80,54 @@ class DeclarationControllerSpec extends SpecBase {
     }
 
     "must accept an empty name because the declaration name is optional" in new Setup {
-      val result = controller.onSubmit(userAnswersId)(FakeRequest().withFormUrlEncodedBody("value" -> ""))
+      private val request = FakeRequest().withFormUrlEncodedBody("value" -> "")
+      private val result  = controller.onSubmit(userAnswersId)(request)
 
       status(result) mustBe SEE_OTHER
       redirectLocation(result).value mustBe routes.ConfirmationController.onPageLoad(userAnswersId).url
 
-      val savedAnswers = ArgumentCaptor.forClass(classOf[UserAnswers])
-      verify(sessionRepository, times(2)).set(savedAnswers.capture())
-      savedAnswers.getAllValues.get(0).get(DeclarationPage) mustBe Some("")
-    }
-
-    "must show the system error page with a reference and return 502 when iForms rejects the submission" in new Setup {
-      when(submissionService.submit(any[SA1Submission], anyString(), any[AffinityGroup])(any[HeaderCarrier]))
-        .thenReturn(
-          Future.successful(
-            Left(SA1SubmissionError.IFormsFailed(IFormSubmissionError.UnexpectedStatus(422, "rejected")))
-          )
-        )
-
-      val result = controller.onSubmit(userAnswersId)(FakeRequest().withFormUrlEncodedBody("value" -> "Jane Doe"))
-
-      status(result) mustBe BAD_GATEWAY
-      contentAsString(result) mustBe "System error view"
-      systemErrorReference() must fullyMatch regex "[A-Z0-9]{16}"
+      private val savedAnswers = ArgumentCaptor.forClass(classOf[UserAnswers])
+      verify(sessionRepository).set(savedAnswers.capture())
     }
 
     "must show the system error page with a reference and return 500 when the SA1 XML cannot be generated" in new Setup {
-      when(submissionService.submit(any[SA1Submission], anyString(), any[AffinityGroup])(any[HeaderCarrier]))
-        .thenReturn(Future.successful(Left(SA1SubmissionError.GenerationFailed("invalid ShortForm"))))
+      when(submissionService.submit(any[SA1Submission], anyString(), any[AffinityGroup])(any)) thenReturn
+        Future.failed(new RuntimeException("XML did not match schema"))
 
-      val result = controller.onSubmit(userAnswersId)(FakeRequest().withFormUrlEncodedBody("value" -> "Jane Doe"))
+      private val result =
+        controller.onSubmit(userAnswersId)(FakeRequest().withFormUrlEncodedBody("value" -> "Jane Doe"))
 
       status(result) mustBe INTERNAL_SERVER_ERROR
       contentAsString(result) mustBe "System error view"
       systemErrorReference() must fullyMatch regex "[A-Z0-9]{16}"
     }
 
-    "must show the system error page with a reference and return 502 when the submission service fails unexpectedly" in new Setup {
+    "must show the system error page with a reference and return 500 when iForms returns a client error" in new Setup {
       when(submissionService.submit(any[SA1Submission], anyString(), any[AffinityGroup])(any[HeaderCarrier]))
-        .thenReturn(Future.failed(new RuntimeException("auth unavailable")))
+        .thenReturn(
+          Future.successful(
+            Left(IFormSubmissionError.UnexpectedStatus(422, "rejected"))
+          )
+        )
 
-      val result = controller.onSubmit(userAnswersId)(FakeRequest().withFormUrlEncodedBody("value" -> "Jane Doe"))
+      private val result =
+        controller.onSubmit(userAnswersId)(FakeRequest().withFormUrlEncodedBody("value" -> "Jane Doe"))
+
+      status(result) mustBe INTERNAL_SERVER_ERROR
+      contentAsString(result) mustBe "System error view"
+      systemErrorReference() must fullyMatch regex "[A-Z0-9]{16}"
+    }
+
+    "must show the system error page with a reference and return 502 when iForms returns a server error" in new Setup {
+      when(submissionService.submit(any[SA1Submission], anyString(), any[AffinityGroup])(any[HeaderCarrier]))
+        .thenReturn(
+          Future.successful(
+            Left(IFormSubmissionError.UnexpectedStatus(500, "Internal Server Error"))
+          )
+        )
+
+      private val result =
+        controller.onSubmit(userAnswersId)(FakeRequest().withFormUrlEncodedBody("value" -> "Jane Doe"))
 
       status(result) mustBe BAD_GATEWAY
       contentAsString(result) mustBe "System error view"
@@ -131,7 +137,8 @@ class DeclarationControllerSpec extends SpecBase {
     "must show the system error page with a reference without calling the backend when the answers are incomplete" in new Setup {
       override protected val userAnswers: UserAnswers = emptyUserAnswers
 
-      val result = controller.onSubmit(userAnswersId)(FakeRequest().withFormUrlEncodedBody("value" -> "Jane Doe"))
+      private val result =
+        controller.onSubmit(userAnswersId)(FakeRequest().withFormUrlEncodedBody("value" -> "Jane Doe"))
 
       status(result) mustBe INTERNAL_SERVER_ERROR
       systemErrorReference() must fullyMatch regex "[A-Z0-9]{16}"

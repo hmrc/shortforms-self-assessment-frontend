@@ -18,14 +18,14 @@ package controllers.sa1
 
 import controllers.{AppController, AppControllerComponents}
 import forms.sa1.DeclarationFormProvider
+import models.IFormSubmissionError.UnexpectedStatus
+import models.SubmissionConfirmation
 import models.requests.DataRequest
-import models.{SubmissionConfirmation, UserAnswers}
-import pages.sa1.DeclarationPage
+import models.sa1.SA1Submission
 import play.api.Logging
 import play.api.mvc.{Action, AnyContent, Result}
 import repositories.SessionRepository
-import services.sa1.{SA1SubmissionError, SA1SubmissionMapper, SA1SubmissionService}
-import uk.gov.hmrc.http.HeaderCarrier
+import services.sa1.{SA1SubmissionMapper, SA1SubmissionService}
 import utils.ErrorReference
 import views.html.SystemErrorView
 import views.html.sa1.DeclarationView
@@ -48,8 +48,7 @@ class DeclarationController @Inject() (
 
   def onPageLoad(journeyId: String): Action[AnyContent] =
     SA1DataAction(journeyId) { implicit request =>
-      val preparedForm = request.userAnswers.get(DeclarationPage).fold(form)(form.fill)
-      Ok(view(preparedForm, journeyId))
+      Ok(view(form, journeyId))
     }
 
   def onSubmit(journeyId: String): Action[AnyContent] =
@@ -58,49 +57,45 @@ class DeclarationController @Inject() (
         .bindFromRequest()
         .fold(
           formWithErrors => Future.successful(BadRequest(view(formWithErrors, journeyId))),
-          value =>
-            for {
-              updatedAnswers <- Future.fromTry(request.userAnswers.set(DeclarationPage, value))
-              _              <- sessionRepository.set(updatedAnswers)
-              result         <- submitSA1(journeyId, updatedAnswers)
-            } yield result
+          declaration =>
+            SA1SubmissionMapper.map(request.userAnswers, declaration) match
+
+              case Left(error) =>
+                val reference = ErrorReference.generate()
+                logger.error(
+                  s"[DeclarationController][submitSA1] reference=$reference Unable to build SA1 submission: $error"
+                )
+                Future.successful(InternalServerError(systemErrorView(Some(reference))))
+
+              case Right(submission) => submitSA1(journeyId, submission)
         )
     }
 
-  private def submitSA1(journeyId: String, answers: UserAnswers)(implicit
-    request: DataRequest[?],
-    hc: HeaderCarrier
+  private def submitSA1(journeyId: String, submission: SA1Submission)(using
+    request: DataRequest[?]
   ): Future[Result] =
-    SA1SubmissionMapper.map(answers) match {
-      case Left(error)       =>
+    submissionService
+      .submit(submission, request.credentialId, request.affinityGroup)
+      .flatMap {
+        case Left(UnexpectedStatus(status, body)) if status < 500 =>
+          val errorRef = ErrorReference.generate()
+          logger.error(s"IForms returned client error: ref=$errorRef; status=$status; body=$body")
+          Future.successful(InternalServerError(systemErrorView(Some(errorRef))))
+
+        case Left(err) =>
+          val errorRef = ErrorReference.generate()
+          logger.error(s"IForms submission error: ref=$errorRef; err=$err")
+          Future.successful(BadGateway(systemErrorView(Some(errorRef))))
+
+        case Right(ack) =>
+          val confirmation = SubmissionConfirmation(ack.acknowledgementRef, ack.receivedTimestamp)
+          sessionRepository
+            .set(request.userAnswers.copy(confirmation = Some(confirmation)))
+            .map(_ => Redirect(routes.ConfirmationController.onPageLoad(journeyId)))
+      }
+      .recover { case NonFatal(e) =>
         val reference = ErrorReference.generate()
-        logger.error(s"[DeclarationController][submitSA1] reference=$reference Unable to build SA1 submission: $error")
-        Future.successful(InternalServerError(systemErrorView(Some(reference))))
-      case Right(submission) =>
-        submissionService
-          .submit(submission, request.credentialId, request.affinityGroup)
-          .flatMap {
-            case Right(acknowledgement)                            =>
-              val confirmation =
-                SubmissionConfirmation(acknowledgement.acknowledgementRef, acknowledgement.receivedTimestamp)
-              sessionRepository
-                .set(answers.copy(confirmation = Some(confirmation)))
-                .map(_ => Redirect(routes.ConfirmationController.onPageLoad(journeyId)))
-            case Left(SA1SubmissionError.GenerationFailed(reason)) =>
-              val reference = ErrorReference.generate()
-              logger.error(
-                s"[DeclarationController][submitSA1] reference=$reference Unable to generate SA1 XML: $reason"
-              )
-              Future.successful(InternalServerError(systemErrorView(Some(reference))))
-            case Left(SA1SubmissionError.IFormsFailed(error))      =>
-              val reference = ErrorReference.generate()
-              logger.error(s"[DeclarationController][submitSA1] reference=$reference iForms submission failed: $error")
-              Future.successful(BadGateway(systemErrorView(Some(reference))))
-          }
-          .recover { case NonFatal(e) =>
-            val reference = ErrorReference.generate()
-            logger.error(s"[DeclarationController][submitSA1] reference=$reference SA1 submission failed", e)
-            BadGateway(systemErrorView(Some(reference)))
-          }
-    }
+        logger.error(s"[DeclarationController][submitSA1] reference=$reference SA1 submission failed", e)
+        InternalServerError(systemErrorView(Some(reference)))
+      }
 }
