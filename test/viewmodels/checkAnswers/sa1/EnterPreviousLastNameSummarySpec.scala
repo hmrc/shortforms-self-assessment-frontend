@@ -37,7 +37,7 @@ class EnterPreviousLastNameSummarySpec extends SpecBase {
       result mustBe empty
     }
 
-    "must return two rows with not provided values when previous name details are missing" in {
+    "must return two rows with Enter information links when previous name details are missing" in {
       val userAnswers =
         emptyUserAnswers
           .set(AddPreviousLastNamePage, true)
@@ -49,19 +49,20 @@ class EnterPreviousLastNameSummarySpec extends SpecBase {
 
       result must have size 2
 
-      result.head.value.content.toString must include(msgs("site.notProvided"))
-      result(1).value.content.toString   must include(msgs("site.notProvided"))
-
-      result.head.actions.value.items.head.content.toString must include(msgs("site.add"))
-      result(1).actions.value.items.head.content.toString   must include(msgs("site.add"))
-
-      val expectedUrl =
+      result.head.value.content.toString must include(msgs("site.enterInformation"))
+      result.head.value.content.toString must include(
         controllers.sa1.routes.EnterPreviousLastNameController
-          .onPageLoad(userAnswersId, CheckMode)
+          .onPageLoad(userAnswers.id, CheckMode)
           .url
+      )
 
-      result.head.actions.value.items.head.href mustBe expectedUrl
-      result(1).actions.value.items.head.href mustBe expectedUrl
+      result(1).value.content.toString must include(msgs("site.enterInformation"))
+      result(1).value.content.toString must include(
+        controllers.sa1.routes.EnterPreviousLastNameController
+          .onPageLoad(userAnswers.id, CheckMode)
+          .url
+      )
+
     }
 
     "must return two populated rows when previous name answers exist" in {

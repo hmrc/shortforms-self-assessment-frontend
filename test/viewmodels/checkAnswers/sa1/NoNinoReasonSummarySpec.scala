@@ -46,7 +46,7 @@ class NoNinoReasonSummarySpec extends SpecBase with LoneElement {
       result mustBe Seq.empty
     }
 
-    "must show not provided with an Add action when the reason is missing" in {
+    "must show Enter information link when the reason is missing" in {
       val userAnswers =
         emptyUserAnswers
           .set(DoYouHaveANinoPage, false)
@@ -54,18 +54,14 @@ class NoNinoReasonSummarySpec extends SpecBase with LoneElement {
           .value
 
       val result = NoNinoReasonSummary.row(userAnswers)(msgs)
+
       result                             must have size 1
       result.head.value.content.toString must include(msgs("site.enterInformation"))
-
-      val actionItem = result.head.actions.value.items.loneElement
-      actionItem.content.toString must include(msgs("site.add"))
-
-      val expectedUrl =
+      result.head.value.content.toString must include(
         controllers.sa1.routes.NoNinoReasonController
-          .onPageLoad(userAnswersId, CheckMode)
+          .onPageLoad(userAnswers.id, CheckMode)
           .url
-
-      actionItem.href mustBe expectedUrl
+      )
     }
 
     "must show the saved reason with a Change action when the reason exists" in {

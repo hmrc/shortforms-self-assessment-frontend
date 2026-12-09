@@ -20,6 +20,7 @@ import models.{CheckMode, UserAnswers}
 import pages.sa1.{DoYouHaveANinoPage, NoNinoReasonPage}
 import play.api.i18n.Messages
 import play.twirl.api.HtmlFormat
+import uk.gov.hmrc.govukfrontend.views.Aliases.HtmlContent
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryListRow
 import viewmodels.govuk.summarylist.*
 import viewmodels.implicits.*
@@ -35,18 +36,34 @@ object NoNinoReasonSummary {
         Seq(
           SummaryListRowViewModel(
             key = "sa1.noNinoReason.checkYourAnswersLabel",
-            value = ValueViewModel(
-              HtmlFormat.escape(reason.getOrElse(messages("site.enterInformation"))).toString
+            value = reason.fold(
+              ValueViewModel(
+                HtmlContent(
+                  s"""<a class="govuk-link"
+                     |href="${controllers.sa1.routes.NoNinoReasonController.onPageLoad(answers.id, CheckMode).url}">
+                     |${messages("site.enterInformation")}
+                     |</a>""".stripMargin
+                )
+              )
+            )(reason =>
+              ValueViewModel(
+                HtmlContent(
+                  HtmlFormat.escape(reason)
+                )
+              )
             ),
-            actions = Seq(
-              ActionItemViewModel(
-                if (isProvided) "site.change" else "site.add",
-                controllers.sa1.routes.NoNinoReasonController
-                  .onPageLoad(answers.id, CheckMode)
-                  .url
-              ).withVisuallyHiddenText(messages("sa1.noNinoReason.change.hidden"))
-                .withAttribute("id" -> "reason-for-no-national-insurance")
-            )
+            actions =
+              if (isProvided)
+                Seq(
+                  ActionItemViewModel(
+                    "site.change",
+                    controllers.sa1.routes.NoNinoReasonController
+                      .onPageLoad(answers.id, CheckMode)
+                      .url
+                  ).withVisuallyHiddenText(messages("sa1.noNinoReason.change.hidden"))
+                    .withAttribute("id" -> "reason-for-no-national-insurance")
+                )
+              else Nil
           )
         )
 
