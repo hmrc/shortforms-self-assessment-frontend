@@ -69,7 +69,7 @@ class DeclarationControllerSpec
       contentAsString(result) mustEqual mockContent
     }
 
-    "store confirmation and redirect to the next page when valid data is submitted" in new Setup {
+    "redirect to confirmation page when valid data is submitted" in new Setup {
       private val confirmation    = SubmissionConfirmation("ack", Instant parse "1970-01-01T00:00:00.000Z")
       private val acknowledgement =
         IFormAcknowledgement(confirmation.acknowledgementRef, confirmation.receivedTimestamp)
@@ -85,9 +85,7 @@ class DeclarationControllerSpec
       private val result = controllerUnderTest.onSubmit(userAnswersId)(request)
 
       status(result) mustEqual SEE_OTHER
-      redirectLocation(result).value mustEqual controllers.cwf1.routes.DeclarationController
-        .onPageLoad(userAnswersId)
-        .url // TODO change this to confirmation controller post completion of confirmation user story
+      redirectLocation(result).value mustEqual routes.ConfirmationController.onPageLoad(userAnswersId).url
 
       private val captor = ArgumentCaptor forClass classOf[UserAnswers]
       verify(mockRepository).set(captor.capture())
@@ -139,9 +137,7 @@ class DeclarationControllerSpec
     }
   }
 
-  private class Setup(
-    val userAnswers: UserAnswers = emptyUserAnswers
-  ) {
+  private class Setup {
     protected val mockService: CWF1SubmissionService = mock
     protected val mockRepository: SessionRepository  = mock
 
@@ -156,7 +152,7 @@ class DeclarationControllerSpec
     private val formProvider = new DeclarationFormProvider()
 
     protected lazy val controllerUnderTest = new DeclarationController(
-      new MockAppControllerComponents(userAnswers),
+      new MockAppControllerComponents(),
       formProvider,
       mockService,
       mockRepository,

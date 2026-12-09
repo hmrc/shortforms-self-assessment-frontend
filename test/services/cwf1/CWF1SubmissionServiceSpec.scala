@@ -35,7 +35,12 @@ import uk.gov.hmrc.play.bootstrap.tools.LogCapturing
 import scala.concurrent.Future
 import scala.util.{Failure, Success}
 
-class CWF1SubmissionServiceSpec extends SpecBase with MockitoSugar with SampleCwf1Data with LogCapturing with LoneElement {
+class CWF1SubmissionServiceSpec
+    extends SpecBase
+    with MockitoSugar
+    with SampleCwf1Data
+    with LogCapturing
+    with LoneElement {
   import org.mockito.ArgumentMatchers.{any, eq as eqTo}
   import org.mockito.Mockito.{verify, when}
 

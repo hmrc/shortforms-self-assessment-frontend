@@ -70,11 +70,7 @@ class DeclarationController @Inject() (
                 val updatedAnswers = request.userAnswers.copy(confirmation = Some(confirmation))
                 repository
                   .set(updatedAnswers)
-                  .map(_ =>
-                    Redirect(
-                      controllers.cwf1.routes.DeclarationController.onPageLoad(journeyId)
-                    ) // TODO Route to this confirmation Page
-                  )
+                  .map(_ => Redirect(routes.ConfirmationController.onPageLoad(journeyId).url))
             }
       )
   }

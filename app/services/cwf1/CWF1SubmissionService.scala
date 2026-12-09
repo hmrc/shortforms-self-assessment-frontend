@@ -30,7 +30,7 @@ import java.time.{Clock, ZoneId}
 import scala.concurrent.{ExecutionContext, Future}
 
 @Singleton
-class CWF1SubmissionService @Inject()(
+class CWF1SubmissionService @Inject() (
   clock: Clock,
   builder: IFormsPayloadBuilder,
   connector: IFormSubmissionConnector
@@ -40,7 +40,7 @@ class CWF1SubmissionService @Inject()(
   private val zone = ZoneId.systemDefault()
 
   def submit(credId: String, affinityGroup: AffinityGroup, userAnswers: UserAnswers, declaration: Declaration)(using
-                                                                                                               hc: HeaderCarrier
+    hc: HeaderCarrier
   ): Future[Either[IFormSubmissionError, IFormAcknowledgement]] =
     val payloadBuildResult = for
       submission <- CWF1Submission
