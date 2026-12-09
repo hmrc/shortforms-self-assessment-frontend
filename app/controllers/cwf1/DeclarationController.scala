@@ -18,7 +18,14 @@ package controllers.cwf1
 
 import controllers.{AppController, AppControllerComponents}
 import forms.cwf1.DeclarationFormProvider
+import models.IFormSubmissionError.UnexpectedStatus
+import models.{IFormSubmissionError, SubmissionConfirmation}
+import play.api.Logging
 import play.api.mvc.{Action, AnyContent}
+import repositories.SessionRepository
+import services.cwf1.CWF1SubmissionService
+import utils.ErrorReference
+import views.html.SystemErrorView
 import views.html.cwf1.DeclarationView
 
 import javax.inject.Inject
@@ -27,10 +34,13 @@ import scala.concurrent.Future
 class DeclarationController @Inject() (
   val controllerComponents: AppControllerComponents,
   formProvider: DeclarationFormProvider,
-  view: DeclarationView
-) extends AppController {
-
-  val form = formProvider()
+  submissionService: CWF1SubmissionService,
+  repository: SessionRepository,
+  view: DeclarationView,
+  systemErrorView: SystemErrorView
+) extends AppController
+    with Logging {
+  private val form = formProvider()
 
   def onPageLoad(journeyId: String): Action[AnyContent] = CWF1DataAction(journeyId) { implicit request =>
     Ok(view(form, journeyId))
@@ -41,11 +51,31 @@ class DeclarationController @Inject() (
       .bindFromRequest()
       .fold(
         formWithErrors => Future.successful(BadRequest(view(formWithErrors, journeyId))),
-        _ =>
-          Future.successful(
-            Redirect(controllers.cwf1.routes.DeclarationController.onPageLoad(journeyId))
-          ) // TODO Route to this confirmation Page
-      )
+        declaration =>
+          submissionService
+            .submit(request.credentialId, request.affinityGroup, request.userAnswers, declaration)
+            .flatMap {
+              case Left(UnexpectedStatus(status, body)) if status < 500 =>
+                val errorRef = ErrorReference.generate()
+                logger.error(s"IForms returned client error: ref=$errorRef; status=$status; body=$body")
+                Future.successful(InternalServerError(systemErrorView(Some(errorRef))))
 
+              case Left(err) =>
+                val errorRef = ErrorReference.generate()
+                logger.error(s"IForms submission error: ref=$errorRef; err=$err")
+                Future.successful(BadGateway(systemErrorView(Some(errorRef))))
+
+              case Right(ack) =>
+                val confirmation   = SubmissionConfirmation(ack.acknowledgementRef, ack.receivedTimestamp)
+                val updatedAnswers = request.userAnswers.copy(confirmation = Some(confirmation))
+                repository
+                  .set(updatedAnswers)
+                  .map(_ =>
+                    Redirect(
+                      controllers.cwf1.routes.DeclarationController.onPageLoad(journeyId)
+                    ) // TODO Route to this confirmation Page
+                  )
+            }
+      )
   }
 }

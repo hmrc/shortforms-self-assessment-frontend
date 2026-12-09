@@ -17,36 +17,68 @@
 package controllers.cwf1
 
 import base.SpecBase
+import ch.qos.logback.classic.Level
 import controllers.MockAppControllerComponents
 import forms.cwf1.DeclarationFormProvider
+import models.IFormSubmissionError.{MalformedResponse, NoResponse, UnexpectedStatus}
 import models.cwf1.Declaration
-import models.UserAnswers
-import org.mockito.ArgumentCaptor
-import org.mockito.ArgumentMatchers.{any, eq as eqTo}
-import org.mockito.Mockito.{verify, when}
+import models.{IFormAcknowledgement, SubmissionConfirmation, UserAnswers}
+import org.scalatest.LoneElement
+import org.scalatest.prop.TableDrivenPropertyChecks
 import org.scalatestplus.mockito.MockitoSugar
+import play.api.Logger
 import play.api.data.{Form, FormError}
-import play.api.mvc.Call
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import play.twirl.api.Html
+import repositories.SessionRepository
+import services.cwf1.CWF1SubmissionService
+import uk.gov.hmrc.play.bootstrap.tools.LogCapturing
+import views.html.SystemErrorView
 import views.html.cwf1.DeclarationView
 
-class DeclarationControllerSpec extends SpecBase with MockitoSugar {
+import java.time.Instant
+import scala.concurrent.Future
 
-  def onwardRoute = Call("GET", "/foo")
+class DeclarationControllerSpec
+    extends SpecBase
+    with MockitoSugar
+    with LogCapturing
+    with LoneElement
+    with TableDrivenPropertyChecks {
+  import org.mockito.ArgumentCaptor
+  import org.mockito.ArgumentMatchers.{any, eq as eqTo}
+  import org.mockito.Mockito.{verify, when}
 
-  "Declaration Controller" - {
+  private val logger = Logger(classOf[DeclarationController])
 
-    "must return OK and the correct view for a GET" in new Setup {
+  private val iFormsErrorScenarios = Table(
+    "Given IForms Error"                                  -> "Expected Error Status",
+    UnexpectedStatus(400, "Bad Request")                  -> INTERNAL_SERVER_ERROR,
+    UnexpectedStatus(500, "Internal Server Error")        -> BAD_GATEWAY,
+    NoResponse(new RuntimeException("Connection closed")) -> BAD_GATEWAY,
+    MalformedResponse("Missing AcknowledgementReference") -> BAD_GATEWAY
+  )
+
+  "Declaration Controller must" - {
+
+    "return OK and the correct view for a GET" in new Setup {
       private val result = controllerUnderTest.onPageLoad(userAnswersId)(FakeRequest())
 
       status(result) mustEqual OK
       contentAsString(result) mustEqual mockContent
     }
 
-    "must redirect to the next page when valid data is submitted" in new Setup {
-      val request =
+    "store confirmation and redirect to the next page when valid data is submitted" in new Setup {
+      private val confirmation    = SubmissionConfirmation("ack", Instant parse "1970-01-01T00:00:00.000Z")
+      private val acknowledgement =
+        IFormAcknowledgement(confirmation.acknowledgementRef, confirmation.receivedTimestamp)
+
+      when(mockService.submit(any, any, any, any)(using any)) thenReturn
+        Future.successful(Right(acknowledgement))
+      when(mockRepository.set(any)) thenReturn Future.successful(true)
+
+      private val request =
         FakeRequest()
           .withFormUrlEncodedBody(("fullName", "scott"), ("capacity", "agent"))
 
@@ -57,22 +89,21 @@ class DeclarationControllerSpec extends SpecBase with MockitoSugar {
         .onPageLoad(userAnswersId)
         .url // TODO change this to confirmation controller post completion of confirmation user story
 
+      private val captor = ArgumentCaptor forClass classOf[UserAnswers]
+      verify(mockRepository).set(captor.capture())
+      captor.getValue.confirmation.value mustBe confirmation
     }
 
-    "must return a Bad Request and errors when invalid data is submitted" in new Setup {
-      val request =
+    "return a Bad Request and errors when invalid data is submitted" in new Setup {
+      private val request =
         FakeRequest()
           .withFormUrlEncodedBody(("value", "invalid value"))
 
-      val boundForm = form.bind(Map("value" -> "invalid value"))
-
       private val result = controllerUnderTest.onSubmit(userAnswersId)(request)
-
       status(result) mustEqual BAD_REQUEST
-
       contentAsString(result) mustEqual "DeclarationView"
 
-      val formCaptor = ArgumentCaptor.forClass(classOf[Form[Declaration]])
+      private val formCaptor = ArgumentCaptor.forClass(classOf[Form[Declaration]])
 
       verify(mockView).apply(
         formCaptor.capture(),
@@ -86,24 +117,51 @@ class DeclarationControllerSpec extends SpecBase with MockitoSugar {
         )
       )
     }
+
+    "log an error and return expected response on iForms submission error" in forAll(iFormsErrorScenarios) {
+      (iFormsError, expectedStatus) =>
+        withCaptureOfLoggingFrom(logger) { logs =>
+          new Setup {
+            when(mockService.submit(any, any, any, any)(using any)) thenReturn
+              Future.successful(Left(iFormsError))
+
+            private val request = FakeRequest().withFormUrlEncodedBody(
+              "fullName" -> "scott",
+              "capacity" -> "agent"
+            )
+
+            private val result = controllerUnderTest.onSubmit(userAnswersId)(request)
+            status(result) mustBe expectedStatus
+            contentAsString(result) mustBe mockSystemErrorContent
+            logs.loneElement.getLevel mustBe Level.ERROR
+          }
+        }
+    }
   }
 
   private class Setup(
-    userAnswers: UserAnswers = emptyUserAnswers
+    val userAnswers: UserAnswers = emptyUserAnswers
   ) {
-    protected val mockView: DeclarationView = mock[DeclarationView]
-    protected val mockContent               = "DeclarationView"
+    protected val mockService: CWF1SubmissionService = mock
+    protected val mockRepository: SessionRepository  = mock
 
-    when(mockView(any(), any())(any(), any()))
-      .thenReturn(Html(mockContent))
+    protected val mockView: DeclarationView = mock
+    protected val mockContent               = "DeclarationView"
+    when(mockView(any(), any())(any(), any())) thenReturn Html(mockContent)
+
+    private val mockSystemErrorView: SystemErrorView = mock
+    val mockSystemErrorContent                       = "SystemError"
+    when(mockSystemErrorView(any)(any, any)) thenReturn Html(mockSystemErrorContent)
 
     private val formProvider = new DeclarationFormProvider()
-    protected val form       = formProvider()
 
     protected lazy val controllerUnderTest = new DeclarationController(
       new MockAppControllerComponents(userAnswers),
       formProvider,
-      mockView
+      mockService,
+      mockRepository,
+      mockView,
+      mockSystemErrorView
     )
   }
 }

@@ -16,30 +16,30 @@
 
 package services
 
+import com.google.inject.{Inject, Singleton}
 import org.w3c.dom.Document
 import org.xml.sax.{ErrorHandler, SAXParseException}
 
 import javax.xml.XMLConstants
 import javax.xml.transform.dom.DOMSource
-import javax.xml.validation.{Schema, SchemaFactory}
+import javax.xml.validation.SchemaFactory
 import scala.util.Try
 
-object IFormsEnvelopeValidator {
+@Singleton
+class IFormsXmlValidator @Inject() {
 
-  private lazy val schema: Schema =
-    SchemaFactory
-      .newInstance(XMLConstants.W3C_XML_SCHEMA_NS_URI)
-      .newSchema(getClass.getResource("/iforms/iforms-envelope.xsd"))
+  private val schemaFactory = SchemaFactory.newInstance(XMLConstants.W3C_XML_SCHEMA_NS_URI)
 
-  def validate(envelope: Document): Either[String, Unit] = {
-    val validator = schema.newValidator()
-    validator.setErrorHandler(new ErrorHandler {
-      override def warning(e: SAXParseException): Unit    = ()
-      override def error(e: SAXParseException): Unit      = throw e
-      override def fatalError(e: SAXParseException): Unit = throw e
-    })
-    Try(validator.validate(new DOMSource(envelope))).toEither.left
-      .map(e => s"Envelope failed XSD validation: ${e.getMessage}")
-      .map(_ => ())
+  private val errorHandler = new ErrorHandler {
+    def warning(e: SAXParseException): Unit    = ()
+    def error(e: SAXParseException): Unit      = throw e
+    def fatalError(e: SAXParseException): Unit = throw e
   }
+
+  private val validator = schemaFactory
+    .newSchema(getClass.getResource("/iforms/iforms-envelope.xsd"))
+    .newValidator()
+  validator.setErrorHandler(errorHandler)
+
+  def validate(shortForm: Document): Try[Unit] = Try(validator.validate(new DOMSource(shortForm)))
 }
