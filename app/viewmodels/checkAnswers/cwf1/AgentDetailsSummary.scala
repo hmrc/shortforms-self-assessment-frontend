@@ -31,6 +31,13 @@ object AgentDetailsSummary {
 
     val areYouAnAgent = answers.get(AreYouAnAgentPage)
 
+    val enterInformationValue =
+      s"""<a class="govuk-link" href="${controllers.cwf1.routes.AgentDetailsController
+          .onPageLoad(answers.id, CheckMode)
+          .url}">
+         |${messages("site.enterInformation")}
+         |</a>""".stripMargin
+
     areYouAnAgent match {
       case Some(true) =>
         val fullNameRow = SummaryListRowViewModel(
@@ -40,11 +47,7 @@ object AgentDetailsSummary {
               maybeAgentDetails
                 .map(_.fullName)
                 .getOrElse(
-                  s"""<a class="govuk-link" href="${controllers.cwf1.routes.AgentDetailsController
-                      .onPageLoad(answers.id, CheckMode)
-                      .url}">
-                   |${messages("site.enterInformation")}
-                   |</a>""".stripMargin
+                  enterInformationValue
                 )
             )
           ),
@@ -68,11 +71,7 @@ object AgentDetailsSummary {
             value = ValueViewModel(
               HtmlContent(
                 clientReference.getOrElse(
-                  s"""<a class="govuk-link" href="${controllers.cwf1.routes.AgentDetailsController
-                      .onPageLoad(answers.id, CheckMode)
-                      .url}">
-                     |${messages("site.enterInformation")}
-                     |</a>""".stripMargin
+                  enterInformationValue
                 )
               )
             ),

@@ -63,7 +63,7 @@ class CheckYourAnswersController @Inject() (
     Redirect(controllers.cwf1.routes.DeclarationController.onPageLoad(journeyId))
   }
 
-  private def agentDetailsRows(ua: UserAnswers)(implicit messages: Messages) =
+  private def agentDetailsRows(ua: UserAnswers)(implicit messages: Messages): Seq[SummaryListRow] =
     AreYouAnAgentSummary.row(ua).toSeq ++
       AgentDetailsSummary.rows(ua).getOrElse(Seq.empty) ++
       AddressJourneySummary.row(ua, AgentAddressPage).toSeq

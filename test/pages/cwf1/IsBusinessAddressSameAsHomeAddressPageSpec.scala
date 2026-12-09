@@ -84,6 +84,23 @@ class IsBusinessAddressSameAsHomeAddressPageSpec extends SpecBase {
 
         updatedUserAnswers.get(BusinessAddressPage) mustBe None
       }
+
+      "must delegate to super cleanup when value is None" in {
+
+        val userAnswers =
+          emptyUserAnswers
+            .set(BusinessAddressPage, businessAddress)
+            .success
+            .value
+
+        val result =
+          IsBusinessAddressSameAsHomeAddressPage
+            .cleanup(None, userAnswers)
+            .success
+            .value
+
+        result mustBe userAnswers
+      }
     }
   }
 }

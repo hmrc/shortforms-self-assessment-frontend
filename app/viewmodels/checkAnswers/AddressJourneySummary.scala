@@ -27,6 +27,8 @@ import uk.gov.hmrc.govukfrontend.views.viewmodels.content.{HtmlContent, Text}
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryListRow
 import viewmodels.govuk.summarylist.*
 
+import java.time.LocalDate
+
 object AddressJourneySummary {
   def row(answers: UserAnswers, page: QuestionPage[ConfirmedAddress])(implicit
     messages: Messages
@@ -62,8 +64,15 @@ object AddressJourneySummary {
         }
 
       case None =>
+        val enterInformationValue =
+          ValueViewModel(
+            HtmlContent(s"""<a class="govuk-link" href="${addressConfig.changeUrl}">
+                            |${messages("site.enterInformation")}
+                            |</a>""".stripMargin)
+          )
+
         page match {
-          case PersonOrFirmAddressPage                    =>
+          case PersonOrFirmAddressPage =>
             val workForAnother = answers.get(DoYouWorkForAnotherPersonOrFirmPage)
 
             workForAnother match {
@@ -71,23 +80,41 @@ object AddressJourneySummary {
                 Some(
                   SummaryListRowViewModel(
                     KeyViewModel(Text(messages(addressConfig.label))),
-                    ValueViewModel(HtmlContent(s"""<a class="govuk-link" href="${addressConfig.changeUrl}">
-                       |${messages("site.enterInformation")}
-                       |</a>""".stripMargin))
+                    enterInformationValue
                   )
                 )
               case _          => None
             }
-          case AgentAddressPage | PreviousHomeAddressPage =>
-            Some(
-              SummaryListRowViewModel(
-                KeyViewModel(Text(messages(addressConfig.label))),
-                ValueViewModel(HtmlContent(s"""<a class="govuk-link" href="${addressConfig.changeUrl}">
-                   |${messages("site.enterInformation")}
-                   |</a>""".stripMargin))
-              )
-            )
-          case _                                          =>
+
+          case AgentAddressPage =>
+            val areYouAnAgent = answers.get(AreYouAnAgentPage)
+
+            areYouAnAgent match {
+              case Some(true) =>
+                Some(
+                  SummaryListRowViewModel(
+                    KeyViewModel(Text(messages(addressConfig.label))),
+                    enterInformationValue
+                  )
+                )
+              case _          => None
+            }
+
+          case PreviousHomeAddressPage =>
+            val moveAddressDate = answers.get(MoveAddressPage)
+
+            moveAddressDate match {
+              case Some(moveDate) if !moveDate.isBefore(LocalDate.now().minusYears(3)) =>
+                Some(
+                  SummaryListRowViewModel(
+                    KeyViewModel(Text(messages(addressConfig.label))),
+                    enterInformationValue
+                  )
+                )
+
+              case _ => None
+            }
+          case _                       =>
             None
         }
     }

@@ -280,9 +280,7 @@ class Cwf1Navigator @Inject() () extends Navigator {
     ua.get(DoYouWorkForAnotherPersonOrFirmPage) match {
       case Some(true) if ua.get(PersonOrFirmNamePage).isEmpty =>
         controllers.cwf1.routes.PersonOrFirmNameController.onPageLoad(ua.id, CheckMode)
-      case Some(true)                                         =>
-        checkYourAnswersRoute(ua)
-      case Some(false)                                        =>
+      case Some(_)                                            =>
         checkYourAnswersRoute(ua)
       case None                                               =>
         controllers.cwf1.routes.StartController.onPageLoad()

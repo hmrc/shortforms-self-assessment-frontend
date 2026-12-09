@@ -24,6 +24,8 @@ import pages.AddressPage
 import pages.cwf1.*
 import play.api.test.Helpers.stubMessages
 
+import java.time.LocalDate
+
 class AddressJourneySummarySpec extends SpecBase with LoneElement {
 
   private val msgs = stubMessages()
@@ -218,8 +220,18 @@ class AddressJourneySummarySpec extends SpecBase with LoneElement {
       }
     }
 
-    "must return a row with Enter information link when AgentAddress does not exist" in {
-      val result = AddressJourneySummary.row(emptyUserAnswers, AgentAddressPage)(msgs).value
+    "must return no rows when AgentAddress does not exist but user is not an agent" in {
+      val userAnswers = emptyUserAnswers.set(AreYouAnAgentPage, false).success.value
+
+      val result = AddressJourneySummary.row(userAnswers, AgentAddressPage)(msgs)
+
+      result mustBe empty
+    }
+
+    "must return a row with Enter information link when AgentAddress does not exist and user is an agent" in {
+      val userAnswers = emptyUserAnswers.set(AreYouAnAgentPage, true).success.value
+
+      val result = AddressJourneySummary.row(userAnswers, AgentAddressPage)(msgs).value
 
       result.key.content.asHtml.toString() mustEqual "cwf1.agentAddress.checkYourAnswersLabel"
 
@@ -230,20 +242,7 @@ class AddressJourneySummarySpec extends SpecBase with LoneElement {
       )
     }
 
-    "must return a row with Enter information link when PreviousHomeAddress does not exist" in {
-      val result = AddressJourneySummary.row(emptyUserAnswers, PreviousHomeAddressPage)(msgs).value
-
-      result.key.content.asHtml.toString() mustEqual "cwf1.previousHomeAddress.checkYourAnswersLabel"
-
-      val contentString = result.value.content.asHtml.toString()
-      contentString must include("site.enterInformation")
-      contentString must include(
-        controllers.cwf1.routes.AddressLookupController.change(AddressType.PreviousHome, userAnswersId).url
-      )
-    }
-
     "must return a row with Enter information link when PersonOrFirmAddressPage does not exist but user does work for another" in {
-
       val userAnswers = emptyUserAnswers.set(DoYouWorkForAnotherPersonOrFirmPage, true).success.value
 
       val result = AddressJourneySummary.row(userAnswers, PersonOrFirmAddressPage)(msgs).value
@@ -257,13 +256,48 @@ class AddressJourneySummarySpec extends SpecBase with LoneElement {
       )
     }
 
-    "must return None when PersonOrFirmAddressPage does not exist and user doesn't work for another" in {
-
+    "must return no rows when PersonOrFirmAddressPage does not exist and user doesn't work for another" in {
       val userAnswers = emptyUserAnswers.set(DoYouWorkForAnotherPersonOrFirmPage, false).success.value
 
       val result = AddressJourneySummary.row(userAnswers, PersonOrFirmAddressPage)(msgs)
 
-      result mustBe None
+      result mustBe empty
+    }
+
+    "must return a row with Enter information link when PreviousHomeAddress does not exist and move date is within last 3 years" in {
+      val userAnswers =
+        emptyUserAnswers
+          .set(MoveAddressPage, LocalDate.now().minusYears(1))
+          .success
+          .value
+
+      val result =
+        AddressJourneySummary.row(userAnswers, PreviousHomeAddressPage)(msgs).value
+
+      result.key.content.asHtml.toString must include(
+        msgs("cwf1.previousHomeAddress.checkYourAnswersLabel")
+      )
+
+      result.key.content.asHtml.toString() mustEqual "cwf1.previousHomeAddress.checkYourAnswersLabel"
+
+      val contentString = result.value.content.asHtml.toString()
+      contentString must include("site.enterInformation")
+      contentString must include(
+        controllers.cwf1.routes.AddressLookupController.change(AddressType.PreviousHome, userAnswersId).url
+      )
+    }
+
+    "must return no row when PreviousHomeAddress does not exist and move date is more than 3 years ago" in {
+      val userAnswers =
+        emptyUserAnswers
+          .set(MoveAddressPage, LocalDate.now().minusYears(4))
+          .success
+          .value
+
+      val result =
+        AddressJourneySummary.row(userAnswers, PreviousHomeAddressPage)(msgs)
+
+      result mustBe empty
     }
 
     "must HTML-escape address display lines" in {
