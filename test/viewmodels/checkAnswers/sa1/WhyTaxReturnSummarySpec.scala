@@ -39,13 +39,19 @@ class WhyTaxReturnSummarySpec extends SpecBase {
     }
 
     "must return reason and date rows in display order with correct links" in {
-      val reasons: Set[WhyTaxReturn] =
-        Set(WhyTaxReturn.Other, WhyTaxReturn.CompanyDirector, WhyTaxReturn.CapitalGainsTax)
 
-      val otherReason = OtherReason(
-        "Additional income details",
-        LocalDate.of(2020, 5, 10)
-      )
+      val reasons: Set[WhyTaxReturn] =
+        Set(
+          WhyTaxReturn.Other,
+          WhyTaxReturn.CompanyDirector,
+          WhyTaxReturn.CapitalGainsTax
+        )
+
+      val otherReason =
+        OtherReason(
+          "Additional income details",
+          LocalDate.of(2020, 5, 10)
+        )
 
       val userAnswers =
         emptyUserAnswers
@@ -60,38 +66,54 @@ class WhyTaxReturnSummarySpec extends SpecBase {
 
       result must have size 6
 
-      result(0).value.content.asHtml.toString must include(msgs("sa1.whyTaxReturn.companyDirector"))
-      result(1).value.content.asHtml.toString must include(msgs("site.enterInformation"))
+      result.head.value.content.asHtml.toString must include(
+        msgs("sa1.whyTaxReturn.companyDirector")
+      )
 
-      result(2).value.content.asHtml.toString must include(msgs("sa1.whyTaxReturn.capitalGainsTax"))
-      result(3).value.content.asHtml.toString must include(msgs("site.enterInformation"))
+      result(1).value.content.asHtml.toString must include(
+        msgs("site.enterInformation")
+      )
 
-      result(4).value.content.asHtml.toString must include("Additional income details")
-      result(5).value.content.asHtml.toString must include("10 May 2020")
+      result(2).value.content.asHtml.toString must include(
+        msgs("sa1.whyTaxReturn.capitalGainsTax")
+      )
+
+      result(3).value.content.asHtml.toString must include(
+        msgs("site.enterInformation")
+      )
+
+      result(4).value.content.asHtml.toString must include(
+        "Additional income details"
+      )
+
+      result(5).value.content.asHtml.toString must include(
+        "10 May 2020"
+      )
 
       val reasonUrl =
-        controllers.sa1.routes.WhyTaxReturnController.onPageLoad(userAnswersId, CheckMode).url
+        controllers.sa1.routes.WhyTaxReturnController
+          .onPageLoad(userAnswersId, CheckMode)
+          .url
 
-      result(0).actions.value.items.head.href mustBe reasonUrl
+      result.head.actions.value.items.head.href mustBe reasonUrl
       result(2).actions.value.items.head.href mustBe reasonUrl
       result(4).actions.value.items.head.href mustBe reasonUrl
 
-      result(0).actions.value.items.head.content.asHtml.toString must include(msgs("site.change"))
-
-      val dateUrls = Seq(
-        controllers.sa1.routes.DateUntaxedIncomeDirectorController.onPageLoad(userAnswersId, CheckMode).url,
-        controllers.sa1.routes.DateCapitalGainsTaxController.onPageLoad(userAnswersId, CheckMode).url,
-        controllers.sa1.routes.OtherReasonController.onPageLoad(userAnswersId, CheckMode).url
+      result.head.actions.value.items.head.content.asHtml.toString must include(
+        msgs("site.change")
       )
 
-      Seq(1, 3, 5).zip(dateUrls).foreach { case (index, expectedUrl) =>
-        result(index).actions.value.items.head.href mustBe expectedUrl
+      result(1).actions.value.items mustBe empty
+      result(3).actions.value.items mustBe empty
 
-        val expectedAction =
-          if (index == 5) msgs("site.change") else msgs("site.add")
+      result(5).actions.value.items.head.href mustBe
+        controllers.sa1.routes.OtherReasonController
+          .onPageLoad(userAnswersId, CheckMode)
+          .url
 
-        result(index).actions.value.items.head.content.asHtml.toString must include(expectedAction)
-      }
+      result(5).actions.value.items.head.content.asHtml.toString must include(
+        msgs("site.change")
+      )
     }
 
     "must display the saved date with a Change action" in {

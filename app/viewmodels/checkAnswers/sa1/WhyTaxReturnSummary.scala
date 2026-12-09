@@ -90,19 +90,30 @@ object WhyTaxReturnSummary {
       case WhyTaxReturn.Other              => answers.get(OtherReasonPage).map(_.reasonDate)
     }
 
-    val value = date.fold(HtmlContent(messages("site.enterInformation"))) { startDate =>
+    val value = date.fold(
+      HtmlContent(
+        s"""<a class="govuk-link"
+           |href="${reasonRoute(reason, answers.id).url}">
+           |${messages("site.enterInformation")}
+           |</a>""".stripMargin
+      )
+    ) { startDate =>
       HtmlContent(HtmlFormat.escape(startDate.format(dateFormatter)).toString)
     }
 
-    val action = ActionItemViewModel(date.fold("site.add")(_ => "site.change"), reasonRoute(reason, answers.id).url)
-      .withVisuallyHiddenText(messages("sa1.whyTaxReturn.startDate.change.hidden"))
-      .withAttribute("id" -> reasonDateChangeId(reason))
+    val action = if (date.nonEmpty) {
+      Seq(
+        ActionItemViewModel("site.change", reasonRoute(reason, answers.id).url)
+          .withVisuallyHiddenText(messages("sa1.whyTaxReturn.startDate.change.hidden"))
+          .withAttribute("id" -> reasonDateChangeId(reason))
+      )
+    } else Nil
 
     Some(
       SummaryListRowViewModel(
         key = "sa1.whyTaxReturn.startDate.checkYourAnswersLabel",
         value = ValueViewModel(value),
-        actions = Seq(action)
+        actions = action
       )
     )
   }
