@@ -17,7 +17,7 @@
 package viewmodels.checkAnswers.cwf1
 
 import models.{CheckMode, UserAnswers}
-import pages.cwf1.EnterUTRPage
+import pages.cwf1.{EnterUTRPage, HaveYouRegisteredForSelfAssessmentPage}
 import play.api.i18n.Messages
 import play.twirl.api.HtmlFormat
 import uk.gov.hmrc.govukfrontend.views.Aliases.HtmlContent
@@ -30,35 +30,41 @@ object EnterUTRSummary {
   def row(answers: UserAnswers)(implicit messages: Messages): Option[SummaryListRow] = {
     val maybeAnswer = answers.get(EnterUTRPage)
 
-    Some(
-      SummaryListRowViewModel(
-        key = "cwf1.enterUTR.checkYourAnswersLabel",
-        value = maybeAnswer.fold(
-          ValueViewModel(
-            HtmlContent(
-              s"""<a class="govuk-link"
-                   |href="${controllers.cwf1.routes.EnterUTRController.onPageLoad(answers.id, CheckMode).url}">
-                   |${messages("site.enterInformation")}
-                   |</a>""".stripMargin
-            )
-          )
-        )(utr =>
-          ValueViewModel(
-            HtmlContent(HtmlFormat.escape(utr))
-          )
-        ),
-        actions =
-          if (maybeAnswer.nonEmpty)
-            Seq(
-              ActionItemViewModel(
-                "site.change",
-                controllers.cwf1.routes.EnterUTRController.onPageLoad(answers.id, CheckMode).url
+    val haveYouRegisteredForSelfAssessment = answers.get(HaveYouRegisteredForSelfAssessmentPage)
+
+    haveYouRegisteredForSelfAssessment match {
+      case Some(true) =>
+        Some(
+          SummaryListRowViewModel(
+            key = "cwf1.enterUTR.checkYourAnswersLabel",
+            value = maybeAnswer.fold(
+              ValueViewModel(
+                HtmlContent(
+                  s"""<a class="govuk-link"
+                     |href="${controllers.cwf1.routes.EnterUTRController.onPageLoad(answers.id, CheckMode).url}">
+                     |${messages("site.enterInformation")}
+                     |</a>""".stripMargin
+                )
               )
-                .withVisuallyHiddenText(messages("cwf1.enterUTR.change.hidden"))
-                .withAttribute("id" -> "unique-taxpayer-reference")
-            )
-          else Nil
-      )
-    )
+            )(utr =>
+              ValueViewModel(
+                HtmlContent(HtmlFormat.escape(utr))
+              )
+            ),
+            actions =
+              if (maybeAnswer.nonEmpty)
+                Seq(
+                  ActionItemViewModel(
+                    "site.change",
+                    controllers.cwf1.routes.EnterUTRController.onPageLoad(answers.id, CheckMode).url
+                  )
+                    .withVisuallyHiddenText(messages("cwf1.enterUTR.change.hidden"))
+                    .withAttribute("id" -> "unique-taxpayer-reference")
+                )
+              else Nil
+          )
+        )
+      case _          => None
+    }
   }
 }

@@ -18,7 +18,7 @@ package viewmodels.checkAnswers.cwf1
 
 import base.SpecBase
 import models.CheckMode
-import pages.cwf1.EnterUTRPage
+import pages.cwf1.{EnterUTRPage, HaveYouRegisteredForSelfAssessmentPage}
 import play.api.test.Helpers.stubMessages
 
 class EnterUTRSummarySpec extends SpecBase {
@@ -27,8 +27,16 @@ class EnterUTRSummarySpec extends SpecBase {
 
   "EnterUTRSummary" - {
 
-    "must return a row with Enter Information link when the UTR has not been provided" in {
-      val userAnswers = emptyUserAnswers
+    "must return no row given they have not registered before" in {
+      val userAnswers = emptyUserAnswers.set(HaveYouRegisteredForSelfAssessmentPage, false).success.value
+
+      val row = EnterUTRSummary.row(userAnswers)(msgs)
+
+      row mustBe None
+    }
+
+    "must return a row with Enter Information link when the UTR has not been provided given they have registered before" in {
+      val userAnswers = emptyUserAnswers.set(HaveYouRegisteredForSelfAssessmentPage, true).success.value
 
       val row = EnterUTRSummary.row(userAnswers)(msgs).value
 
@@ -43,11 +51,14 @@ class EnterUTRSummarySpec extends SpecBase {
       )
     }
 
-    "must return a populated row when the UTR answer exists" in {
+    "must return a populated row when the UTR answer exists given they have registered before" in {
       val utr = "1234567890"
 
       val userAnswers =
         emptyUserAnswers
+          .set(HaveYouRegisteredForSelfAssessmentPage, true)
+          .success
+          .value
           .set(EnterUTRPage, utr)
           .success
           .value
