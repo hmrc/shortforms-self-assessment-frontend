@@ -300,6 +300,125 @@ class AddressJourneySummarySpec extends SpecBase with LoneElement {
       result mustBe empty
     }
 
+    "must return row with home address as business address when business address is same as home address" in {
+      val homeAddress = ConfirmedAddress(
+        address = AddressDetails(
+          lines = Seq("Home Line 1", "Home Line 2"),
+          town = Some("London"),
+          postcode = Some("SW1A 1AA")
+        ),
+        auditRef = "audit-reference"
+      )
+
+      val businessAddress = ConfirmedAddress(
+        address = AddressDetails(
+          lines = Seq("Business Line 1", "Business Line 2"),
+          town = Some("Manchester"),
+          postcode = Some("M1 1AA")
+        ),
+        auditRef = "audit-reference"
+      )
+
+      val userAnswers =
+        emptyUserAnswers
+          .set(HomeAddressPage, homeAddress)
+          .success
+          .value
+          .set(BusinessAddressPage, businessAddress)
+          .success
+          .value
+          .set(IsBusinessAddressSameAsHomeAddressPage, true)
+          .success
+          .value
+
+      val result =
+        AddressJourneySummary.row(userAnswers, BusinessAddressPage)(msgs).value
+
+      val addressContent = result.value.content.asHtml.toString
+
+      addressContent must include("Home Line 1")
+      addressContent must include("Home Line 2")
+
+      addressContent must not include "Business Line 1"
+      addressContent must not include "Business Line 2"
+
+      addressContent must not include msgs("site.change")
+
+      result.actions.value.items mustBe empty
+    }
+
+    "must return row with business address as business address when business address is not same as home address" in {
+      val homeAddress = ConfirmedAddress(
+        address = AddressDetails(
+          lines = Seq("Home Line 1", "Home Line 2"),
+          town = Some("London"),
+          postcode = Some("SW1A 1AA")
+        ),
+        auditRef = "audit-reference"
+      )
+
+      val businessAddress = ConfirmedAddress(
+        address = AddressDetails(
+          lines = Seq("Business Line 1", "Business Line 2"),
+          town = Some("Manchester"),
+          postcode = Some("M1 1AA")
+        ),
+        auditRef = "audit-reference"
+      )
+
+      val userAnswers =
+        emptyUserAnswers
+          .set(HomeAddressPage, homeAddress)
+          .success
+          .value
+          .set(IsBusinessAddressSameAsHomeAddressPage, false)
+          .success
+          .value
+          .set(BusinessAddressPage, businessAddress)
+          .success
+          .value
+
+      val result =
+        AddressJourneySummary.row(userAnswers, BusinessAddressPage)(msgs).value
+
+      val addressContent = result.value.content.asHtml.toString
+
+      addressContent must include("Business Line 1")
+      addressContent must include("Business Line 2")
+
+      addressContent must not include "Home Line 1"
+      addressContent must not include "Home Line 2"
+
+      result.actions.value.items.loneElement.href mustBe
+        controllers.cwf1.routes.AddressLookupController
+          .change(AddressType.Business, userAnswersId)
+          .url
+    }
+
+    "must return a row with Enter information link when is business address is not the same as home address and business address is not set" in {
+      val userAnswers = emptyUserAnswers
+        .set(IsBusinessAddressSameAsHomeAddressPage, false)
+        .success
+        .value
+
+      val result =
+        AddressJourneySummary.row(userAnswers, BusinessAddressPage)(msgs).value
+
+      result.key.content.asHtml.toString must include(
+        msgs("cwf1.businessAddress.checkYourAnswersLabel")
+      )
+
+      val contentString = result.value.content.asHtml.toString()
+
+      contentString must include("site.enterInformation")
+
+      contentString must include(
+        controllers.cwf1.routes.AddressLookupController
+          .change(AddressType.Business, userAnswersId)
+          .url
+      )
+    }
+
     "must HTML-escape address display lines" in {
       val confirmedAddress = ConfirmedAddress(
         address = AddressDetails(

@@ -51,13 +51,34 @@ object AddressJourneySummary {
               SummaryListRowViewModel(
                 KeyViewModel(Text(messages(addressConfig.label))),
                 ValueViewModel(HtmlContent(addressHtml)),
-                Seq(
-                  ActionItemViewModel(
-                    Text(messages("site.change")),
-                    addressConfig.changeUrl
-                  ).withVisuallyHiddenText(messages(addressConfig.hiddenText))
-                    .withAttribute("id" -> addressConfig.id)
-                )
+                page match {
+                  case BusinessAddressPage =>
+                    val isBusinessAddressSameAsHomeAddress = answers.get(IsBusinessAddressSameAsHomeAddressPage)
+
+                    isBusinessAddressSameAsHomeAddress match {
+                      case Some(true) =>
+                        Nil
+                      case _          =>
+                        Seq(
+                          ActionItemViewModel(
+                            Text(messages("site.change")),
+                            addressConfig.changeUrl
+                          )
+                            .withVisuallyHiddenText(messages(addressConfig.hiddenText))
+                            .withAttribute("id" -> addressConfig.id)
+                        )
+                    }
+
+                  case _ =>
+                    Seq(
+                      ActionItemViewModel(
+                        Text(messages("site.change")),
+                        addressConfig.changeUrl
+                      )
+                        .withVisuallyHiddenText(messages(addressConfig.hiddenText))
+                        .withAttribute("id" -> addressConfig.id)
+                    )
+                }
               )
             )
           case _                                                                                                  => None
@@ -114,7 +135,21 @@ object AddressJourneySummary {
 
               case _ => None
             }
-          case _                       =>
+
+          case BusinessAddressPage =>
+            val isBusinessAddressSameAsHomeAddressPage = answers.get(IsBusinessAddressSameAsHomeAddressPage)
+
+            isBusinessAddressSameAsHomeAddressPage match {
+              case Some(false) =>
+                Some(
+                  SummaryListRowViewModel(
+                    KeyViewModel(Text(messages(addressConfig.label))),
+                    enterInformationValue
+                  )
+                )
+              case _           => None
+            }
+          case _                   =>
             None
         }
     }
