@@ -39,13 +39,22 @@ class CeaseTradingNavigator @Inject() () extends Navigator {
           case _           =>
             controllers.ceaseTrading.routes.StartController.onPageLoad()
         }
-    case _                 =>
+
+    case SelfEmploymentStopDatePage =>
+      ua =>
+        controllers.ceaseTrading.routes.SelfEmploymentStopDateController
+          .onPageLoad(ua.id, NormalMode) // TODO changes for routing as per wiring ticket
+    case _                          =>
       _ => controllers.ceaseTrading.routes.StartController.onPageLoad()
   }
 
   protected val checkRouteMap: Page => UserAnswers => Call = {
-    case AreYouAnAgentPage => areYouAnAgentCheckRoute
-    case _                 => checkYourAnswersRoute
+    case AreYouAnAgentPage          => areYouAnAgentCheckRoute
+    case SelfEmploymentStopDatePage =>
+      ua =>
+        controllers.ceaseTrading.routes.SelfEmploymentStopDateController
+          .onPageLoad(ua.id, CheckMode) // TODO changes for routing as per wiring ticket
+    case _                          => checkYourAnswersRoute
   }
 
   private def checkYourAnswersRoute(ua: UserAnswers): Call =
