@@ -51,7 +51,7 @@ class SA1SubmissionMapperSpec extends SpecBase {
   "SA1SubmissionMapper" - {
 
     "must map complete answers to the SA1 submission payload" in {
-      SA1SubmissionMapper.map(answers) mustBe Right(expectedSubmission)
+      SA1SubmissionMapper.map(answers, "") mustBe Right(expectedSubmission)
     }
 
     "must ignore the third address line and use the last ALF entry as the town when all three lines are filled" in {
@@ -69,7 +69,7 @@ class SA1SubmissionMapperSpec extends SpecBase {
         .success
         .value
 
-      SA1SubmissionMapper.map(allLines).map(_.address) mustBe Right(
+      SA1SubmissionMapper.map(allLines, "Jane Doe").map(_.address) mustBe Right(
         SA1Address(
           line1 = "1 Main Street",
           line2 = "Flat 2",
@@ -95,7 +95,7 @@ class SA1SubmissionMapperSpec extends SpecBase {
         .success
         .value
 
-      SA1SubmissionMapper.map(lineOneOnly).map(_.address) mustBe Right(
+      SA1SubmissionMapper.map(lineOneOnly, "Jane Doe").map(_.address) mustBe Right(
         SA1Address(line1 = "1 Main Street", line2 = "", town = Some("London"), postcode = "SW1A 1AA", country = None)
       )
     }
@@ -107,7 +107,7 @@ class SA1SubmissionMapperSpec extends SpecBase {
         .set(NoNinoReasonPage, "Not yet issued")
         .get
 
-      SA1SubmissionMapper.map(noNino) mustBe Right(
+      SA1SubmissionMapper.map(noNino, "") mustBe Right(
         expectedSubmission.copy(niNumber = None, niNoReason = Some("Not yet issued"))
       )
     }
@@ -119,7 +119,7 @@ class SA1SubmissionMapperSpec extends SpecBase {
         .set(PreviousLastNamePage, PreviousName("Smith", LocalDate.of(2010, 5, 6)))
         .get
 
-      SA1SubmissionMapper.map(withPreviousName) mustBe Right(
+      SA1SubmissionMapper.map(withPreviousName, "") mustBe Right(
         expectedSubmission.copy(
           previousLastName = Some("Smith"),
           dateLastNameChanged = Some(LocalDate.of(2010, 5, 6))
@@ -134,7 +134,7 @@ class SA1SubmissionMapperSpec extends SpecBase {
         .set(DateLandPropertyPage, LocalDate.of(2018, 1, 1))
         .get
 
-      SA1SubmissionMapper.map(ukPropertyOnly).map(_.reasons) mustBe Right(
+      SA1SubmissionMapper.map(ukPropertyOnly, "").map(_.reasons) mustBe Right(
         SA1Reasons(dateLandPropertyUk = Some(LocalDate.of(2018, 1, 1)))
       )
     }
@@ -144,25 +144,23 @@ class SA1SubmissionMapperSpec extends SpecBase {
         .set(WhyTaxReturnPage, Set[WhyTaxReturn](WhyTaxReturn.TrustIncome))
         .get
 
-      SA1SubmissionMapper.map(trustOnly) mustBe Right(expectedSubmission.copy(reasons = SA1Reasons()))
+      SA1SubmissionMapper.map(trustOnly, "") mustBe Right(expectedSubmission.copy(reasons = SA1Reasons()))
     }
 
     "must include the declaration name as the person completing the form, trimmed" in {
-      val named = answers.set(DeclarationPage, "  Jane Doe ").success.value
-
-      SA1SubmissionMapper.map(named).map(_.personCompletingForm) mustBe Right(Some("Jane Doe"))
+      SA1SubmissionMapper.map(answers, "  Jane Doe ").map(_.personCompletingForm) mustBe Right(Some("Jane Doe"))
     }
 
     "must send no person completing the form when the declaration name is blank" in {
-      val blank = answers.set(DeclarationPage, "   ").success.value
+      val blankDeclaration = "   "
 
-      SA1SubmissionMapper.map(blank).map(_.personCompletingForm) mustBe Right(None)
+      SA1SubmissionMapper.map(answers, blankDeclaration).map(_.personCompletingForm) mustBe Right(None)
     }
 
     "must return an error naming the missing page when a required answer is absent" in {
       val empty = UserAnswers(userAnswersId, testUserId, JourneyType.SA1)
 
-      SA1SubmissionMapper.map(empty) mustBe Left("Missing answer: NamePage")
+      SA1SubmissionMapper.map(empty, "Jane Doe") mustBe Left("Missing answer: NamePage")
     }
 
     "must return an error when a selected reason has no date" in {
@@ -170,7 +168,7 @@ class SA1SubmissionMapperSpec extends SpecBase {
         .set(WhyTaxReturnPage, Set[WhyTaxReturn](WhyTaxReturn.ForeignIncome))
         .get
 
-      SA1SubmissionMapper.map(foreignIncomeWithoutDate) mustBe Left(
+      SA1SubmissionMapper.map(foreignIncomeWithoutDate, "Jane Doe") mustBe Left(
         "Missing answer: TaxableForeignIncomeDatePage"
       )
     }
@@ -182,7 +180,7 @@ class SA1SubmissionMapperSpec extends SpecBase {
         .set(DateOfBirthPage, SA1UserAnswersFixtures.dob)
         .get
 
-      SA1SubmissionMapper.map(withoutAddress) mustBe Left("Missing answer: AddressPage")
+      SA1SubmissionMapper.map(withoutAddress, "Jane Doe") mustBe Left("Missing answer: AddressPage")
     }
   }
 }

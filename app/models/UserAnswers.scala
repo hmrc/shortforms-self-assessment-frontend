@@ -49,6 +49,8 @@ final case class UserAnswers(
   confirmation: Option[SubmissionConfirmation] = None
 ) {
 
+  def getEither[A: Reads](page: Gettable[A]): Either[String, A] = get(page).toRight(s"Missing field <$page>")
+
   def get[A](page: Gettable[A])(implicit rds: Reads[A]): Option[A] =
     Reads.optionNoError(Reads.at(page.path)).reads(data).getOrElse(None)
 
