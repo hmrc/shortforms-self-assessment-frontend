@@ -1,7 +1,7 @@
 service.name              = Self Assessment forms
 service.sa1.name          = Registering for Self Assessment
 service.cwf1.name         = Registering for Self Assessment
-service.ceaseTrading.name = Stopping Self-employment
+service.ceasetrading.name = Stopping Self-employment
 
 site.back = Back
 site.remove = Remove
@@ -780,3 +780,28 @@ cwf1.personOrFirmName.error.required = Enter the name of the person or firm
 cwf1.personOrFirmName.error.length = The name of the person or firm must be 100 characters or less
 cwf1.personOrFirmName.error.invalid = The name of the person or firm can only contain letters, numbers, hyphens and apostrophes
 cwf1.personOrFirmName.change.hidden = What is the name of the person or firm?
+
+
+ceaseTrading.start.title = Stopping self-employment
+ceaseTrading.start.heading = Stopping self-employment
+ceaseTrading.start.intro = Tell HMRC that you:
+ceaseTrading.start.reasons.stopEmployment = are stopping self-employment
+ceaseTrading.start.reasons.closeBusiness = are closing or selling your business
+ceaseTrading.start.reasons.neverEmployed = have never been self-employed
+ceaseTrading.start.p.whenToUseService = The earliest you can use this service is 7 days before you plan to stop self-employment. You can use it any time after.
+ceaseTrading.start.p.taxReturn = You must send a tax return for the final tax year in which you stopped being self-employed.
+ceaseTrading.start.agents.heading = Authorised agents
+ceaseTrading.start.agents.content = If you are an authorised agent, you can complete this form on behalf of your client.
+ceaseTrading.start.whatYouNeed.heading = What you will need
+ceaseTrading.start.whatYouNeed.intro = To use this service, you will need your:
+ceaseTrading.start.whatYouNeed.nino = National Insurance number
+ceaseTrading.start.whatYouNeed.utr = Unique Taxpayer Reference (UTR), if you have one
+ceaseTrading.start.save.form = Ensure you have these before you start. You cannot save the form and complete it later.
+
+
+
+ceaseTrading.areYouAnAgent.title = Are you an authorised agent representing a client?
+ceaseTrading.areYouAnAgent.heading = Are you an authorised agent representing a client?
+ceaseTrading.areYouAnAgent.checkYourAnswersLabel = Are you an authorised agent representing a client?
+ceaseTrading.areYouAnAgent.error.required = Select Yes if you are an authorised agent
+ceaseTrading.areYouAnAgent.change.hidden = Are you an authorised agent representing a client?

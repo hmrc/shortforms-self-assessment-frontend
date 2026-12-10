@@ -20,7 +20,7 @@ GET         /identity-verification/uplift-failure        controllers.identityVer
 
 GET         /sa1                                         controllers.IndexController.startSA1()
 GET         /cwf1st                                      controllers.IndexController.startCWF1ST()
-GET         /cease-trading                               controllers.IndexController.startCeaseTrading()
+GET         /ceasetrading                                controllers.IndexController.startCeaseTrading()
 
 GET         /sa1/start                                   controllers.sa1.StartController.onPageLoad()
 POST        /sa1/start                                   controllers.sa1.StartController.onSubmit()
@@ -252,3 +252,12 @@ GET         /cwf1/person-firm-name/:journeyId                        controllers
 POST        /cwf1/person-firm-name/:journeyId                        controllers.cwf1.PersonOrFirmNameController.onSubmit(journeyId: String, mode: Mode = NormalMode)
 GET         /cwf1/person-firm-name/change/:journeyId                 controllers.cwf1.PersonOrFirmNameController.onPageLoad(journeyId: String, mode: Mode = CheckMode)
 POST        /cwf1/person-firm-name/change/:journeyId                 controllers.cwf1.PersonOrFirmNameController.onSubmit(journeyId: String, mode: Mode = CheckMode)
+
+
+GET         /ceasetrading/start                                         controllers.ceaseTrading.StartController.onPageLoad()
+POST        /ceasetrading/start                                         controllers.ceaseTrading.StartController.onSubmit()
+
+GET         /ceasetrading/authorised-agent/:journeyId                    controllers.ceaseTrading.AreYouAnAgentController.onPageLoad(journeyId: String, mode: Mode = NormalMode)
+POST        /ceasetrading/authorised-agent/:journeyId                    controllers.ceaseTrading.AreYouAnAgentController.onSubmit(journeyId: String, mode: Mode = NormalMode)
+GET         /ceasetrading/authorised-agent/change/:journeyId             controllers.ceaseTrading.AreYouAnAgentController.onPageLoad(journeyId: String, mode: Mode = CheckMode)
+POST        /ceasetrading/authorised-agent/change/:journeyId             controllers.ceaseTrading.AreYouAnAgentController.onSubmit(journeyId: String, mode: Mode = CheckMode)

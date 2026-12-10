@@ -39,6 +39,6 @@ class IndexController @Inject() (
   }
 
   def startCeaseTrading(): Action[AnyContent] = IdentifierAction { implicit request =>
-    Ok("Hello, Cease Trading!")
+    Redirect(controllers.ceaseTrading.routes.StartController.onPageLoad())
   }
 }
