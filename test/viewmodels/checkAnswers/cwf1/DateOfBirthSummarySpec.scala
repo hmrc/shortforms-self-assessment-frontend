@@ -18,19 +18,20 @@ package viewmodels.checkAnswers.cwf1
 
 import base.SpecBase
 import models.CheckMode
+import org.scalatest.LoneElement
 import pages.cwf1.DateOfBirthPage
 import play.api.test.Helpers.stubMessages
 
 import java.time.LocalDate
 
-class DateOfBirthSummarySpec extends SpecBase {
+class DateOfBirthSummarySpec extends SpecBase with LoneElement {
 
   private val msgs = stubMessages()
 
   "DateOfBirthSummary" - {
 
     "must return no rows when the date of birth answer does not exist" in {
-      val result = DateOfBirthSummary.rows(emptyUserAnswers)(msgs)
+      val result = DateOfBirthSummary.row(emptyUserAnswers)(msgs)
 
       result mustBe empty
     }
@@ -43,17 +44,18 @@ class DateOfBirthSummarySpec extends SpecBase {
         .success
         .value
 
-      val result = DateOfBirthSummary.rows(userAnswers)(msgs)
+      val result = DateOfBirthSummary.row(userAnswers)(msgs).value
 
-      result                                                        must have size 1
-      result.head.value.content.toString                            must include("10 May 1990")
-      result.head.key.content.toString                              must include(msgs("cwf1.dateOfBirth.checkYourAnswersLabel"))
-      result.head.actions.value.items.head.href mustBe controllers.cwf1.routes.DateOfBirthController
+      result.value.content.toString must include("10 May 1990")
+      result.key.content.toString   must include(msgs("cwf1.dateOfBirth.checkYourAnswersLabel"))
+
+      val actionItem = result.actions.value.items.loneElement
+      actionItem.href mustBe controllers.cwf1.routes.DateOfBirthController
         .onPageLoad(userAnswersId, CheckMode)
         .url
-      result.head.actions.value.items.head.content.toString         must include(msgs("site.change"))
-      result.head.actions.value.items.head.visuallyHiddenText.value must include(msgs("cwf1.dateOfBirth.change.hidden"))
-      result.head.actions.value.items.head.attributes("id")         must include("date-of-birth")
+      actionItem.content.toString         must include(msgs("site.change"))
+      actionItem.visuallyHiddenText.value must include(msgs("cwf1.dateOfBirth.change.hidden"))
+      actionItem.attributes("id")         must include("date-of-birth")
     }
   }
 }

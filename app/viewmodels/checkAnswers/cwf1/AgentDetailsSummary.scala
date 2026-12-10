@@ -17,7 +17,7 @@
 package viewmodels.checkAnswers.cwf1
 
 import models.{CheckMode, UserAnswers}
-import pages.cwf1.AgentDetailsPage
+import pages.cwf1.{AgentDetailsPage, AreYouAnAgentPage}
 import play.api.i18n.Messages
 import uk.gov.hmrc.govukfrontend.views.viewmodels.content.HtmlContent
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryListRow
@@ -26,42 +26,74 @@ import viewmodels.implicits.*
 
 object AgentDetailsSummary {
 
-  def rows(answers: UserAnswers)(implicit messages: Messages): Seq[SummaryListRow] =
-    answers.get(AgentDetailsPage).toSeq.flatMap { answer =>
+  def rows(answers: UserAnswers)(implicit messages: Messages): Option[Seq[SummaryListRow]] = {
+    val maybeAgentDetails = answers.get(AgentDetailsPage)
 
-      val fullNameRow = SummaryListRowViewModel(
-        key = "cwf1.agentDetails.fullName.checkYourAnswersLabel",
-        value = ValueViewModel(HtmlContent(answer.fullName)),
-        actions = Seq(
-          ActionItemViewModel(
-            "site.change",
-            controllers.cwf1.routes.AgentDetailsController.onPageLoad(answers.id, CheckMode).url
-          )
-            .withVisuallyHiddenText(messages("cwf1.agentDetails.fullName.change.hidden"))
-            .withAttribute("id" -> "agent-full-name")
+    val areYouAnAgent = answers.get(AreYouAnAgentPage)
+
+    val enterInformationValue =
+      s"""<a class="govuk-link" href="${controllers.cwf1.routes.AgentDetailsController
+          .onPageLoad(answers.id, CheckMode)
+          .url}">
+         |${messages("site.enterInformation")}
+         |</a>""".stripMargin
+
+    areYouAnAgent match {
+      case Some(true) =>
+        val fullNameRow = SummaryListRowViewModel(
+          key = "cwf1.agentDetails.fullName.checkYourAnswersLabel",
+          value = ValueViewModel(
+            HtmlContent(
+              maybeAgentDetails
+                .map(_.fullName)
+                .getOrElse(
+                  enterInformationValue
+                )
+            )
+          ),
+          actions =
+            if (maybeAgentDetails.map(_.fullName).nonEmpty)
+              Seq(
+                ActionItemViewModel(
+                  "site.change",
+                  controllers.cwf1.routes.AgentDetailsController.onPageLoad(answers.id, CheckMode).url
+                )
+                  .withVisuallyHiddenText(messages("cwf1.agentDetails.fullName.change.hidden"))
+                  .withAttribute("id" -> "agent-full-name")
+              )
+            else Nil
         )
-      )
 
-      val clientReferenceRow =
-        answer.clientReference.map { ref =>
+        val clientReferenceRow = {
+          val clientReference = maybeAgentDetails.flatMap(_.clientReference)
           SummaryListRowViewModel(
             key = "cwf1.agentDetails.clientReference.checkYourAnswersLabel",
-            value = ValueViewModel(HtmlContent(ref)),
-            actions = Seq(
-              ActionItemViewModel(
-                "site.change",
-                controllers.cwf1.routes.AgentDetailsController
-                  .onPageLoad(answers.id, CheckMode)
-                  .url
+            value = ValueViewModel(
+              HtmlContent(
+                clientReference.getOrElse(
+                  enterInformationValue
+                )
               )
-                .withVisuallyHiddenText(messages("cwf1.agentDetails.clientReference.change.hidden"))
-                .withAttribute("id" -> "agent-client-ref")
-            )
+            ),
+            actions =
+              if (clientReference.nonEmpty)
+                Seq(
+                  ActionItemViewModel(
+                    "site.change",
+                    controllers.cwf1.routes.AgentDetailsController
+                      .onPageLoad(answers.id, CheckMode)
+                      .url
+                  )
+                    .withVisuallyHiddenText(messages("cwf1.agentDetails.clientReference.change.hidden"))
+                    .withAttribute("id" -> "agent-client-ref")
+                )
+              else Nil
           )
         }
+        Some(Seq(fullNameRow, clientReferenceRow))
 
-      Seq(
-        fullNameRow
-      ) ++ clientReferenceRow.toSeq
+      case _ =>
+        None
     }
+  }
 }

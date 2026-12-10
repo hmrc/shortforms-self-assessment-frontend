@@ -24,7 +24,7 @@ class AreYouUkResidentPageSpec extends SpecBase {
 
     "cleanup" - {
 
-      "must remove HaveYouComeFromNonEuCountryPage when false is selected" in {
+      "must remove HaveYouComeFromNonEuCountryPage when true is selected" in {
 
         val userAnswers = emptyUserAnswers
           .set(HaveYouComeFromNonEuCountryPage, false)
@@ -32,14 +32,14 @@ class AreYouUkResidentPageSpec extends SpecBase {
           .value
 
         val updatedUserAnswers = userAnswers
-          .set(AreYouUkResidentPage, false)
+          .set(AreYouUkResidentPage, true)
           .success
           .value
 
         updatedUserAnswers.get(HaveYouComeFromNonEuCountryPage) mustBe None
       }
 
-      "must not remove HaveYouComeFromNonEuCountryPage when true is selected" in {
+      "must not remove HaveYouComeFromNonEuCountryPage when false is selected" in {
 
         val userAnswers = emptyUserAnswers
           .set(HaveYouComeFromNonEuCountryPage, true)
@@ -47,7 +47,7 @@ class AreYouUkResidentPageSpec extends SpecBase {
           .value
 
         val updatedUserAnswers = userAnswers
-          .set(AreYouUkResidentPage, true)
+          .set(AreYouUkResidentPage, false)
           .success
           .value
 

@@ -19,25 +19,30 @@ package viewmodels.checkAnswers.cwf1
 import base.SpecBase
 import models.CheckMode
 import org.scalatest.LoneElement.convertToCollectionLoneElementWrapper
-import pages.cwf1.HaveYouComeFromNonEuCountryPage
+import pages.cwf1.{AreYouUkResidentPage, HaveYouComeFromNonEuCountryPage}
 import play.api.i18n.Messages
-import uk.gov.hmrc.govukfrontend.views.viewmodels.content.Text
 
 class HaveYouComeFromNonEuCountrySummarySpec extends SpecBase {
 
   private given Messages = play.api.test.Helpers.stubMessages()
 
   "HaveYouComeFromNonEuCountrySummary" - {
-    "when the answer is present" - {
+    "when the answer is present and the user is not UK resident" - {
       "must return a SummaryListRow with 'yes' text and change link" in {
 
-        val userAnswers = emptyUserAnswers.set(HaveYouComeFromNonEuCountryPage, true).success.value
+        val userAnswers = emptyUserAnswers
+          .set(AreYouUkResidentPage, false)
+          .success
+          .value
+          .set(HaveYouComeFromNonEuCountryPage, true)
+          .success
+          .value
 
         val row = HaveYouComeFromNonEuCountrySummary.row(userAnswers).value
 
         row.key.content.asHtml.toString() mustEqual "cwf1.haveYouComeFromNonEuCountry.checkYourAnswersLabel"
 
-        val contentString = row.value.content.asInstanceOf[Text].asHtml.toString()
+        val contentString = row.value.content.asHtml.toString()
         contentString mustEqual "site.yes"
 
         val actionItem = row.actions.get.items.loneElement
@@ -53,13 +58,19 @@ class HaveYouComeFromNonEuCountrySummarySpec extends SpecBase {
 
       "must return a SummaryListRow with 'no' text and change link" in {
 
-        val userAnswers = emptyUserAnswers.set(HaveYouComeFromNonEuCountryPage, false).success.value
+        val userAnswers = emptyUserAnswers
+          .set(AreYouUkResidentPage, false)
+          .success
+          .value
+          .set(HaveYouComeFromNonEuCountryPage, false)
+          .success
+          .value
 
         val row = HaveYouComeFromNonEuCountrySummary.row(userAnswers).value
 
         row.key.content.asHtml.toString() mustEqual "cwf1.haveYouComeFromNonEuCountry.checkYourAnswersLabel"
 
-        val contentString = row.value.content.asInstanceOf[Text].asHtml.toString()
+        val contentString = row.value.content.asHtml.toString()
         contentString mustEqual "site.no"
 
         val actionItem = row.actions.get.items.loneElement
@@ -74,10 +85,35 @@ class HaveYouComeFromNonEuCountrySummarySpec extends SpecBase {
       }
     }
 
-    "when the answer is not present" - {
-      "must return None" in {
+    "when the answer is not present and the user is not UK resident" - {
+      "must return a row with Enter information link" in {
+        val userAnswers = emptyUserAnswers
+          .set(AreYouUkResidentPage, false)
+          .success
+          .value
+          .set(AreYouUkResidentPage, false)
+          .success
+          .value
 
-        HaveYouComeFromNonEuCountrySummary.row(emptyUserAnswers).isEmpty mustEqual true
+        val row = HaveYouComeFromNonEuCountrySummary.row(userAnswers).value
+
+        row.key.content.asHtml.toString() mustEqual "cwf1.haveYouComeFromNonEuCountry.checkYourAnswersLabel"
+
+        val contentString = row.value.content.asHtml.toString()
+        contentString must include("site.enterInformation")
+        contentString must include(
+          controllers.cwf1.routes.HaveYouComeFromNonEuCountryController
+            .onPageLoad(userAnswers.id, CheckMode)
+            .url
+        )
+      }
+    }
+
+    "when the user is a UK resident" - {
+      "must return None" in {
+        val userAnswers = emptyUserAnswers.set(AreYouUkResidentPage, true).success.value
+
+        HaveYouComeFromNonEuCountrySummary.row(userAnswers) mustBe None
       }
     }
   }

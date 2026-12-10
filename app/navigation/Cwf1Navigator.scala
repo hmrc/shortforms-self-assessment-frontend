@@ -112,8 +112,8 @@ class Cwf1Navigator @Inject() () extends Navigator {
       ua => controllers.cwf1.routes.SelfEmploymentStartDateController.onPageLoad(ua.id, NormalMode)
     case SelfEmploymentStartDatePage            =>
       ua =>
-        controllers.cwf1.routes.SelfEmploymentStartDateController
-          .onPageLoad(ua.id, NormalMode) // TODO business activities page
+        controllers.cwf1.routes.BusinessActivitiesController
+          .onPageLoad(ua.id, NormalMode)
     case AreYouUkResidentPage                   =>
       ua =>
         ua.get(AreYouUkResidentPage) match {
@@ -131,8 +131,8 @@ class Cwf1Navigator @Inject() () extends Navigator {
             controllers.cwf1.routes.IsBusinessAddressSameAsHomeAddressController
               .onPageLoad(ua.id, NormalMode) // TODO: Redirect to work for another person or firm page
           case Some(false) =>
-            controllers.cwf1.routes.IsBusinessAddressSameAsHomeAddressController
-              .onPageLoad(ua.id, NormalMode) // TODO: Redirect to business address lookup
+            controllers.cwf1.routes.AddressLookupController
+              .start(AddressType.Business, ua.id)
           case _           =>
             controllers.cwf1.routes.StartController.onPageLoad()
         }
@@ -185,26 +185,38 @@ class Cwf1Navigator @Inject() () extends Navigator {
     case DoYouHaveABusinessNamePage             => doYouHaveABusinessNameCheckRoute
     case MoveAddressPage                        => moveAddressCheckRoute
     case AreYouUkResidentPage                   => areYouUkResidentCheckRoute
+    case AgentDetailsPage                       => agentDetailsCheckRoute
     case IsBusinessAddressSameAsHomeAddressPage => isBusinessAddressSameAsHomeAddressCheckRoute
     case DoYouWorkForAnotherPersonOrFirmPage    => doYouWorkForAnotherPersonOrFirmCheckRoute
+    case DoYouHaveAPreviousLastNamePage         => doYouHaveAPreviousLastNameCheckRoute
     case _                                      => checkYourAnswersRoute
   }
 
   private def checkYourAnswersRoute(ua: UserAnswers): Call =
-    controllers.cwf1.routes.AreYouAnAgentController
-      .onPageLoad(ua.id, CheckMode) // TODO change controller to CYA Page controller
+    controllers.cwf1.routes.CheckYourAnswersController
+      .onPageLoad(ua.id)
 
   private def areYouAnAgentCheckRoute(ua: UserAnswers): Call =
     ua.get(AreYouAnAgentPage) match {
-      case Some(true) if ua.get(AreYouAnAgentPage).isEmpty  => // TODO change this page to AgentDetails Page
-        controllers.cwf1.routes.AreYouAnAgentController
-          .onPageLoad(ua.id, CheckMode) // TODO change this controller to AgentDetails Controller
-      case Some(false) if ua.get(AreYouAnAgentPage).isEmpty => // TODO change this page to NINO Page
-        controllers.cwf1.routes.AreYouAnAgentController
-          .onPageLoad(ua.id, CheckMode) // TODO change this controller to NINO Controller
+      case Some(true) if ua.get(AgentDetailsPage).isEmpty   =>
+        controllers.cwf1.routes.AgentDetailsController
+          .onPageLoad(ua.id, CheckMode)
+      case Some(false) if ua.get(EnterNiNumberPage).isEmpty =>
+        controllers.cwf1.routes.EnterNiNumberController
+          .onPageLoad(ua.id, CheckMode)
       case Some(_)                                          =>
         checkYourAnswersRoute(ua)
       case None                                             =>
+        controllers.cwf1.routes.StartController.onPageLoad()
+    }
+
+  private def agentDetailsCheckRoute(ua: UserAnswers): Call =
+    ua.get(AgentDetailsPage) match {
+      case Some(_) if ua.get(AgentAddressPage).isEmpty =>
+        controllers.cwf1.routes.AddressLookupController.change(AddressType.Agent, ua.id)
+      case Some(_)                                     =>
+        checkYourAnswersRoute(ua)
+      case None                                        =>
         controllers.cwf1.routes.StartController.onPageLoad()
     }
 
@@ -223,15 +235,9 @@ class Cwf1Navigator @Inject() () extends Navigator {
     ua.get(MoveAddressPage) match {
       case Some(moveDate)
           if !LocalDate.parse(moveDate.toString).isBefore(LocalDate.now().minusYears(3)) && ua
-            .get(AreYouAnAgentPage)
+            .get(PreviousHomeAddressPage)
             .isEmpty =>
-        controllers.cwf1.routes.AreYouAnAgentController
-          .onPageLoad(ua.id, CheckMode) // TODO change this controller to previous address Controller
-      case Some(moveDate)
-          if LocalDate.parse(moveDate.toString).isBefore(LocalDate.now().minusYears(3)) &&
-            ua.get(EnterUTRPage).isEmpty => // TODO change this page to UK resident Page
-        controllers.cwf1.routes.EnterUTRController
-          .onPageLoad(ua.id, CheckMode) // TODO change this controller to UK resident Controller
+        controllers.cwf1.routes.AddressLookupController.change(AddressType.PreviousHome, ua.id)
       case Some(_) =>
         checkYourAnswersRoute(ua)
       case None    =>
@@ -240,31 +246,30 @@ class Cwf1Navigator @Inject() () extends Navigator {
 
   private def doYouHaveABusinessNameCheckRoute(ua: UserAnswers): Call =
     ua.get(DoYouHaveABusinessNamePage) match {
-      case Some(true) if ua.get(EnterUTRPage).isEmpty =>
-        controllers.cwf1.routes.EnterUTRController
-          .onPageLoad(ua.id, CheckMode) // TODO change to enter business name page and controller
-      case Some(_)                                    =>
+      case Some(true) if ua.get(BusinessNamePage).isEmpty =>
+        controllers.cwf1.routes.BusinessNameController
+          .onPageLoad(ua.id, CheckMode)
+      case Some(_)                                        =>
         checkYourAnswersRoute(ua)
-      case None                                       =>
+      case None                                           =>
         controllers.cwf1.routes.StartController.onPageLoad()
     }
 
   private def areYouUkResidentCheckRoute(ua: UserAnswers): Call =
     ua.get(AreYouUkResidentPage) match {
-      case Some(false) if ua.get(AreYouAnAgentPage).isEmpty => // TODO: Change to Did you come from the EU answer
-        controllers.cwf1.routes.AreYouAnAgentController
+      case Some(false) if ua.get(HaveYouComeFromNonEuCountryPage).isEmpty =>
+        controllers.cwf1.routes.HaveYouComeFromNonEuCountryController
           .onPageLoad(ua.id, CheckMode)
-      case Some(_)                                          =>
+      case Some(_)                                                        =>
         checkYourAnswersRoute(ua)
-      case None                                             =>
+      case None                                                           =>
         controllers.cwf1.routes.StartController.onPageLoad()
     }
 
   private def isBusinessAddressSameAsHomeAddressCheckRoute(ua: UserAnswers): Call =
     ua.get(IsBusinessAddressSameAsHomeAddressPage) match {
       case Some(false) if ua.get(BusinessAddressPage).isEmpty =>
-        controllers.cwf1.routes.IsBusinessAddressSameAsHomeAddressController
-          .onPageLoad(ua.id, CheckMode) // TODO: Redirect to business address lookup
+        controllers.cwf1.routes.AddressLookupController.change(AddressType.Business, ua.id)
       case Some(_)                                            =>
         checkYourAnswersRoute(ua)
       case None                                               =>
@@ -273,12 +278,22 @@ class Cwf1Navigator @Inject() () extends Navigator {
 
   private def doYouWorkForAnotherPersonOrFirmCheckRoute(ua: UserAnswers): Call =
     ua.get(DoYouWorkForAnotherPersonOrFirmPage) match {
-      case Some(true)  =>
-        // TODO: Redirect to name of the person or firm page if it is unanswered, otherwise CYA (DTR-9745)
-        controllers.cwf1.routes.DoYouWorkForAnotherPersonOrFirmController.onPageLoad(ua.id, CheckMode)
-      case Some(false) =>
+      case Some(true) if ua.get(PersonOrFirmNamePage).isEmpty =>
+        controllers.cwf1.routes.PersonOrFirmNameController.onPageLoad(ua.id, CheckMode)
+      case Some(_)                                            =>
         checkYourAnswersRoute(ua)
-      case None        =>
+      case None                                               =>
+        controllers.cwf1.routes.StartController.onPageLoad()
+    }
+
+  private def doYouHaveAPreviousLastNameCheckRoute(ua: UserAnswers): Call =
+    ua.get(DoYouHaveAPreviousLastNamePage) match {
+      case Some(true) if ua.get(EnterPreviousLastNamePage).isEmpty =>
+        controllers.cwf1.routes.EnterPreviousLastNameController
+          .onPageLoad(ua.id, CheckMode)
+      case Some(_)                                                 =>
+        checkYourAnswersRoute(ua)
+      case None                                                    =>
         controllers.cwf1.routes.StartController.onPageLoad()
     }
 }

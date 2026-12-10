@@ -39,7 +39,7 @@ object DoYouHaveABusinessNameSummary {
             controllers.cwf1.routes.DoYouHaveABusinessNameController.onPageLoad(answers.id, CheckMode).url
           )
             .withVisuallyHiddenText(messages("cwf1.doYouHaveABusinessName.change.hidden"))
-            .withAttribute("id" -> "business-name")
+            .withAttribute("id" -> "do-you-have-business-name")
         )
       )
     }

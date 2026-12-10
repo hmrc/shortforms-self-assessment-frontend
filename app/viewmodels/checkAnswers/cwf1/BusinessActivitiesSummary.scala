@@ -20,35 +20,54 @@ import models.{CheckMode, UserAnswers}
 import pages.cwf1.BusinessActivitiesPage
 import play.api.i18n.Messages
 import play.twirl.api.HtmlFormat
-import uk.gov.hmrc.govukfrontend.views.viewmodels.content.HtmlContent
+import uk.gov.hmrc.govukfrontend.views.Aliases.HtmlContent
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryListRow
 import viewmodels.govuk.summarylist.*
 import viewmodels.implicits.*
 
 object BusinessActivitiesSummary {
 
-  def row(answers: UserAnswers)(implicit messages: Messages): Seq[SummaryListRow] =
-    answers.get(BusinessActivitiesPage).toSeq.map { answer =>
-      val value = ValueViewModel(
+  def row(answers: UserAnswers)(implicit messages: Messages): Option[SummaryListRow] = {
+    val maybeAnswer = answers.get(BusinessActivitiesPage)
+
+    val value = ValueViewModel(
+      maybeAnswer.fold(
+        HtmlContent(
+          s"""<a class="govuk-link"
+                 |href="${controllers.cwf1.routes.BusinessActivitiesController.onPageLoad(answers.id, CheckMode).url}">
+                 |${messages("site.enterInformation")}
+                 |</a>""".stripMargin
+        )
+      )(answer =>
         HtmlContent(
           answer
-            .map { answer =>
-              HtmlFormat.escape(messages(s"cwf1.businessActivities.$answer")).toString
+            .map { activity =>
+              s"<li>${HtmlFormat.escape(messages(s"cwf1.businessActivities.$activity"))}</li>"
             }
-            .mkString(",<br>")
+            .mkString(
+              """<ul style="list-style-type: disc; padding-left: 20px; margin: 0;">""",
+              "",
+              "</ul>"
+            )
         )
       )
+    )
 
+    Some(
       SummaryListRowViewModel(
         key = "cwf1.businessActivities.checkYourAnswersLabel",
         value = value,
-        actions = Seq(
-          ActionItemViewModel(
-            "site.change",
-            controllers.cwf1.routes.BusinessActivitiesController.onPageLoad(answers.id, CheckMode).url
-          )
-            .withVisuallyHiddenText(messages("cwf1.businessActivities.change.hidden"))
-        )
+        actions =
+          if (maybeAnswer.nonEmpty)
+            Seq(
+              ActionItemViewModel(
+                "site.change",
+                controllers.cwf1.routes.BusinessActivitiesController.onPageLoad(answers.id, CheckMode).url
+              )
+                .withVisuallyHiddenText(messages("cwf1.businessActivities.change.hidden"))
+            )
+          else Nil
       )
-    }
+    )
+  }
 }

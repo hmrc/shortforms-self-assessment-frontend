@@ -18,7 +18,7 @@ package viewmodels.checkAnswers.cwf1
 
 import base.SpecBase
 import models.CheckMode
-import pages.cwf1.EnterUTRPage
+import pages.cwf1.{EnterUTRPage, HaveYouRegisteredForSelfAssessmentPage}
 import play.api.test.Helpers.stubMessages
 
 class EnterUTRSummarySpec extends SpecBase {
@@ -27,18 +27,38 @@ class EnterUTRSummarySpec extends SpecBase {
 
   "EnterUTRSummary" - {
 
-    "must return no row when the UTR has not been provided" in {
-      val result =
-        EnterUTRSummary.row(emptyUserAnswers)(msgs)
+    "must return no row given they have not registered before" in {
+      val userAnswers = emptyUserAnswers.set(HaveYouRegisteredForSelfAssessmentPage, false).success.value
 
-      result mustBe empty
+      val row = EnterUTRSummary.row(userAnswers)(msgs)
+
+      row mustBe None
     }
 
-    "must return a populated row when the UTR answer exists" in {
+    "must return a row with Enter Information link when the UTR has not been provided given they have registered before" in {
+      val userAnswers = emptyUserAnswers.set(HaveYouRegisteredForSelfAssessmentPage, true).success.value
+
+      val row = EnterUTRSummary.row(userAnswers)(msgs).value
+
+      row.key.content.asHtml.toString() mustEqual "cwf1.enterUTR.checkYourAnswersLabel"
+
+      val contentString = row.value.content.asHtml.toString()
+      contentString must include("site.enterInformation")
+      contentString must include(
+        controllers.cwf1.routes.EnterUTRController
+          .onPageLoad(userAnswers.id, CheckMode)
+          .url
+      )
+    }
+
+    "must return a populated row when the UTR answer exists given they have registered before" in {
       val utr = "1234567890"
 
       val userAnswers =
         emptyUserAnswers
+          .set(HaveYouRegisteredForSelfAssessmentPage, true)
+          .success
+          .value
           .set(EnterUTRPage, utr)
           .success
           .value

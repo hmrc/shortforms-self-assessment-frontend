@@ -29,10 +29,10 @@ object SelfEmploymentStartDateSummary {
 
   private val dateFormatter = DateTimeFormatter.ofPattern("d MMMM yyyy")
 
-  def rows(
+  def row(
     answers: UserAnswers
-  )(implicit messages: Messages): Seq[SummaryListRow] =
-    answers.get(SelfEmploymentStartDatePage).toSeq.map { answer =>
+  )(implicit messages: Messages): Option[SummaryListRow] =
+    answers.get(SelfEmploymentStartDatePage).map { answer =>
       SummaryListRowViewModel(
         key = "cwf1.selfEmploymentStartDate.checkYourAnswersLabel",
         value = ValueViewModel(answer.format(dateFormatter)),

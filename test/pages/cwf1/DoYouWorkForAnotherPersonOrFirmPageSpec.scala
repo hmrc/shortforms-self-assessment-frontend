@@ -21,31 +21,31 @@ import models.address.{AddressDetails, ConfirmedAddress}
 
 class DoYouWorkForAnotherPersonOrFirmPageSpec extends SpecBase {
 
-  private val personOrFirmName    = "Test Firm Ltd"
-  private val personOrFirmAddress =
-    ConfirmedAddress(AddressDetails(Seq("1 Test Street")), auditRef = "audit-reference")
+  private val personOrFirmName = "Test Firm Ltd"
 
-  private val answersWithPersonOrFirmDetails = emptyUserAnswers
-    .set(DoYouWorkForAnotherPersonOrFirmPage, true)
-    .success
-    .value
-    .set(PersonOrFirmNamePage, personOrFirmName)
-    .success
-    .value
-    .set(PersonOrFirmAddressPage, personOrFirmAddress)
-    .success
-    .value
+  private val personOrFirmAddress =
+    ConfirmedAddress(
+      AddressDetails(Seq("1 Test Street")),
+      auditRef = "audit-reference"
+    )
+
+  private val answersWithPersonOrFirmDetails =
+    emptyUserAnswers
+      .set(PersonOrFirmNamePage, personOrFirmName)
+      .success
+      .value
+      .set(PersonOrFirmAddressPage, personOrFirmAddress)
+      .success
+      .value
 
   "DoYouWorkForAnotherPersonOrFirmPage" - {
-
     "cleanup" - {
-
       "must remove the person or firm name and address when No is selected" in {
-
-        val updatedUserAnswers = answersWithPersonOrFirmDetails
-          .set(DoYouWorkForAnotherPersonOrFirmPage, false)
-          .success
-          .value
+        val updatedUserAnswers =
+          answersWithPersonOrFirmDetails
+            .set(DoYouWorkForAnotherPersonOrFirmPage, false)
+            .success
+            .value
 
         updatedUserAnswers.get(DoYouWorkForAnotherPersonOrFirmPage) mustBe Some(false)
         updatedUserAnswers.get(PersonOrFirmNamePage) mustBe None
@@ -53,24 +53,26 @@ class DoYouWorkForAnotherPersonOrFirmPageSpec extends SpecBase {
       }
 
       "must keep the person or firm name and address when Yes is selected" in {
-
-        val updatedUserAnswers = answersWithPersonOrFirmDetails
-          .set(DoYouWorkForAnotherPersonOrFirmPage, true)
-          .success
-          .value
+        val updatedUserAnswers =
+          answersWithPersonOrFirmDetails
+            .set(DoYouWorkForAnotherPersonOrFirmPage, true)
+            .success
+            .value
 
         updatedUserAnswers.get(PersonOrFirmNamePage) mustBe Some(personOrFirmName)
         updatedUserAnswers.get(PersonOrFirmAddressPage) mustBe Some(personOrFirmAddress)
       }
 
       "must succeed when No is selected and there are no person or firm details to remove" in {
-
-        val updatedUserAnswers = emptyUserAnswers
-          .set(DoYouWorkForAnotherPersonOrFirmPage, false)
-          .success
-          .value
+        val updatedUserAnswers =
+          emptyUserAnswers
+            .set(DoYouWorkForAnotherPersonOrFirmPage, false)
+            .success
+            .value
 
         updatedUserAnswers.get(DoYouWorkForAnotherPersonOrFirmPage) mustBe Some(false)
+        updatedUserAnswers.get(PersonOrFirmNamePage) mustBe None
+        updatedUserAnswers.get(PersonOrFirmAddressPage) mustBe None
       }
     }
   }

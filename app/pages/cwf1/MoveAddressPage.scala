@@ -16,14 +16,24 @@
 
 package pages.cwf1
 
+import models.UserAnswers
 import pages.QuestionPage
 import play.api.libs.json.JsPath
 
 import java.time.LocalDate
+import scala.util.Try
 
 case object MoveAddressPage extends QuestionPage[LocalDate] {
 
   override def path: JsPath = JsPath \ toString
 
   override def toString: String = "moveAddressDate"
+
+  override def cleanup(value: Option[LocalDate], userAnswers: UserAnswers): Try[UserAnswers] =
+    value match {
+      case Some(date) if date.isBefore(LocalDate.now().minusYears(3)) =>
+        userAnswers.remove(PreviousHomeAddressPage)
+      case _                                                          =>
+        super.cleanup(value, userAnswers)
+    }
 }

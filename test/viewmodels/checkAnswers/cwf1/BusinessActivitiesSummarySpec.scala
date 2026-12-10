@@ -29,11 +29,20 @@ class BusinessActivitiesSummarySpec extends SpecBase {
 
   "BusinessActivitiesSummary" - {
 
-    "must return no row when the previous last name has not been provided" in {
-      val result =
-        BusinessActivitiesSummary.row(emptyUserAnswers)(msgs)
+    "must return a row with Enter information link when the answer has not been provided" in {
+      val userAnswers = emptyUserAnswers
 
-      result mustBe empty
+      val row = BusinessActivitiesSummary.row(userAnswers)(msgs).value
+
+      row.key.content.asHtml.toString() mustEqual "cwf1.businessActivities.checkYourAnswersLabel"
+
+      val contentString = row.value.content.asHtml.toString()
+      contentString must include("site.enterInformation")
+      contentString must include(
+        controllers.cwf1.routes.BusinessActivitiesController
+          .onPageLoad(userAnswers.id, CheckMode)
+          .url
+      )
     }
 
     "must return a populated row when the previous last name answer exists" in {
@@ -46,7 +55,7 @@ class BusinessActivitiesSummarySpec extends SpecBase {
           .value
 
       val row =
-        BusinessActivitiesSummary.row(userAnswers)(msgs).loneElement
+        BusinessActivitiesSummary.row(userAnswers)(msgs).value
 
       val contentItem = row.value.content.asHtml.toString
 

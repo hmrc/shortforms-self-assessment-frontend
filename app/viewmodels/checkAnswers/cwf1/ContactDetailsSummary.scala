@@ -26,8 +26,8 @@ import viewmodels.implicits.*
 
 object ContactDetailsSummary {
 
-  def rows(answers: UserAnswers)(implicit messages: Messages): Seq[SummaryListRow] =
-    answers.get(ContactDetailsPage).toSeq.flatMap { answer =>
+  def rows(answers: UserAnswers)(implicit messages: Messages): Option[Seq[SummaryListRow]] =
+    answers.get(ContactDetailsPage).map { answer =>
       Seq(
         SummaryListRowViewModel(
           key = "cwf1.contactDetails.emailAddress.checkYourAnswersLabel",

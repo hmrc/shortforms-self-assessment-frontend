@@ -465,6 +465,8 @@ cwf1.agentAddress.edit.title = What is the agent’s address?
 cwf1.agentAddress.select.title = Choose the agent’s address
 cwf1.agentAddress.confirm.title = Review your address
 cwf1.agentAddress.enterManually = Enter the agent’s address manually
+cwf1.agentAddress.checkYourAnswersLabel = Agent’s address
+cwf1.agentAddress.change.hidden = Agent’s address
 
 cwf1.homeAddress.countryPicker.title = What is the country or territory of your home address?
 cwf1.homeAddress.lookup.title = Search for your home address
@@ -472,6 +474,8 @@ cwf1.homeAddress.edit.title = What is your home address?
 cwf1.homeAddress.select.title = Choose your home address
 cwf1.homeAddress.confirm.title = Review your home address
 cwf1.homeAddress.enterManually = Enter your home address manually
+cwf1.homeAddress.checkYourAnswersLabel = Home address
+cwf1.homeAddress.change.hidden = Home address
 
 cwf1.previousHomeAddress.countryPicker.title = What is the country or territory of your previous home address?
 cwf1.previousHomeAddress.lookup.title = Search for your previous home address
@@ -479,6 +483,8 @@ cwf1.previousHomeAddress.edit.title = What is your previous home address?
 cwf1.previousHomeAddress.select.title = Choose your previous home address
 cwf1.previousHomeAddress.confirm.title = Review your previous home address
 cwf1.previousHomeAddress.enterManually = Enter your previous home address manually
+cwf1.previousHomeAddress.checkYourAnswersLabel = Previous address
+cwf1.previousHomeAddress.change.hidden = Previous address
 
 cwf1.businessAddress.countryPicker.title = What is the country or territory of your business address?
 cwf1.businessAddress.lookup.title = Search for your business address
@@ -486,6 +492,8 @@ cwf1.businessAddress.edit.title = What is your business address?
 cwf1.businessAddress.select.title = Choose your business address
 cwf1.businessAddress.confirm.title = Review your business address
 cwf1.businessAddress.enterManually = Enter your business address manually
+cwf1.businessAddress.checkYourAnswersLabel = Business address
+cwf1.businessAddress.change.hidden = Business address
 
 cwf1.personOrFirmAddress.countryPicker.title = What is the country or territory of the person or firm’s address?
 cwf1.personOrFirmAddress.lookup.title = Search for the person or firm’s address
@@ -493,6 +501,8 @@ cwf1.personOrFirmAddress.edit.title = What is the person or firm’s address?
 cwf1.personOrFirmAddress.select.title = Choose the person or firm’s address
 cwf1.personOrFirmAddress.confirm.title = Review the person or firm’s address
 cwf1.personOrFirmAddress.enterManually = Enter the person or firm’s address manually
+cwf1.personOrFirmAddress.checkYourAnswersLabel = Address of person or firm
+cwf1.personOrFirmAddress.change.hidden = Address of person or firm
 
 cwf1.enterNino.title = What is your National Insurance number?
 cwf1.enterNino.heading = What is your National Insurance number?
@@ -504,49 +514,37 @@ cwf1.enterUTR.content = You can find it in your Personal Tax Account, the HMRC a
 cwf1.enterUTR.linkText = Get more help to find your UTR (opens in new tab)
 cwf1.enterUTR.subHeading = What is your Self Assessment UTR?
 cwf1.enterUTR.hint = Your UTR is 10 digits long.
-cwf1.enterUTR.checkYourAnswersLabel = Self Assessment UTR
+cwf1.enterUTR.checkYourAnswersLabel = UTR
 cwf1.enterUTR.error.required = Enter your UTR
 cwf1.enterUTR.error.length = Your UTR should be 10 digits long
 cwf1.enterUTR.error.invalid = Your UTR can only contain numbers
-cwf1.enterUTR.change.hidden = Your Self Assessment Unique Taxpayer Reference (UTR)
+cwf1.enterUTR.change.hidden = UTR
 cwf1.enterUTR.hidden = Your Self Assessment Unique Taxpayer Reference (UTR)
 
 cwf1.haveRegisteredForSelfAssessment.title = Have you registered for Self Assessment before?
 cwf1.haveRegisteredForSelfAssessment.heading = Have you registered for Self Assessment before?
-cwf1.haveRegisteredForSelfAssessment.checkYourAnswersLabel = Have you registered for Self Assessment before?
+cwf1.haveRegisteredForSelfAssessment.checkYourAnswersLabel = Registered for self-assessment before
 cwf1.haveRegisteredForSelfAssessment.error.required = Select Yes if you have registered for Self Assessment before
-cwf1.haveRegisteredForSelfAssessment.change.hidden = Have you registered for Self Assessment before?
+cwf1.haveRegisteredForSelfAssessment.change.hidden = Registered for self-assessment before
 
 cwf1.agentDetails.title = Agent’s details
 cwf1.agentDetails.heading = Agent’s details
 cwf1.agentDetails.fullName = What is the agent’s full name?
 cwf1.agentDetails.clientReference = What is the client reference for this client (optional)?
-cwf1.agentDetails.fullName.checkYourAnswersLabel = Agent’s full name
-cwf1.agentDetails.clientReference.checkYourAnswersLabel = Agent’s client reference
+cwf1.agentDetails.fullName.checkYourAnswersLabel = Agent’s name
+cwf1.agentDetails.clientReference.checkYourAnswersLabel = Client reference
 cwf1.agentDetails.error.fullName.required = Enter the agent’s full name
 cwf1.agentDetails.error.fullName.invalid = The agent’s full name can only contain letters, numbers, hyphens, spaces and apostrophes
 cwf1.agentDetails.error.fullName.length = The agent’s full name must be no more than 100 characters
 cwf1.agentDetails.error.clientReference.length = The client reference must be no more than 50 characters
-cwf1.agentDetails.fullName.change.hidden = Agent’s full name
-cwf1.agentDetails.clientReference.change.hidden = Agent’s client reference
+cwf1.agentDetails.fullName.change.hidden =  Agent’s name
+cwf1.agentDetails.clientReference.change.hidden = Client reference
 
 cwf1.doYouHaveAPreviousLastName.title = Do you have a previous last name?
 cwf1.doYouHaveAPreviousLastName.heading = Do you have a previous last name?
 cwf1.doYouHaveAPreviousLastName.checkYourAnswersLabel = Do you have a previous last name?
 cwf1.doYouHaveAPreviousLastName.error.required = Select Yes if you have a previous last name
 cwf1.doYouHaveAPreviousLastName.change.hidden = Do you have a previous last name?
-
-cwf1.moveAddress.title = When did you move to your home address?
-cwf1.moveAddress.heading = When did you move to your home address?
-cwf1.moveAddress.checkYourAnswersLabel = When did you move to your home address?
-cwf1.moveAddress.change.hidden = When did you move to your home address?
-cwf1.moveAddress.hint = For example, 19 3 2002
-cwf1.moveAddress.date.error.required = Enter the date you moved to your address
-cwf1.moveAddress.date.error.invalid = Date of move must be a real date
-cwf1.moveAddress.date.error.requiredOne = Date of move must include a {0}
-cwf1.moveAddress.date.error.requiredTwo = Date of move must include a {0} and a {1}
-cwf1.moveAddress.date.error.mustBeInPast = Date of move must be on or before {0}
-cwf1.moveAddress.date.error.mustBeOnOrAfter = Date of move must be on or after {0}
 
 cwf1.name.title = What is your name?
 cwf1.name.heading = What is your name?
@@ -559,10 +557,8 @@ cwf1.name.firstName.error.invalid = Your first name must only include letters, a
 cwf1.name.lastName.error.required = Enter your last name
 cwf1.name.lastName.error.length = Your last name must be 100 characters or less
 cwf1.name.lastName.error.invalid = Your last name must only include letters, apostrophes, hyphens or spaces
-cwf1.name.firstName.checkYourAnswersLabel = First name
-cwf1.name.lastName.checkYourAnswersLabel = Last name
-cwf1.name.firstName.change.hidden = First name
-cwf1.name.lastName.change.hidden = Last name
+cwf1.name.checkYourAnswersLabel = Name
+cwf1.name.change.hidden = Name
 
 cwf1.dateOfBirth.title = What is your date of birth?
 cwf1.dateOfBirth.heading = What is your date of birth?
@@ -581,19 +577,19 @@ cwf1.enterPreviousLastName.heading = What was your previous last name?
 cwf1.enterPreviousLastName.error.required = Enter your previous last name
 cwf1.enterPreviousLastName.error.length = Your previous last name must be 100 characters or less
 cwf1.enterPreviousLastName.error.invalid = Your previous last name can only include letters, apostrophes, hyphens or spaces
-cwf1.enterPreviousLastName.checkYourAnswersLabel = What was your previous last name?
+cwf1.enterPreviousLastName.checkYourAnswersLabel = Previous last name
 cwf1.enterPreviousLastName.change.hidden = What was your previous last name?
 
 cwf1.haveYouComeFromNonEuCountry.title = Have you come to the UK from a non-EU country within the last 12 months?
 cwf1.haveYouComeFromNonEuCountry.heading = Have you come to the UK from a non-EU country within the last 12 months?
-cwf1.haveYouComeFromNonEuCountry.checkYourAnswersLabel = Have you come to the UK from a non-EU country within the last 12 months?
+cwf1.haveYouComeFromNonEuCountry.checkYourAnswersLabel = Came to UK from non-EU county
 cwf1.haveYouComeFromNonEuCountry.error.required = Select Yes if you came to the UK from a non-EU country within the last 12 months
 cwf1.haveYouComeFromNonEuCountry.change.hidden = Have you come to the UK from a non-EU country within the last 12 months?
 
 cwf1.moveAddress.title = When did you move to your address?
 cwf1.moveAddress.heading = When did you move to your address?
-cwf1.moveAddress.checkYourAnswersLabel = When did you move to your address?
-cwf1.moveAddress.change.hidden = When did you move to your address?
+cwf1.moveAddress.checkYourAnswersLabel = Moved to address
+cwf1.moveAddress.change.hidden = Moved to address
 cwf1.moveAddress.hint = For example, 19 3 2002
 cwf1.moveAddress.date.error.required = Enter the date you moved to your address
 cwf1.moveAddress.date.error.invalid = Date of move must be a real date
@@ -617,14 +613,14 @@ cwf1.contactDetails.error.emailAddress.length = The email address must be 129 ch
 cwf1.contactDetails.error.phoneNumber.length = The phone number must be 40 characters or less
 cwf1.contactDetails.error.emailAddress.invalid = The email address must only include letters, numbers, dots, hyphens or underscores, with one @ symbol in the middle, like name@example.com
 cwf1.contactDetails.error.phoneNumber.invalid = The phone number must only include numbers, spaces and the special characters ( ) + and -
-cwf1.contactDetails.emailAddress.change.hidden = What are your contact details?
-cwf1.contactDetails.phoneNumber.change.hidden = What are your contact details?
+cwf1.contactDetails.emailAddress.change.hidden = Email address
+cwf1.contactDetails.phoneNumber.change.hidden = Phone number
 
 cwf1.isBusinessAddressSameAsHomeAddress.title = Is your business address the same as your home address?
 cwf1.isBusinessAddressSameAsHomeAddress.heading = Is your business address the same as your home address?
-cwf1.isBusinessAddressSameAsHomeAddress.checkYourAnswersLabel = Is your business address the same as your home address?
+cwf1.isBusinessAddressSameAsHomeAddress.checkYourAnswersLabel = Business address same as home address
 cwf1.isBusinessAddressSameAsHomeAddress.error.required = Select Yes if your business address is the same as your home address
-cwf1.isBusinessAddressSameAsHomeAddress.change.hidden = Is your business address the same as your home address?
+cwf1.isBusinessAddressSameAsHomeAddress.change.hidden = Business address same as home address
 
 resubmissionError.title = You have already submitted this application
 resubmissionError.heading = You have already submitted this application
@@ -687,14 +683,14 @@ cwf1.businessActivitiesHelp.investment.content.linkText = additional sections kn
 
 cwf1.doYouHaveABusinessName.title = Does your business have a name?
 cwf1.doYouHaveABusinessName.heading = Does your business have a name?
-cwf1.doYouHaveABusinessName.checkYourAnswersLabel = Does your business have a name?
+cwf1.doYouHaveABusinessName.checkYourAnswersLabel = Business has name
 cwf1.doYouHaveABusinessName.error.required = Select Yes if your business has a name
-cwf1.doYouHaveABusinessName.change.hidden = Does your business have a name?
+cwf1.doYouHaveABusinessName.change.hidden = Business has name
 
 cwf1.selfEmploymentStartDate.title = When did your self-employment start?
 cwf1.selfEmploymentStartDate.heading = When did your self-employment start?
-cwf1.selfEmploymentStartDate.checkYourAnswersLabel = When did your self-employment start?
-cwf1.selfEmploymentStartDate.change.hidden = When did your self-employment start?
+cwf1.selfEmploymentStartDate.checkYourAnswersLabel = Self-employment started
+cwf1.selfEmploymentStartDate.change.hidden = Self-employment started
 cwf1.selfEmploymentStartDate.hint = For example, 19 3 2002
 cwf1.selfEmploymentStartDate.date.error.required = Enter the start date
 cwf1.selfEmploymentStartDate.date.error.invalid = Start date must be a real date
@@ -705,22 +701,22 @@ cwf1.selfEmploymentStartDate.date.error.mustBeAfterMinimum = Start date must be 
 cwf1.selfEmployedWork.title = What self-employed work to you do?
 cwf1.selfEmployedWork.heading = What self-employed work to you do?
 cwf1.selfEmployedWork.hint = For example, plumbing or hairdressing
-cwf1.selfEmployedWork.checkYourAnswersLabel = What self-employed work to you do?
+cwf1.selfEmployedWork.checkYourAnswersLabel = Self-employment activity
 cwf1.selfEmployedWork.error.required = Tell us what you do
 cwf1.selfEmployedWork.error.length = Your work description must be no more than 100 characters
 cwf1.selfEmployedWork.error.invalid = Your work description can only contain letters, numbers, single and double quotes, commas, full stops and hyphens
-cwf1.selfEmployedWork.change.hidden = What self-employed work to you do?
+cwf1.selfEmployedWork.change.hidden = Self-employment activity
 
 cwf1.areYouUkResident.title = Are you a UK resident?
 cwf1.areYouUkResident.heading = Are you a UK resident?
-cwf1.areYouUkResident.checkYourAnswersLabel = Are you a UK resident?
+cwf1.areYouUkResident.checkYourAnswersLabel = UK resident
 cwf1.areYouUkResident.error.required = Select Yes if you are a UK resident
-cwf1.areYouUkResident.change.hidden = Are you a UK resident?
+cwf1.areYouUkResident.change.hidden = UK resident
 
 cwf1.businessName.title = What is your business name?
 cwf1.businessName.heading = What is your business name?
-cwf1.businessName.checkYourAnswersLabel = Business Name
-cwf1.businessName.change.hidden = Business Name
+cwf1.businessName.checkYourAnswersLabel = Business name
+cwf1.businessName.change.hidden = Business name
 
 cwf1.confirmation.title = Confirmation
 cwf1.confirmation.panel.heading = Application complete
@@ -747,16 +743,16 @@ cwf1.businessActivities.examiner = I am an examiner, invigilator or set examinat
 cwf1.businessActivities.ministerOfReligion = I am a minister of religion - not in receipt of salary or stipend.
 cwf1.businessActivities.workInInvestment = I work in investment
 cwf1.businessActivities.other = None of these apply to me
-cwf1.businessActivities.checkYourAnswersLabel = Business activities
+cwf1.businessActivities.checkYourAnswersLabel = Business activity
 cwf1.businessActivities.error.required = Select any business activities that are relevant to you, or select ‘None of these apply to me’
 cwf1.businessActivities.error.invalidSelection = Select any business activities that are relevant to you, or select ‘None of these apply to me’
-cwf1.businessActivities.change.hidden = Business activities
+cwf1.businessActivities.change.hidden = Business activity
 
 cwf1.doYouWorkForAnotherPersonOrFirm.title = Do you work for another person or firm?
 cwf1.doYouWorkForAnotherPersonOrFirm.heading = Do you work for another person or firm?
-cwf1.doYouWorkForAnotherPersonOrFirm.checkYourAnswersLabel = Do you work for another person or firm?
+cwf1.doYouWorkForAnotherPersonOrFirm.checkYourAnswersLabel = Work for another person or firm
 cwf1.doYouWorkForAnotherPersonOrFirm.error.required = Select Yes if you work for another person or firm
-cwf1.doYouWorkForAnotherPersonOrFirm.change.hidden = Do you work for another person or firm?
+cwf1.doYouWorkForAnotherPersonOrFirm.change.hidden = Work for another person or firm
 
 cwf1.declaration.title = Declaration
 cwf1.declaration.heading = Declaration
@@ -772,7 +768,6 @@ cwf1.declaration.error.capacity.invalid = The capacity must be 20 characters or 
 cwf1.declaration.error.fullName.length = The name must be 100 characters or less
 cwf1.declaration.error.capacity.length = The capacity must be 20 characters or less
 
-
 cwf1.personOrFirmName.title = What is the name of the person or firm?
 cwf1.personOrFirmName.heading = What is the name of the person or firm?
 cwf1.personOrFirmName.checkYourAnswersLabel = What is the name of the person or firm?
@@ -781,6 +776,12 @@ cwf1.personOrFirmName.error.length = The name of the person or firm must be 100 
 cwf1.personOrFirmName.error.invalid = The name of the person or firm can only contain letters, numbers, hyphens and apostrophes
 cwf1.personOrFirmName.change.hidden = What is the name of the person or firm?
 
+cwf1.checkYourAnswers.title = Check your answers
+cwf1.checkYourAnswers.heading = Check your answers before sending your application
+cwf1.checkYourAnswers.agentDetails = Agent details
+cwf1.checkYourAnswers.personalDetails = Personal details
+cwf1.checkYourAnswers.businessDetails = Business details
+cwf1.checkYourAnswers.businessActivity = Business activity
 
 ceaseTrading.start.title = Stopping self-employment
 ceaseTrading.start.heading = Stopping self-employment

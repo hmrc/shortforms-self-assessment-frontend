@@ -17,42 +17,193 @@
 package viewmodels.checkAnswers
 
 import models.UserAnswers
-import models.address.AddressDetails
-import pages.AddressPage
+import models.address.{AddressDetails, ConfirmedAddress}
+import models.cwf1.AddressType
+import pages.cwf1.*
+import pages.{AddressPage, QuestionPage}
 import play.api.i18n.Messages
 import play.twirl.api.HtmlFormat
 import uk.gov.hmrc.govukfrontend.views.viewmodels.content.{HtmlContent, Text}
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryListRow
 import viewmodels.govuk.summarylist.*
 
-object AddressJourneySummary {
-  def row(answers: UserAnswers)(implicit messages: Messages): Option[SummaryListRow] =
-    answers.get(AddressPage).flatMap { confirmed =>
-      confirmed.address match {
-        case AddressDetails(lines, _, postcode, _, _, _) if lines.size >= 2 && postcode.exists(_.trim.nonEmpty) =>
-          val addressHtml = HtmlFormat.fill(
-            confirmed.address.displayLines.map { line =>
-              HtmlFormat.raw(
-                s"<div>${HtmlFormat.escape(line).body}</div>"
-              )
-            }
-          )
+import java.time.LocalDate
 
-          Some(
-            SummaryListRowViewModel(
-              KeyViewModel(Text(messages("sa1.address.checkYourAnswersLabel"))),
-              ValueViewModel(HtmlContent(addressHtml)),
-              Seq(
-                ActionItemViewModel(
-                  Text(messages("site.change")),
-                  controllers.sa1.routes.AddressLookupController.change(answers.id).url
-                ).withVisuallyHiddenText(messages("sa1.address.change.hidden")).withAttribute("id" -> "address")
+object AddressJourneySummary {
+  def row(answers: UserAnswers, page: QuestionPage[ConfirmedAddress])(implicit
+    messages: Messages
+  ): Option[SummaryListRow] =
+    val addressConfig = config(answers, page)
+
+    answers.get(page) match {
+      case Some(confirmed) =>
+        confirmed.address match {
+          case AddressDetails(lines, _, postcode, _, _, _) if lines.size >= 2 && postcode.exists(_.trim.nonEmpty) =>
+            val addressHtml = HtmlFormat.fill(
+              confirmed.address.displayLines.map { line =>
+                HtmlFormat.raw(
+                  s"<div>${HtmlFormat.escape(line).body}</div>"
+                )
+              }
+            )
+
+            Some(
+              SummaryListRowViewModel(
+                KeyViewModel(Text(messages(addressConfig.label))),
+                ValueViewModel(HtmlContent(addressHtml)),
+                page match {
+                  case BusinessAddressPage =>
+                    val isBusinessAddressSameAsHomeAddress = answers.get(IsBusinessAddressSameAsHomeAddressPage)
+
+                    isBusinessAddressSameAsHomeAddress match {
+                      case Some(true) =>
+                        Nil
+                      case _          =>
+                        Seq(
+                          ActionItemViewModel(
+                            Text(messages("site.change")),
+                            addressConfig.changeUrl
+                          )
+                            .withVisuallyHiddenText(messages(addressConfig.hiddenText))
+                            .withAttribute("id" -> addressConfig.id)
+                        )
+                    }
+
+                  case _ =>
+                    Seq(
+                      ActionItemViewModel(
+                        Text(messages("site.change")),
+                        addressConfig.changeUrl
+                      )
+                        .withVisuallyHiddenText(messages(addressConfig.hiddenText))
+                        .withAttribute("id" -> addressConfig.id)
+                    )
+                }
               )
             )
+          case _                                                                                                  => None
+        }
+
+      case None =>
+        val enterInformationValue =
+          ValueViewModel(
+            HtmlContent(s"""<a class="govuk-link" href="${addressConfig.changeUrl}">
+                            |${messages("site.enterInformation")}
+                            |</a>""".stripMargin)
           )
 
-        case _ =>
-          None
-      }
+        page match {
+          case PersonOrFirmAddressPage =>
+            val workForAnother = answers.get(DoYouWorkForAnotherPersonOrFirmPage)
+
+            workForAnother match {
+              case Some(true) =>
+                Some(
+                  SummaryListRowViewModel(
+                    KeyViewModel(Text(messages(addressConfig.label))),
+                    enterInformationValue
+                  )
+                )
+              case _          => None
+            }
+
+          case AgentAddressPage =>
+            val areYouAnAgent = answers.get(AreYouAnAgentPage)
+
+            areYouAnAgent match {
+              case Some(true) =>
+                Some(
+                  SummaryListRowViewModel(
+                    KeyViewModel(Text(messages(addressConfig.label))),
+                    enterInformationValue
+                  )
+                )
+              case _          => None
+            }
+
+          case PreviousHomeAddressPage =>
+            val moveAddressDate = answers.get(MoveAddressPage)
+
+            moveAddressDate match {
+              case Some(moveDate) if !moveDate.isBefore(LocalDate.now().minusYears(3)) =>
+                Some(
+                  SummaryListRowViewModel(
+                    KeyViewModel(Text(messages(addressConfig.label))),
+                    enterInformationValue
+                  )
+                )
+
+              case _ => None
+            }
+
+          case BusinessAddressPage =>
+            val isBusinessAddressSameAsHomeAddressPage = answers.get(IsBusinessAddressSameAsHomeAddressPage)
+
+            isBusinessAddressSameAsHomeAddressPage match {
+              case Some(false) =>
+                Some(
+                  SummaryListRowViewModel(
+                    KeyViewModel(Text(messages(addressConfig.label))),
+                    enterInformationValue
+                  )
+                )
+              case _           => None
+            }
+          case _                   =>
+            None
+        }
     }
 }
+
+private def config(answers: UserAnswers, page: QuestionPage[ConfirmedAddress]): AddressConfig =
+  page match {
+    case AddressPage             =>
+      AddressConfig(
+        "sa1.address.checkYourAnswersLabel",
+        "sa1.address.change.hidden",
+        controllers.sa1.routes.AddressLookupController.change(answers.id).url,
+        "address"
+      )
+    case AgentAddressPage        =>
+      AddressConfig(
+        "cwf1.agentAddress.checkYourAnswersLabel",
+        "cwf1.agentAddress.change.hidden",
+        controllers.cwf1.routes.AddressLookupController.change(AddressType.Agent, answers.id).url,
+        "agent-address"
+      )
+    case HomeAddressPage         =>
+      AddressConfig(
+        "cwf1.homeAddress.checkYourAnswersLabel",
+        "cwf1.homeAddress.change.hidden",
+        controllers.cwf1.routes.AddressLookupController.change(AddressType.Home, answers.id).url,
+        "home-address"
+      )
+    case PreviousHomeAddressPage =>
+      AddressConfig(
+        "cwf1.previousHomeAddress.checkYourAnswersLabel",
+        "cwf1.previousHomeAddress.change.hidden",
+        controllers.cwf1.routes.AddressLookupController.change(AddressType.PreviousHome, answers.id).url,
+        "previous-home-address"
+      )
+    case BusinessAddressPage     =>
+      AddressConfig(
+        "cwf1.businessAddress.checkYourAnswersLabel",
+        "cwf1.businessAddress.change.hidden",
+        controllers.cwf1.routes.AddressLookupController.change(AddressType.Business, answers.id).url,
+        "business-address"
+      )
+    case PersonOrFirmAddressPage =>
+      AddressConfig(
+        "cwf1.personOrFirmAddress.checkYourAnswersLabel",
+        "cwf1.personOrFirmAddress.change.hidden",
+        controllers.cwf1.routes.AddressLookupController.change(AddressType.PersonOrFirm, answers.id).url,
+        "person-or-firm-address"
+      )
+  }
+
+private case class AddressConfig(
+  label: String,
+  hiddenText: String,
+  changeUrl: String,
+  id: String
+)

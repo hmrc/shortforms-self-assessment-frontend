@@ -19,28 +19,44 @@ package viewmodels.checkAnswers.cwf1
 import models.{CheckMode, UserAnswers}
 import pages.cwf1.AreYouUkResidentPage
 import play.api.i18n.Messages
+import uk.gov.hmrc.govukfrontend.views.viewmodels.content.HtmlContent
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryListRow
 import viewmodels.govuk.summarylist.*
 import viewmodels.implicits.*
 
 object AreYouUkResidentSummary {
 
-  def row(answers: UserAnswers)(implicit messages: Messages): Option[SummaryListRow] =
-    answers.get(AreYouUkResidentPage).map { answer =>
+  def row(answers: UserAnswers)(implicit messages: Messages): Option[SummaryListRow] = {
+    val maybeAnswer = answers.get(AreYouUkResidentPage)
 
-      val value = if (answer) "site.yes" else "site.no"
+    val value = if (maybeAnswer.getOrElse(false)) "site.yes" else "site.no"
 
+    Some(
       SummaryListRowViewModel(
         key = "cwf1.areYouUkResident.checkYourAnswersLabel",
-        value = ValueViewModel(value),
-        actions = Seq(
-          ActionItemViewModel(
-            "site.change",
-            controllers.cwf1.routes.AreYouUkResidentController.onPageLoad(answers.id, CheckMode).url
+        value = ValueViewModel(
+          HtmlContent(
+            if (maybeAnswer.nonEmpty) messages(value)
+            else
+              s"""<a class="govuk-link" href="${controllers.cwf1.routes.AreYouUkResidentController
+                  .onPageLoad(answers.id, CheckMode)
+                  .url}">
+               |${messages("site.enterInformation")}
+               |</a>""".stripMargin
           )
-            .withVisuallyHiddenText(messages("cwf1.areYouUkResident.change.hidden"))
-            .withAttribute("id" -> "uk-resident")
-        )
+        ),
+        actions =
+          if (maybeAnswer.nonEmpty)
+            Seq(
+              ActionItemViewModel(
+                "site.change",
+                controllers.cwf1.routes.AreYouUkResidentController.onPageLoad(answers.id, CheckMode).url
+              )
+                .withVisuallyHiddenText(messages("cwf1.areYouUkResident.change.hidden"))
+                .withAttribute("id" -> "uk-resident")
+            )
+          else Nil
       )
-    }
+    )
+  }
 }

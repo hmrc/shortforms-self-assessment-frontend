@@ -21,7 +21,6 @@ import models.CheckMode
 import org.scalatest.LoneElement.convertToCollectionLoneElementWrapper
 import pages.cwf1.AreYouAnAgentPage
 import play.api.i18n.Messages
-import uk.gov.hmrc.govukfrontend.views.viewmodels.content.Text
 
 class AreYouAnAgentSummarySpec extends SpecBase {
 
@@ -37,7 +36,7 @@ class AreYouAnAgentSummarySpec extends SpecBase {
 
         row.key.content.asHtml.toString() mustEqual "cwf1.areYouAnAgent.checkYourAnswersLabel"
 
-        val contentString = row.value.content.asInstanceOf[Text].asHtml.toString()
+        val contentString = row.value.content.asHtml.toString()
         contentString mustEqual "site.yes"
 
         val actionItem = row.actions.get.items.loneElement
@@ -59,7 +58,7 @@ class AreYouAnAgentSummarySpec extends SpecBase {
 
         row.key.content.asHtml.toString() mustEqual "cwf1.areYouAnAgent.checkYourAnswersLabel"
 
-        val contentString = row.value.content.asInstanceOf[Text].asHtml.toString()
+        val contentString = row.value.content.asHtml.toString()
         contentString mustEqual "site.no"
 
         val actionItem = row.actions.get.items.loneElement
@@ -75,9 +74,21 @@ class AreYouAnAgentSummarySpec extends SpecBase {
     }
 
     "when the answer is not present" - {
-      "must return None" in {
+      "must return a SummaryListRow with Enter information link" in {
 
-        AreYouAnAgentSummary.row(emptyUserAnswers).isEmpty mustEqual true
+        val userAnswers = emptyUserAnswers
+
+        val row = AreYouAnAgentSummary.row(userAnswers).value
+
+        row.key.content.asHtml.toString() mustEqual "cwf1.areYouAnAgent.checkYourAnswersLabel"
+
+        val contentString = row.value.content.asHtml.toString()
+        contentString must include("site.enterInformation")
+        contentString must include(
+          controllers.cwf1.routes.AreYouAnAgentController
+            .onPageLoad(userAnswers.id, CheckMode)
+            .url
+        )
       }
     }
   }

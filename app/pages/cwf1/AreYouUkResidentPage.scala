@@ -28,14 +28,10 @@ case object AreYouUkResidentPage extends QuestionPage[Boolean] {
 
   override def toString: String = "areYouUkResident"
 
-  override def cleanup(
-    value: Option[Boolean],
-    userAnswers: UserAnswers
-  ): Try[UserAnswers] =
+  override def cleanup(value: Option[Boolean], userAnswers: UserAnswers): Try[UserAnswers] =
     value match {
-      case Some(false) =>
+      case Some(true) =>
         userAnswers.remove(HaveYouComeFromNonEuCountryPage)
-      case _           =>
-        super.cleanup(value, userAnswers)
+      case _          => super.cleanup(value, userAnswers)
     }
 }
