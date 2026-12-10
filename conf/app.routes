@@ -264,7 +264,12 @@ POST        /ceasetrading/authorised-agent/:journeyId                    control
 GET         /ceasetrading/authorised-agent/change/:journeyId             controllers.ceaseTrading.AreYouAnAgentController.onPageLoad(journeyId: String, mode: Mode = CheckMode)
 POST        /ceasetrading/authorised-agent/change/:journeyId             controllers.ceaseTrading.AreYouAnAgentController.onSubmit(journeyId: String, mode: Mode = CheckMode)
 
-GET        /ceasetrading/stop-being-self-employed/:journeyId             controllers.ceaseTrading.SelfEmploymentStopDateController.onPageLoad(journeyId: String, mode: Mode = NormalMode)
-POST       /ceasetrading/stop-being-self-employed/:journeyId             controllers.ceaseTrading.SelfEmploymentStopDateController.onSubmit(journeyId: String, mode: Mode = NormalMode)
-GET        /ceasetrading/stop-being-self-employed/change/:journeyId      controllers.ceaseTrading.SelfEmploymentStopDateController.onPageLoad(journeyId: String, mode: Mode = CheckMode)
-POST       /ceasetrading/stop-being-self-employed/change/:journeyId      controllers.ceaseTrading.SelfEmploymentStopDateController.onSubmit(journeyId: String, mode: Mode = CheckMode)
+GET         /ceasetrading/stop-being-self-employed/:journeyId             controllers.ceaseTrading.SelfEmploymentStopDateController.onPageLoad(journeyId: String, mode: Mode = NormalMode)
+POST        /ceasetrading/stop-being-self-employed/:journeyId             controllers.ceaseTrading.SelfEmploymentStopDateController.onSubmit(journeyId: String, mode: Mode = NormalMode)
+GET         /ceasetrading/stop-being-self-employed/change/:journeyId      controllers.ceaseTrading.SelfEmploymentStopDateController.onPageLoad(journeyId: String, mode: Mode = CheckMode)
+POST        /ceasetrading/stop-being-self-employed/change/:journeyId      controllers.ceaseTrading.SelfEmploymentStopDateController.onSubmit(journeyId: String, mode: Mode = CheckMode)
+
+GET         /ceasetrading/have-utr/:journeyId                        controllers.ceaseTrading.DoYouHaveUtrController.onPageLoad(journeyId: String, mode: Mode = NormalMode)
+POST        /ceasetrading/have-utr/:journeyId                        controllers.ceaseTrading.DoYouHaveUtrController.onSubmit(journeyId: String, mode: Mode = NormalMode)
+GET         /ceasetrading/have-utr/change/:journeyId                 controllers.ceaseTrading.DoYouHaveUtrController.onPageLoad(journeyId: String, mode: Mode = CheckMode)
+POST        /ceasetrading/have-utr/change/:journeyId                 controllers.ceaseTrading.DoYouHaveUtrController.onSubmit(journeyId: String, mode: Mode = CheckMode)

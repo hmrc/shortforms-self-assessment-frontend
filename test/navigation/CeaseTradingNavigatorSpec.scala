@@ -67,6 +67,35 @@ class CeaseTradingNavigatorSpec extends SpecBase {
           ) mustBe controllers.ceaseTrading.routes.StartController.onPageLoad()
         }
       }
+
+      "when Do You Have UTR page" - {
+        // TODO: Change to What is your UTR page
+        "must go to Do You Have UTR page when answer is yes" in {
+          val userAnswers =
+            emptyUserAnswers.set(DoYouHaveUtrPage, true).success.value
+
+          navigator.nextPage(DoYouHaveUtrPage, NormalMode, userAnswers) mustBe
+            controllers.ceaseTrading.routes.DoYouHaveUtrController
+              .onPageLoad(userAnswersId, NormalMode)
+        }
+        // TODO: Change to What is your name page
+        "must go to Do You Have UTR page when answer is no" in {
+          val userAnswers =
+            emptyUserAnswers.set(DoYouHaveUtrPage, false).success.value
+
+          navigator.nextPage(DoYouHaveUtrPage, NormalMode, userAnswers) mustBe
+            controllers.ceaseTrading.routes.DoYouHaveUtrController
+              .onPageLoad(userAnswersId, NormalMode)
+        }
+
+        "must go to Start page when answer is missing" in {
+          navigator.nextPage(
+            DoYouHaveUtrPage,
+            NormalMode,
+            emptyUserAnswers
+          ) mustBe controllers.ceaseTrading.routes.StartController.onPageLoad()
+        }
+      }
     }
 
     "in Check mode" - {
@@ -94,6 +123,35 @@ class CeaseTradingNavigatorSpec extends SpecBase {
         "must go to Start page when answer is missing" in {
           navigator.nextPage(
             AreYouAnAgentPage,
+            CheckMode,
+            emptyUserAnswers
+          ) mustBe controllers.ceaseTrading.routes.StartController.onPageLoad()
+        }
+      }
+
+      "when Do you have a UTR page" - {
+        // TODO: Change to What is your UTR page
+        "must go to Do You Have UTR page when answer is yes and the UTR is missing" in {
+          val userAnswers =
+            emptyUserAnswers.set(DoYouHaveUtrPage, true).success.value
+
+          navigator.nextPage(DoYouHaveUtrPage, CheckMode, userAnswers) mustBe
+            controllers.ceaseTrading.routes.DoYouHaveUtrController
+              .onPageLoad(userAnswersId, CheckMode)
+        }
+
+        "must go to Check Your Answers when answer is no and" in {
+          val userAnswers =
+            emptyUserAnswers.set(DoYouHaveUtrPage, false).success.value
+
+          navigator.nextPage(DoYouHaveUtrPage, CheckMode, userAnswers) mustBe
+            controllers.ceaseTrading.routes.AreYouAnAgentController
+              .onPageLoad(userAnswersId, CheckMode) // TODO: Change this to CYA Page once its built
+        }
+
+        "must go to Start page when answer is missing" in {
+          navigator.nextPage(
+            DoYouHaveUtrPage,
             CheckMode,
             emptyUserAnswers
           ) mustBe controllers.ceaseTrading.routes.StartController.onPageLoad()

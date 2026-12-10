@@ -44,17 +44,30 @@ class CeaseTradingNavigator @Inject() () extends Navigator {
       ua =>
         controllers.ceaseTrading.routes.SelfEmploymentStopDateController
           .onPageLoad(ua.id, NormalMode) // TODO changes for routing as per wiring ticket
+    case DoYouHaveUtrPage           =>
+      ua =>
+        ua.get(DoYouHaveUtrPage) match {
+          case Some(true)  =>
+            controllers.ceaseTrading.routes.DoYouHaveUtrController // TODO: Enter UTR page
+              .onPageLoad(ua.id, NormalMode)
+          case Some(false) =>
+            controllers.ceaseTrading.routes.DoYouHaveUtrController // TODO: Enter name page
+              .onPageLoad(ua.id, NormalMode)
+          case _           =>
+            controllers.ceaseTrading.routes.StartController.onPageLoad()
+        }
     case _                          =>
       _ => controllers.ceaseTrading.routes.StartController.onPageLoad()
   }
 
   protected val checkRouteMap: Page => UserAnswers => Call = {
     case AreYouAnAgentPage          => areYouAnAgentCheckRoute
-    case _                          => checkYourAnswersRoute
     case SelfEmploymentStopDatePage =>
       ua =>
         controllers.ceaseTrading.routes.SelfEmploymentStopDateController
           .onPageLoad(ua.id, CheckMode) // TODO changes for routing as per wiring ticket
+    case DoYouHaveUtrPage           => doYouHaveUtrCheckRoute
+    case _                          => checkYourAnswersRoute
   }
 
   private def checkYourAnswersRoute(ua: UserAnswers): Call =
@@ -66,6 +79,17 @@ class CeaseTradingNavigator @Inject() () extends Navigator {
       case Some(true)  =>
         controllers.ceaseTrading.routes.AreYouAnAgentController
           .onPageLoad(ua.id, CheckMode) // TODO: Change this to agent details page once its built
+      case Some(false) =>
+        checkYourAnswersRoute(ua)
+      case None        =>
+        controllers.ceaseTrading.routes.StartController.onPageLoad()
+    }
+
+  private def doYouHaveUtrCheckRoute(ua: UserAnswers): Call =
+    ua.get(DoYouHaveUtrPage) match {
+      case Some(true)  =>
+        controllers.ceaseTrading.routes.DoYouHaveUtrController
+          .onPageLoad(ua.id, CheckMode)
       case Some(false) =>
         checkYourAnswersRoute(ua)
       case None        =>

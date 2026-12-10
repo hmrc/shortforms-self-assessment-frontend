@@ -815,3 +815,9 @@ ceaseTrading.selfEmploymentStopDate.date.error.invalid = Date must be a real dat
 ceaseTrading.selfEmploymentStopDate.date.error.requiredOne = Date must include a {0}
 ceaseTrading.selfEmploymentStopDate.date.error.requiredTwo = Date must include a {0} and a {1}
 ceaseTrading.selfEmploymentStopDate.date.error.mustBeAfterMinimum = Date must be on or after 3 January 1753
+
+ceaseTrading.doYouHaveUtr.title = Do you have a Unique Taxpayer Reference (UTR)?
+ceaseTrading.doYouHaveUtr.heading = Do you have a Unique Taxpayer Reference (UTR)?
+ceaseTrading.doYouHaveUtr.checkYourAnswersLabel = Do you have a Unique Taxpayer Reference (UTR)?
+ceaseTrading.doYouHaveUtr.error.required = Select Yes if you have a UTR
+ceaseTrading.doYouHaveUtr.change.hidden = Do you have a Unique Taxpayer Reference (UTR)?
