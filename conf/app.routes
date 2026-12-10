@@ -268,3 +268,8 @@ GET        /ceasetrading/stop-being-self-employed/:journeyId             control
 POST       /ceasetrading/stop-being-self-employed/:journeyId             controllers.ceaseTrading.SelfEmploymentStopDateController.onSubmit(journeyId: String, mode: Mode = NormalMode)
 GET        /ceasetrading/stop-being-self-employed/change/:journeyId      controllers.ceaseTrading.SelfEmploymentStopDateController.onPageLoad(journeyId: String, mode: Mode = CheckMode)
 POST       /ceasetrading/stop-being-self-employed/change/:journeyId      controllers.ceaseTrading.SelfEmploymentStopDateController.onSubmit(journeyId: String, mode: Mode = CheckMode)
+
+GET        /ceasetrading/agent-details/:journeyId                        controllers.ceaseTrading.AgentDetailsController.onPageLoad(journeyId: String, mode: Mode = NormalMode)
+POST       /ceasetrading/agent-details/:journeyId                        controllers.ceaseTrading.AgentDetailsController.onSubmit(journeyId: String, mode: Mode = NormalMode)
+GET        /ceasetrading/agent-details/change/:journeyId                  controllers.ceaseTrading.AgentDetailsController.onPageLoad(journeyId: String, mode: Mode = CheckMode)
+POST       /ceasetrading/agent-details/change/:journeyId                  controllers.ceaseTrading.AgentDetailsController.onSubmit(journeyId: String, mode: Mode = CheckMode)
