@@ -28,13 +28,14 @@ import views.html.ceaseTrading.SelfEmploymentStopDateView
 import javax.inject.Inject
 import scala.concurrent.{ExecutionContext, Future}
 
-class SelfEmploymentStopDateController @Inject()(
-                                        val controllerComponents: AppControllerComponents,
-                                        sessionRepository: SessionRepository,
-                                        navigator: CeaseTradingNavigator,                                    
-                                        formProvider: SelfEmploymentStopDateFormProvider,
-                                        view: SelfEmploymentStopDateView
-                                      )(implicit ec: ExecutionContext) extends AppController {
+class SelfEmploymentStopDateController @Inject() (
+  val controllerComponents: AppControllerComponents,
+  sessionRepository: SessionRepository,
+  navigator: CeaseTradingNavigator,
+  formProvider: SelfEmploymentStopDateFormProvider,
+  view: SelfEmploymentStopDateView
+)(implicit ec: ExecutionContext)
+    extends AppController {
 
   def onPageLoad(journeyId: String, mode: Mode): Action[AnyContent] = CeaseTradingDataAction(journeyId) {
     implicit request =>
@@ -42,7 +43,7 @@ class SelfEmploymentStopDateController @Inject()(
       val form = formProvider()
 
       val preparedForm = request.userAnswers.get(SelfEmploymentStopDatePage) match {
-        case None => form
+        case None        => form
         case Some(value) => form.fill(value)
       }
 
@@ -54,15 +55,15 @@ class SelfEmploymentStopDateController @Inject()(
 
       val form = formProvider()
 
-      form.bindFromRequest().fold(
-        formWithErrors =>
-          Future.successful(BadRequest(view(formWithErrors, journeyId, mode))),
-
-        value =>
-          for {
-            updatedAnswers <- Future.fromTry(request.userAnswers.set(SelfEmploymentStopDatePage, value))
-            _              <- sessionRepository.set(updatedAnswers)
-          } yield Redirect(navigator.nextPage(SelfEmploymentStopDatePage, mode, updatedAnswers))
-      )
+      form
+        .bindFromRequest()
+        .fold(
+          formWithErrors => Future.successful(BadRequest(view(formWithErrors, journeyId, mode))),
+          value =>
+            for {
+              updatedAnswers <- Future.fromTry(request.userAnswers.set(SelfEmploymentStopDatePage, value))
+              _              <- sessionRepository.set(updatedAnswers)
+            } yield Redirect(navigator.nextPage(SelfEmploymentStopDatePage, mode, updatedAnswers))
+        )
   }
 }

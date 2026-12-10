@@ -25,8 +25,8 @@ import java.time.LocalDate
 class SelfEmploymentStopDateFormProviderSpec extends DateBehaviours {
 
   private val formProvider = new SelfEmploymentStopDateFormProvider()
-  private val msgs = stubMessages()
-  private val minimumDate = LocalDate.of(1753, 1, 3)
+  private val msgs         = stubMessages()
+  private val minimumDate  = LocalDate.of(1753, 1, 3)
 
   private val form = formProvider()(msgs)
 
@@ -54,7 +54,7 @@ class SelfEmploymentStopDateFormProviderSpec extends DateBehaviours {
 
       "reject a date before the minimum date" in {
         val dateBeforeMinimum = minimumDate.minusDays(1)
-        val result = form.bind(dateData(dateBeforeMinimum))
+        val result            = form.bind(dateData(dateBeforeMinimum))
 
         result.errors must contain only minimumDateError
       }
@@ -63,8 +63,8 @@ class SelfEmploymentStopDateFormProviderSpec extends DateBehaviours {
 
   private def dateData(date: LocalDate): Map[String, String] =
     Map(
-      "selfEmploymentStopDate.day" -> date.getDayOfMonth.toString,
+      "selfEmploymentStopDate.day"   -> date.getDayOfMonth.toString,
       "selfEmploymentStopDate.month" -> date.getMonthValue.toString,
-      "selfEmploymentStopDate.year" -> date.getYear.toString
+      "selfEmploymentStopDate.year"  -> date.getYear.toString
     )
 }

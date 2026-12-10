@@ -40,5 +40,5 @@ class SelfEmploymentStopDateFormProvider @Inject() extends Mappings {
           "ceaseTrading.selfEmploymentStopDate.date.error.mustBeAfterMinimum"
         )
       )
-    )    
+    )
 }

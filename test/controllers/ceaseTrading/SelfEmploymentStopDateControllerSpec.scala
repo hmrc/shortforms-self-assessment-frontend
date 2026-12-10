@@ -45,9 +45,9 @@ class SelfEmploymentStopDateControllerSpec extends SpecBase with MockitoSugar {
   private val validDate = LocalDate.of(2024, 5, 10)
 
   private val validDateData = Map(
-    "selfEmploymentStopDate.day" -> "10",
+    "selfEmploymentStopDate.day"   -> "10",
     "selfEmploymentStopDate.month" -> "5",
-    "selfEmploymentStopDate.year" -> "2024"
+    "selfEmploymentStopDate.year"  -> "2024"
   )
 
   "SelfEmploymentStopDateController" - {
@@ -85,9 +85,9 @@ class SelfEmploymentStopDateControllerSpec extends SpecBase with MockitoSugar {
       "must return BAD_REQUEST when the submitted date is invalid" in new Setup {
         val request: FakeRequest[AnyContentAsFormUrlEncoded] =
           FakeRequest(POST, "/").withFormUrlEncodedBody(
-            "selfEmploymentStopDate.day" -> "31",
+            "selfEmploymentStopDate.day"   -> "31",
             "selfEmploymentStopDate.month" -> "2",
-            "selfEmploymentStopDate.year" -> "2000"
+            "selfEmploymentStopDate.year"  -> "2000"
           )
 
         val result = controllerUnderTest.onSubmit(userAnswersId, NormalMode)(request)
@@ -101,7 +101,7 @@ class SelfEmploymentStopDateControllerSpec extends SpecBase with MockitoSugar {
         when(sessionRepository.set(any[UserAnswers])).thenReturn(Future.successful(true))
 
         val request: FakeRequest[AnyContentAsFormUrlEncoded] =
-          FakeRequest(POST, "/").withFormUrlEncodedBody(validDateData.toSeq *)
+          FakeRequest(POST, "/").withFormUrlEncodedBody(validDateData.toSeq*)
 
         private val result = controllerUnderTest.onSubmit(userAnswersId, NormalMode)(request)
 
@@ -118,16 +118,16 @@ class SelfEmploymentStopDateControllerSpec extends SpecBase with MockitoSugar {
   }
 
   private class Setup(
-                       userAnswers: UserAnswers = emptyUserAnswers
-                     ) {
-    protected val mockContent = "SelfEmploymentStopDateView"
+    userAnswers: UserAnswers = emptyUserAnswers
+  ) {
+    protected val mockContent                          = "SelfEmploymentStopDateView"
     protected val mockView: SelfEmploymentStopDateView = mock
 
     when(mockView.apply(any[Form[LocalDate]], any[String], any[Mode])(any[Request[?]], any[Messages]))
       .thenReturn(Html(mockContent))
 
     protected val sessionRepository: SessionRepository = mock
-    private val formProvider = new SelfEmploymentStopDateFormProvider()
+    private val formProvider                           = new SelfEmploymentStopDateFormProvider()
 
     protected lazy val controllerUnderTest = new SelfEmploymentStopDateController(
       new MockAppControllerComponents(userAnswers),

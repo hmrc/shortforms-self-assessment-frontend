@@ -16,34 +16,31 @@
 
 package viewmodels.checkAnswers.ceaseTrading
 
-import controllers.routes
 import models.{CheckMode, UserAnswers}
 import pages.ceaseTrading.SelfEmploymentStopDatePage
-import play.api.i18n.{Lang, Messages}
+import play.api.i18n.Messages
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryListRow
-import utils.DateTimeFormats.dateTimeFormat
 import viewmodels.govuk.summarylist.*
 import viewmodels.implicits.*
 
 import java.time.format.DateTimeFormatter
 
-object SelfEmploymentStopDateSummary  {
+object SelfEmploymentStopDateSummary {
 
   private val dateFormatter = DateTimeFormatter.ofPattern("d MMMM yyyy")
-  
+
   def row(answers: UserAnswers)(implicit messages: Messages): Seq[SummaryListRow] =
-    answers.get(SelfEmploymentStopDatePage).toSeq.map {
-      answer =>
-        SummaryListRowViewModel(
-          key = "ceaseTrading.selfEmploymentStopDate.checkYourAnswersLabel",
-          value = ValueViewModel(answer.format(dateFormatter)),
-          actions = Seq(
-            ActionItemViewModel(
-              "site.change",
-              controllers.ceaseTrading.routes.SelfEmploymentStopDateController.onPageLoad(answers.id, CheckMode).url
-            ).withVisuallyHiddenText(messages("ceaseTrading.selfEmploymentStopDate.change.hidden"))
-              .withAttribute("id" -> "self-employment-stop")
-          )
+    answers.get(SelfEmploymentStopDatePage).toSeq.map { answer =>
+      SummaryListRowViewModel(
+        key = "ceaseTrading.selfEmploymentStopDate.checkYourAnswersLabel",
+        value = ValueViewModel(answer.format(dateFormatter)),
+        actions = Seq(
+          ActionItemViewModel(
+            "site.change",
+            controllers.ceaseTrading.routes.SelfEmploymentStopDateController.onPageLoad(answers.id, CheckMode).url
+          ).withVisuallyHiddenText(messages("ceaseTrading.selfEmploymentStopDate.change.hidden"))
+            .withAttribute("id" -> "self-employment-stop")
         )
+      )
     }
 }
