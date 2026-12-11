@@ -256,6 +256,8 @@ POST        /cwf1/person-firm-name/change/:journeyId                 controllers
 GET         /cwf1/check-answers/:journeyId                       controllers.cwf1.CheckYourAnswersController.onPageLoad(journeyId: String)
 POST        /cwf1/check-answers/:journeyId                       controllers.cwf1.CheckYourAnswersController.onSubmit(journeyId: String)
 
+GET         /cwf1/missing-information/:journeyId                 controllers.cwf1.MissingInformationController.onPageLoad(journeyId: String)
+
 GET         /ceasetrading/start                                         controllers.ceaseTrading.StartController.onPageLoad()
 POST        /ceasetrading/start                                         controllers.ceaseTrading.StartController.onSubmit()
 

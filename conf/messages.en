@@ -783,6 +783,12 @@ cwf1.checkYourAnswers.personalDetails = Personal details
 cwf1.checkYourAnswers.businessDetails = Business details
 cwf1.checkYourAnswers.businessActivity = Business activity
 
+cwf1.missingInformation.title = Some information is missing
+cwf1.missingInformation.heading = Some information is missing
+cwf1.missingInformation.p1 = There is missing information that you need to complete before you can continue.
+cwf1.missingInformation.p2 = Make sure all the information is entered on the Check your answers page.
+cwf1.missingInformation.link = Return to Check your answers page
+
 ceaseTrading.start.title = Stopping self-employment
 ceaseTrading.start.heading = Stopping self-employment
 ceaseTrading.start.intro = Tell HMRC that you:

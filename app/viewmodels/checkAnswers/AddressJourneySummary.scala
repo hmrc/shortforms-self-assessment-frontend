@@ -35,7 +35,7 @@ object AddressJourneySummary {
   ): Option[SummaryListRow] =
     val addressConfig = config(answers, page)
 
-    answers.get(page) match {
+    answers.get(page).filter(_.address.isComplete) match {
       case Some(confirmed) =>
         confirmed.address match {
           case AddressDetails(lines, _, postcode, _, _, _) if lines.size >= 2 && postcode.exists(_.trim.nonEmpty) =>

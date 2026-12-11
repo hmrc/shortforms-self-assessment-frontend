@@ -242,6 +242,25 @@ class AddressJourneySummarySpec extends SpecBase with LoneElement {
       )
     }
 
+    "must return a row with Enter information link when a required address is incomplete" in {
+      val incompleteAddress = ConfirmedAddress(
+        address = AddressDetails(lines = Seq("Address 1"), postcode = Some("SW1A 2AA")),
+        auditRef = "audit-ref"
+      )
+
+      val userAnswers = emptyUserAnswers
+        .update(AreYouAnAgentPage, true)
+        .update(AgentAddressPage, incompleteAddress)
+
+      val result = AddressJourneySummary.row(userAnswers, AgentAddressPage)(msgs).value
+
+      val contentString = result.value.content.asHtml.toString()
+      contentString must include("site.enterInformation")
+      contentString must include(
+        controllers.cwf1.routes.AddressLookupController.change(AddressType.Agent, userAnswersId).url
+      )
+    }
+
     "must return a row with Enter information link when PersonOrFirmAddressPage does not exist but user does work for another" in {
       val userAnswers = emptyUserAnswers.set(DoYouWorkForAnotherPersonOrFirmPage, true).success.value
 
