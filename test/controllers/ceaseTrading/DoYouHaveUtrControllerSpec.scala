@@ -42,9 +42,7 @@ class DoYouHaveUtrControllerSpec extends SpecBase with MockitoSugar {
 
   "DoYouHaveUtr Controller" - {
 
-    "must return OK and the correct view for a GET" in new Setup(
-      emptyUserAnswers
-    ) {
+    "must return OK and the correct view for a GET" in new Setup {
 
       val result = controllerUnderTest.onPageLoad(userAnswersId, NormalMode)(FakeRequest())
 
@@ -69,9 +67,7 @@ class DoYouHaveUtrControllerSpec extends SpecBase with MockitoSugar {
     )(any(), any())
   }
 
-  "must redirect to the next page when valid data is submitted" in new Setup(
-    emptyUserAnswers
-  ) {
+  "must redirect to the next page when valid data is submitted" in new Setup {
     when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
     val request =
@@ -86,9 +82,7 @@ class DoYouHaveUtrControllerSpec extends SpecBase with MockitoSugar {
     verify(mockSessionRepository).set(any())
   }
 
-  "must return a Bad Request and errors when invalid data is submitted" in new Setup(
-    emptyUserAnswers
-  ) {
+  "must return a Bad Request and errors when invalid data is submitted" in new Setup {
     val request =
       FakeRequest()
         .withFormUrlEncodedBody(("value", ""))
@@ -107,7 +101,7 @@ class DoYouHaveUtrControllerSpec extends SpecBase with MockitoSugar {
     )(any(), any())
   }
 
-  private class Setup(userAnswers: UserAnswers) {
+  private class Setup(userAnswers: UserAnswers = emptyUserAnswers) {
 
     protected val mockSessionRepository: SessionRepository = mock[SessionRepository]
     protected val mockView: DoYouHaveUtrView               = mock

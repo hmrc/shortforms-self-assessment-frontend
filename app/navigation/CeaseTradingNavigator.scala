@@ -89,7 +89,7 @@ class CeaseTradingNavigator @Inject() () extends Navigator {
     ua.get(DoYouHaveUtrPage) match {
       case Some(true)  =>
         controllers.ceaseTrading.routes.DoYouHaveUtrController
-          .onPageLoad(ua.id, CheckMode)
+          .onPageLoad(ua.id, CheckMode) // TODO: Change this to enter UTR page
       case Some(false) =>
         checkYourAnswersRoute(ua)
       case None        =>
