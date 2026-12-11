@@ -27,7 +27,7 @@ import javax.inject.{Inject, Singleton}
 class CeaseTradingNavigator @Inject() () extends Navigator {
 
   protected val normalRoutes: Page => UserAnswers => Call = {
-    case AreYouAnAgentPage =>
+    case AreYouAnAgentPage                    =>
       ua =>
         ua.get(AreYouAnAgentPage) match {
           case Some(true)  =>
@@ -39,13 +39,21 @@ class CeaseTradingNavigator @Inject() () extends Navigator {
           case _           =>
             controllers.ceaseTrading.routes.StartController.onPageLoad()
         }
-    case _                 =>
+    case pages.ceaseTrading.EnterNiNumberPage =>
+      ua =>
+        controllers.ceaseTrading.routes.EnterNiNumberController
+          .onPageLoad(ua.id, NormalMode) // TODO change routing while wiring
+    case _                                    =>
       _ => controllers.ceaseTrading.routes.StartController.onPageLoad()
   }
 
   protected val checkRouteMap: Page => UserAnswers => Call = {
-    case AreYouAnAgentPage => areYouAnAgentCheckRoute
-    case _                 => checkYourAnswersRoute
+    case AreYouAnAgentPage                    => areYouAnAgentCheckRoute
+    case pages.ceaseTrading.EnterNiNumberPage =>
+      ua =>
+        controllers.ceaseTrading.routes.EnterNiNumberController
+          .onPageLoad(ua.id, CheckMode) // TODO change routing while wiring
+    case _                                    => checkYourAnswersRoute
   }
 
   private def checkYourAnswersRoute(ua: UserAnswers): Call =
