@@ -306,3 +306,8 @@ GET         /ceasetrading/contact-details/:journeyId           controllers.cease
 POST        /ceasetrading/contact-details/:journeyId            controllers.ceaseTrading.ContactDetailsController.onSubmit(journeyId: String, mode: Mode = NormalMode)
 GET         /ceasetrading/contact-details/change/:journeyId     controllers.ceaseTrading.ContactDetailsController.onPageLoad(journeyId: String, mode: Mode = CheckMode)
 POST        /ceasetrading/contact-details/change/:journeyId     controllers.ceaseTrading.ContactDetailsController.onSubmit(journeyId: String, mode: Mode = CheckMode)
+
+GET         /ceasetrading/address/:addressType/:journeyId                    controllers.ceaseTrading.AddressLookupController.start(addressType: models.ceaseTrading.AddressType, journeyId: String)
+GET         /ceasetrading/address/:addressType/change/:journeyId             controllers.ceaseTrading.AddressLookupController.change(addressType: models.ceaseTrading.AddressType, journeyId: String)
+GET         /ceasetrading/address-callback/:addressType/:journeyId           controllers.ceaseTrading.AddressLookupController.callback(addressType: models.ceaseTrading.AddressType, journeyId: String, id: String ?= "")
+GET         /ceasetrading/address-callback/:addressType/change/:journeyId    controllers.ceaseTrading.AddressLookupController.callbackChange(addressType: models.ceaseTrading.AddressType, journeyId: String, id: String ?= "")
