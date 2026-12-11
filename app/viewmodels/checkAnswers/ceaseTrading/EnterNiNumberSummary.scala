@@ -16,7 +16,6 @@
 
 package viewmodels.checkAnswers.ceaseTrading
 
-import controllers.routes
 import models.{CheckMode, UserAnswers}
 import pages.ceaseTrading.EnterNiNumberPage
 import play.api.i18n.Messages
@@ -25,7 +24,7 @@ import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryListRow
 import viewmodels.govuk.summarylist.*
 import viewmodels.implicits.*
 
-object EnterNiNumberSummary  {
+object EnterNiNumberSummary {
 
   def row(answers: UserAnswers)(using messages: Messages): Option[SummaryListRow] =
     answers.get(EnterNiNumberPage).map { nino =>

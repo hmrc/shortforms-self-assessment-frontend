@@ -40,7 +40,7 @@ import scala.concurrent.Future
 class EnterNiNumberControllerSpec extends SpecBase with MockitoSugar {
 
   private val journeyId = "test-journey-id"
-  private val userId = "test-user-id"
+  private val userId    = "test-user-id"
 
   private val onwardRoute = Call("GET", "/next-page")
 
@@ -51,8 +51,8 @@ class EnterNiNumberControllerSpec extends SpecBase with MockitoSugar {
     protected def userAnswers: UserAnswers = UserAnswers(journeyId, userId, JourneyType.CWF1ST)
 
     protected val sessionRepository: SessionRepository = mock
-    protected val view: EnterNiNumberView = mock
-    protected val mockViewContent = "EnterNationalInsuranceNumber"
+    protected val view: EnterNiNumberView              = mock
+    protected val mockViewContent                      = "EnterNationalInsuranceNumber"
     when(view.apply(any[Form[_]], any[String], any)(any, any)) thenReturn play.twirl.api.Html(mockViewContent)
 
     protected lazy val controllerUnderTest = new EnterNiNumberController(
@@ -113,7 +113,7 @@ class EnterNiNumberControllerSpec extends SpecBase with MockitoSugar {
     "save the submitted data and redirect when the form is valid" in new Setup {
       when(sessionRepository.set(any[UserAnswers])) thenReturn Future.successful(true)
 
-      private val request = FakeRequest().withFormUrlEncodedBody(validFormData.toSeq *)
+      private val request = FakeRequest().withFormUrlEncodedBody(validFormData.toSeq*)
 
       private val result = controllerUnderTest.onSubmit(journeyId, NormalMode)(request)
 

@@ -24,7 +24,7 @@ import javax.inject.Inject
 
 class EnterNiNumberFormProvider @Inject() extends Mappings {
 
-  private val maxLength = 9
+  private val maxLength   = 9
   private val RegexFormat = "^[A-Za-z]{2}[0-9]{6}[A-Za-z ]?$"
 
   def apply(actualNinoOpt: Option[String]): Form[String] =
@@ -42,8 +42,9 @@ class EnterNiNumberFormProvider @Inject() extends Mappings {
   private inline def givenNinoMatches(actualNinoOpt: Option[String]) =
     Constraint { (givenNino: String) =>
       actualNinoOpt match
-        case Some(actualNino) if !areNinosEqual(givenNino, actualNino) => Invalid("ceaseTrading.enterNiNumber.error.mismatch")
-        case _ => Valid
+        case Some(actualNino) if !areNinosEqual(givenNino, actualNino) =>
+          Invalid("ceaseTrading.enterNiNumber.error.mismatch")
+        case _                                                         => Valid
     }
 
   private inline def areNinosEqual(nino1: String, nino2: String) =

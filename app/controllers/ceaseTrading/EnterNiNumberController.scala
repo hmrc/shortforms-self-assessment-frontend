@@ -17,7 +17,6 @@
 package controllers.ceaseTrading
 
 import controllers.{AppController, AppControllerComponents}
-import controllers.actions.*
 import forms.ceaseTrading.EnterNiNumberFormProvider
 import models.Mode
 import navigation.CeaseTradingNavigator
@@ -29,13 +28,13 @@ import views.html.ceaseTrading.EnterNiNumberView
 import javax.inject.Inject
 import scala.concurrent.Future
 
-class EnterNiNumberController @Inject()(
-                                         val controllerComponents: AppControllerComponents,
-                                         sessionRepository: SessionRepository,
-                                         formProvider: EnterNiNumberFormProvider,
-                                         navigator: CeaseTradingNavigator,
-                                         view: EnterNiNumberView
-                                       ) extends AppController {
+class EnterNiNumberController @Inject() (
+  val controllerComponents: AppControllerComponents,
+  sessionRepository: SessionRepository,
+  formProvider: EnterNiNumberFormProvider,
+  navigator: CeaseTradingNavigator,
+  view: EnterNiNumberView
+) extends AppController {
 
   def onPageLoad(journeyId: String, mode: Mode): Action[AnyContent] =
     CeaseTradingDataAction(journeyId) { implicit request =>
