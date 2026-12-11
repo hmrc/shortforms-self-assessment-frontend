@@ -36,7 +36,7 @@
     pageTitle = titleNoForm(title = messages("cwf1.checkYourAnswers.title"), serviceName = messages("service.cwf1.name"))
 ){
 
-    @formHelper(action = controllers.sa1.routes.CheckYourAnswersController.onSubmit(journeyId)) {
+    @formHelper(action = controllers.cwf1.routes.CheckYourAnswersController.onSubmit(journeyId)) {
         @h1("cwf1.checkYourAnswers.heading")
 
         @h2("cwf1.checkYourAnswers.agentDetails")

@@ -235,8 +235,8 @@ class Cwf1NavigatorSpec extends SpecBase {
           val userAnswers = emptyUserAnswers.set(DoYouHaveABusinessNamePage, true).success.value
 
           navigator.nextPage(DoYouHaveABusinessNamePage, NormalMode, userAnswers) mustBe
-            controllers.cwf1.routes.DoYouHaveABusinessNameController
-              .onPageLoad(userAnswersId, NormalMode) // TODO change to enter business name
+            controllers.cwf1.routes.BusinessNameController
+              .onPageLoad(userAnswersId, NormalMode)
         }
 
         "must go to self employed work page when answer is 'no'" in {
@@ -252,13 +252,22 @@ class Cwf1NavigatorSpec extends SpecBase {
             controllers.cwf1.routes.StartController.onPageLoad()
         }
       }
+      "when enter business name page" - {
+        "must go to self employed work you do page" in {
+          val userAnswers = emptyUserAnswers.set(BusinessNamePage, "BS").success.value
+
+          navigator.nextPage(BusinessNamePage, NormalMode, userAnswers) mustBe
+            controllers.cwf1.routes.SelfEmployedWorkController
+              .onPageLoad(userAnswersId, NormalMode)
+        }
+      }
       "when agent address page" - {
         "must go to NI number page" in {
           val userAnswers = emptyUserAnswers.set(AgentAddressPage, confirmed).success.value
 
           navigator.nextPage(AgentAddressPage, NormalMode, userAnswers) mustBe
             controllers.cwf1.routes.EnterNiNumberController
-              .onPageLoad(userAnswersId, NormalMode) // TODO change to NI Number
+              .onPageLoad(userAnswersId, NormalMode)
         }
       }
       "when home address page" - {
@@ -276,7 +285,7 @@ class Cwf1NavigatorSpec extends SpecBase {
 
           navigator.nextPage(PreviousHomeAddressPage, NormalMode, userAnswers) mustBe
             controllers.cwf1.routes.AreYouUkResidentController
-              .onPageLoad(userAnswersId, NormalMode) // TODO change to enter business name
+              .onPageLoad(userAnswersId, NormalMode)
         }
       }
       "when business address page" - {
@@ -284,8 +293,8 @@ class Cwf1NavigatorSpec extends SpecBase {
           val userAnswers = emptyUserAnswers.set(BusinessAddressPage, confirmed).success.value
 
           navigator.nextPage(BusinessAddressPage, NormalMode, userAnswers) mustBe
-            controllers.cwf1.routes.DoYouHaveABusinessNameController
-              .onPageLoad(userAnswersId, NormalMode) // TODO do you work for another person/firm
+            controllers.cwf1.routes.DoYouWorkForAnotherPersonOrFirmController
+              .onPageLoad(userAnswersId, NormalMode)
         }
       }
       "when person or firm address page" - {
@@ -293,8 +302,8 @@ class Cwf1NavigatorSpec extends SpecBase {
           val userAnswers = emptyUserAnswers.set(PersonOrFirmAddressPage, confirmed).success.value
 
           navigator.nextPage(PersonOrFirmAddressPage, NormalMode, userAnswers) mustBe
-            controllers.cwf1.routes.DoYouHaveABusinessNameController
-              .onPageLoad(userAnswersId, NormalMode) // TODO change to CYA
+            controllers.cwf1.routes.CheckYourAnswersController
+              .onPageLoad(userAnswersId)
         }
       }
       "when enter NI page" - {
@@ -311,16 +320,16 @@ class Cwf1NavigatorSpec extends SpecBase {
           val userAnswers = emptyUserAnswers.set(DoYouWorkForAnotherPersonOrFirmPage, true).success.value
 
           navigator.nextPage(DoYouWorkForAnotherPersonOrFirmPage, NormalMode, userAnswers) mustBe
-            controllers.cwf1.routes.DoYouWorkForAnotherPersonOrFirmController
-              .onPageLoad(userAnswersId, NormalMode) // TODO change to name of the person or firm page
+            controllers.cwf1.routes.PersonOrFirmNameController
+              .onPageLoad(userAnswersId, NormalMode)
         }
 
         "must go to the next page in the journey when answer is 'no'" in {
           val userAnswers = emptyUserAnswers.set(DoYouWorkForAnotherPersonOrFirmPage, false).success.value
 
           navigator.nextPage(DoYouWorkForAnotherPersonOrFirmPage, NormalMode, userAnswers) mustBe
-            controllers.cwf1.routes.DoYouWorkForAnotherPersonOrFirmController
-              .onPageLoad(userAnswersId, NormalMode) // TODO change to the next page in the journey
+            controllers.cwf1.routes.CheckYourAnswersController
+              .onPageLoad(userAnswersId)
         }
 
         "must go to Index when answer is missing" in {

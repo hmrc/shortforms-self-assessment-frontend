@@ -43,8 +43,8 @@ class DeclarationController @Inject() (
         formWithErrors => Future.successful(BadRequest(view(formWithErrors, journeyId))),
         _ =>
           Future.successful(
-            Redirect(controllers.cwf1.routes.DeclarationController.onPageLoad(journeyId))
-          ) // TODO Route to this confirmation Page
+            Redirect(controllers.cwf1.routes.ConfirmationController.onPageLoad(journeyId))
+          )
       )
 
   }
