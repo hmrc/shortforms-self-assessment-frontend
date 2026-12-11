@@ -50,6 +50,7 @@ class CeaseTradingNavigator @Inject() () extends Navigator {
 
   protected val checkRouteMap: Page => UserAnswers => Call = {
     case AreYouAnAgentPage          => areYouAnAgentCheckRoute
+    case _                          => checkYourAnswersRoute
     case SelfEmploymentStopDatePage =>
       ua =>
         controllers.ceaseTrading.routes.SelfEmploymentStopDateController
