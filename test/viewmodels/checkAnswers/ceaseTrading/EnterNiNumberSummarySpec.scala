@@ -19,7 +19,7 @@ package viewmodels.checkAnswers.ceaseTrading
 import base.SpecBase
 import models.CheckMode
 import org.scalatest.LoneElement
-import pages.ceaseTrading.EnterNiNumberPage
+import pages.EnterNiNumberPage
 import play.api.i18n.Messages
 import play.api.test.Helpers.stubMessages
 

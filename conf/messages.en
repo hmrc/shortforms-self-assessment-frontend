@@ -814,11 +814,6 @@ nterNiNumber.change.hidden = nterNiNumber
 
 ceaseTrading.enterNiNumber.title = What is your National Insurance number?
 ceaseTrading.enterNiNumber.heading = What is your National Insurance number?
-ceaseTrading.enterNiNumber.checkYourAnswersLabel = What is your National Insurance number?
-ceaseTrading.enterNiNumber.error.required = Enter your National Insurance number
-ceaseTrading.enterNiNumber.error.length = Your National Insurance number can only contain 9 letters and numbers
-ceaseTrading.enterNiNumber.error.invalid  = Enter your National Insurance number in the correct format
-ceaseTrading.enterNiNumber.error.mismatch = Your National Insurance number does not match the one stored in your Government Gateway account
-ceaseTrading.enterNiNumber.change.hidden = What is your National Insurance number?
 ceaseTrading.enterNiNumber.hint = It’s on your National Insurance card, benefit letter, payslip or P60 – for example, ‘QQ 12 34 56 C’
+
 
