@@ -24,7 +24,7 @@
 
 @(form: Form[_], journeyId: String, mode: Mode)(implicit request: Request[_], messages: Messages)
 
-@layout(pageTitle = title(form, title = "ceaseTrading.areYouAnAgent.title", serviceName = "service.ceaseTrading.name")) {
+@layout(pageTitle = title(form, title = "ceaseTrading.areYouAnAgent.title", serviceName = "service.ceasetrading.name")) {
 
     @formHelper(action = controllers.ceaseTrading.routes.AreYouAnAgentController.onSubmit(journeyId, mode), Symbol("autoComplete") -> "off") {
 
