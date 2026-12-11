@@ -21,16 +21,16 @@ import play.api.data.FormError
 
 class EnterNiNumberFormProviderSpec extends StringFieldBehaviours {
 
-  val requiredKey = "ceaseTrading.enterNiNumber.error.required"
+  val requiredKey  = "ceaseTrading.enterNiNumber.error.required"
   val regexInvalid = "ceaseTrading.enterNiNumber.error.invalid"
-  val ninoRegex = "^[A-Za-z]{2}[0-9]{6}[A-Za-z ]?$"
+  val ninoRegex    = "^[A-Za-z]{2}[0-9]{6}[A-Za-z ]?$"
 
   val form = new EnterNiNumberFormProvider()(Some("NM772208B"))
 
   ".value" - {
 
     val fieldName = "value"
-    val nino = "NM772208B"
+    val nino      = "NM772208B"
 
     "bind valid nino" in {
       val result = form.bind(Map(fieldName -> nino))

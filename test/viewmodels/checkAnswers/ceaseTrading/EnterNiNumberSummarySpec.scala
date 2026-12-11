@@ -35,7 +35,8 @@ class EnterNiNumberSummarySpec extends SpecBase with LoneElement {
       "user answers contain NI number" in {
         val userAnswers = emptyUserAnswers.update(EnterNiNumberPage, givenNiNumber)
 
-        val expectedUrl = controllers.ceaseTrading.routes.EnterNiNumberController.onPageLoad(userAnswersId, CheckMode).url
+        val expectedUrl =
+          controllers.ceaseTrading.routes.EnterNiNumberController.onPageLoad(userAnswersId, CheckMode).url
 
         val result = EnterNiNumberSummary.row(userAnswers).value
 
