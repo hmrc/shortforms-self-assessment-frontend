@@ -17,10 +17,10 @@
 package controllers.ceaseTrading
 
 import controllers.{AppController, AppControllerComponents}
-import forms.ceaseTrading.EnterNiNumberFormProvider
+import forms.EnterNiNumberFormProvider
 import models.Mode
 import navigation.CeaseTradingNavigator
-import pages.ceaseTrading.EnterNiNumberPage
+import pages.EnterNiNumberPage
 import play.api.mvc.{Action, AnyContent}
 import repositories.SessionRepository
 import views.html.ceaseTrading.EnterNiNumberView

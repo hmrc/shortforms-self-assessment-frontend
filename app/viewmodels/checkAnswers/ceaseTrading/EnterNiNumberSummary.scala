@@ -17,7 +17,7 @@
 package viewmodels.checkAnswers.ceaseTrading
 
 import models.{CheckMode, UserAnswers}
-import pages.ceaseTrading.EnterNiNumberPage
+import pages.EnterNiNumberPage
 import play.api.i18n.Messages
 import uk.gov.hmrc.govukfrontend.views.Aliases.Text
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryListRow
@@ -29,14 +29,14 @@ object EnterNiNumberSummary {
   def row(answers: UserAnswers)(using messages: Messages): Option[SummaryListRow] =
     answers.get(EnterNiNumberPage).map { nino =>
       SummaryListRowViewModel(
-        key = "ceaseTrading.enterNiNumber.checkYourAnswersLabel",
+        key = "nino",
         value = ValueViewModel(Text(nino)),
         actions = Seq(
           ActionItemViewModel(
             "site.change",
             controllers.ceaseTrading.routes.EnterNiNumberController.onPageLoad(answers.id, CheckMode).url
           )
-            .withVisuallyHiddenText(messages("ceaseTrading.enterNiNumber.change.hidden"))
+            .withVisuallyHiddenText(messages("nino"))
             .withAttribute("id" -> "national-insurance-number")
         )
       )
