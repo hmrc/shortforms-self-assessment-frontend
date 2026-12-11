@@ -799,10 +799,17 @@ ceaseTrading.start.whatYouNeed.nino = National Insurance number
 ceaseTrading.start.whatYouNeed.utr = Unique Taxpayer Reference (UTR), if you have one
 ceaseTrading.start.save.form = Ensure you have these before you start. You cannot save the form and complete it later.
 
-
-
 ceaseTrading.areYouAnAgent.title = Are you an authorised agent representing a client?
 ceaseTrading.areYouAnAgent.heading = Are you an authorised agent representing a client?
 ceaseTrading.areYouAnAgent.checkYourAnswersLabel = Are you an authorised agent representing a client?
 ceaseTrading.areYouAnAgent.error.required = Select Yes if you are an authorised agent
 ceaseTrading.areYouAnAgent.change.hidden = Are you an authorised agent representing a client?
+
+ceaseTrading.whyStopSelfEmployment.title = Why are you stopping self-employment?
+ceaseTrading.whyStopSelfEmployment.heading = Why are you stopping self-employment?
+ceaseTrading.whyStopSelfEmployment.radio.noLongerSelfEmployed = I am no longer self-employed
+ceaseTrading.whyStopSelfEmployment.radio.neverBeenSelfEmployed = I have never been self-employed
+ceaseTrading.whyStopSelfEmployment.checkYourAnswersLabel = Why are you stopping self-employment?
+ceaseTrading.whyStopSelfEmployment.error.required = Select the reason why you are stopping self-employment
+ceaseTrading.whyStopSelfEmployment.change.hidden = Why are you stopping self-employment?
+

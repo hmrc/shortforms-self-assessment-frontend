@@ -27,19 +27,23 @@ import javax.inject.{Inject, Singleton}
 class CeaseTradingNavigator @Inject() () extends Navigator {
 
   protected val normalRoutes: Page => UserAnswers => Call = {
-    case AreYouAnAgentPage =>
+    case AreYouAnAgentPage         =>
       ua =>
         ua.get(AreYouAnAgentPage) match {
           case Some(true)  =>
             controllers.ceaseTrading.routes.AreYouAnAgentController
               .onPageLoad(ua.id, NormalMode) // TODO: Change this to agent details page once its built
           case Some(false) =>
-            controllers.ceaseTrading.routes.AreYouAnAgentController
-              .onPageLoad(ua.id, NormalMode) // TODO: Change this to why are you stopping self employment page
+            controllers.ceaseTrading.routes.WhyStopSelfEmploymentController
+              .onPageLoad(ua.id, NormalMode)
           case _           =>
             controllers.ceaseTrading.routes.StartController.onPageLoad()
         }
-    case _                 =>
+    case WhyStopSelfEmploymentPage =>
+      ua =>
+        controllers.ceaseTrading.routes.WhyStopSelfEmploymentController
+          .onPageLoad(ua.id, NormalMode) // TODO: Change this to stop being self employed date page once its built
+    case _                         =>
       _ => controllers.ceaseTrading.routes.StartController.onPageLoad()
   }
 

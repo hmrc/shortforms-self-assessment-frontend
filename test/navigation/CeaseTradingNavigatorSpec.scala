@@ -29,7 +29,7 @@ class CeaseTradingNavigatorSpec extends SpecBase {
 
     "in Normal mode" - {
 
-      "must go from a page that doesn't exist in the route map to Start page" in {
+      "must go to Start page when page doesn't exist in route map" in {
         case object UnknownPage extends Page
 
         navigator.nextPage(
@@ -39,9 +39,9 @@ class CeaseTradingNavigatorSpec extends SpecBase {
         ) mustBe controllers.ceaseTrading.routes.StartController.onPageLoad()
       }
 
-      "when Authorised Agent page" - {
+      "when AreYouAnAgent page" - {
 
-        "must go to Are You An Agent page when answer is yes" in {
+        "must go to AreYouAnAgent page when answer is yes" in {
           val userAnswers =
             emptyUserAnswers.set(AreYouAnAgentPage, true).success.value
 
@@ -50,12 +50,12 @@ class CeaseTradingNavigatorSpec extends SpecBase {
               .onPageLoad(userAnswersId, NormalMode)
         }
 
-        "must go to Are You An Agent page when answer is no" in {
+        "must go to WhyStopSelfEmployment page when answer is no" in {
           val userAnswers =
             emptyUserAnswers.set(AreYouAnAgentPage, false).success.value
 
           navigator.nextPage(AreYouAnAgentPage, NormalMode, userAnswers) mustBe
-            controllers.ceaseTrading.routes.AreYouAnAgentController
+            controllers.ceaseTrading.routes.WhyStopSelfEmploymentController
               .onPageLoad(userAnswersId, NormalMode)
         }
 
@@ -67,13 +67,41 @@ class CeaseTradingNavigatorSpec extends SpecBase {
           ) mustBe controllers.ceaseTrading.routes.StartController.onPageLoad()
         }
       }
+
+      "when WhyStopSelfEmployment page" - {
+
+        "must go to stop being self employed date page" in {
+          navigator.nextPage(
+            WhyStopSelfEmploymentPage,
+            NormalMode,
+            emptyUserAnswers
+          ) mustBe
+            controllers.ceaseTrading.routes.WhyStopSelfEmploymentController
+              .onPageLoad(
+                userAnswersId,
+                NormalMode
+              ) // TODO: Change this to stop being self employed date page once its built
+        }
+      }
     }
 
     "in Check mode" - {
 
-      "when Authorised Agent page" - {
+      "must go to AreYouAnAgent page when page doesn't exist in check route map" in {
+        case object UnknownPage extends Page
 
-        "must go to Are You An Agent page when answer is yes" in {
+        navigator.nextPage(
+          UnknownPage,
+          CheckMode,
+          emptyUserAnswers
+        ) mustBe
+          controllers.ceaseTrading.routes.AreYouAnAgentController
+            .onPageLoad(userAnswersId, CheckMode)
+      }
+
+      "when AreYouAnAgent page" - {
+
+        "must go to AreYouAnAgent page when answer is yes" in {
           val userAnswers =
             emptyUserAnswers.set(AreYouAnAgentPage, true).success.value
 
@@ -82,7 +110,7 @@ class CeaseTradingNavigatorSpec extends SpecBase {
               .onPageLoad(userAnswersId, CheckMode)
         }
 
-        "must go to Check Your Answers when answer is no" in {
+        "must go to AreYouAnAgent page when answer is no" in {
           val userAnswers =
             emptyUserAnswers.set(AreYouAnAgentPage, false).success.value
 
@@ -97,6 +125,19 @@ class CeaseTradingNavigatorSpec extends SpecBase {
             CheckMode,
             emptyUserAnswers
           ) mustBe controllers.ceaseTrading.routes.StartController.onPageLoad()
+        }
+      }
+
+      "when WhyStopSelfEmployment page" - {
+
+        "must go to AreYouAnAgent page in CheckMode" in {
+          navigator.nextPage(
+            WhyStopSelfEmploymentPage,
+            CheckMode,
+            emptyUserAnswers
+          ) mustBe
+            controllers.ceaseTrading.routes.AreYouAnAgentController
+              .onPageLoad(userAnswersId, CheckMode)
         }
       }
     }
