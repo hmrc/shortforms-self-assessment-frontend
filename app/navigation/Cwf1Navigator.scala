@@ -104,7 +104,7 @@ class Cwf1Navigator @Inject() () extends Navigator {
           case _           =>
             controllers.cwf1.routes.StartController.onPageLoad()
         }
-    case BusinessNamePage                      =>
+    case BusinessNamePage                       =>
       ua => controllers.cwf1.routes.SelfEmployedWorkController.onPageLoad(ua.id, NormalMode)
     case ContactDetailsPage                     =>
       ua =>
@@ -130,8 +130,8 @@ class Cwf1Navigator @Inject() () extends Navigator {
       ua =>
         ua.get(IsBusinessAddressSameAsHomeAddressPage) match {
           case Some(true)  =>
-            controllers.cwf1.routes.IsBusinessAddressSameAsHomeAddressController
-              .onPageLoad(ua.id, NormalMode) // TODO: Redirect to work for another person or firm page
+            controllers.cwf1.routes.DoYouWorkForAnotherPersonOrFirmController
+              .onPageLoad(ua.id, NormalMode)
           case Some(false) =>
             controllers.cwf1.routes.AddressLookupController
               .start(AddressType.Business, ua.id)
@@ -142,8 +142,8 @@ class Cwf1Navigator @Inject() () extends Navigator {
       ua =>
         ua.get(DoYouWorkForAnotherPersonOrFirmPage) match {
           case Some(true)  =>
-            controllers.cwf1.routes.DoYouWorkForAnotherPersonOrFirmController
-              .onPageLoad(ua.id, NormalMode) // TODO: Redirect to name of the person or firm page (DTR-9745)
+            controllers.cwf1.routes.PersonOrFirmNameController
+              .onPageLoad(ua.id, NormalMode)
           case Some(false) =>
             controllers.cwf1.routes.CheckYourAnswersController
               .onPageLoad(ua.id)
@@ -164,20 +164,14 @@ class Cwf1Navigator @Inject() () extends Navigator {
           .onPageLoad(ua.id, NormalMode)
     case PersonOrFirmAddressPage                =>
       ua => controllers.cwf1.routes.CheckYourAnswersController.onPageLoad(ua.id)
-      ua =>
-        controllers.cwf1.routes.DoYouHaveABusinessNameController.onPageLoad(ua.id, NormalMode) // TODO CYA
-        controllers.cwf1.routes.DoYouHaveABusinessNameController
-          .onPageLoad(ua.id, NormalMode) // TODO do you work for another person/firm
-    case PersonOrFirmAddressPage                =>
-      ua => controllers.cwf1.routes.DoYouHaveABusinessNameController.onPageLoad(ua.id, NormalMode) // TODO CYA
     case BusinessActivitiesPage                 =>
       ua =>
-        controllers.cwf1.routes.BusinessActivitiesController
-          .onPageLoad(ua.id, NormalMode) // TODO: Redirect to Travel Page
+        controllers.cwf1.routes.IsBusinessAddressSameAsHomeAddressController
+          .onPageLoad(ua.id, NormalMode)
     case PersonOrFirmNamePage                   =>
       ua =>
-        controllers.cwf1.routes.PersonOrFirmNameController
-          .onPageLoad(ua.id, NormalMode) // TODO DTR-9734 country or territory of the person or firm's address
+        controllers.cwf1.routes.AddressLookupController
+          .start(AddressType.PersonOrFirm, ua.id)
     case _                                      =>
       _ => controllers.cwf1.routes.StartController.onPageLoad()
   }

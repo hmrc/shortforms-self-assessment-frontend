@@ -267,7 +267,7 @@ class Cwf1NavigatorSpec extends SpecBase {
 
           navigator.nextPage(AgentAddressPage, NormalMode, userAnswers) mustBe
             controllers.cwf1.routes.EnterNiNumberController
-              .onPageLoad(userAnswersId, NormalMode) // TODO change to NI Number
+              .onPageLoad(userAnswersId, NormalMode)
         }
       }
       "when home address page" - {
@@ -285,7 +285,7 @@ class Cwf1NavigatorSpec extends SpecBase {
 
           navigator.nextPage(PreviousHomeAddressPage, NormalMode, userAnswers) mustBe
             controllers.cwf1.routes.AreYouUkResidentController
-              .onPageLoad(userAnswersId, NormalMode) // TODO change to enter business name
+              .onPageLoad(userAnswersId, NormalMode)
         }
       }
       "when business address page" - {
@@ -320,8 +320,8 @@ class Cwf1NavigatorSpec extends SpecBase {
           val userAnswers = emptyUserAnswers.set(DoYouWorkForAnotherPersonOrFirmPage, true).success.value
 
           navigator.nextPage(DoYouWorkForAnotherPersonOrFirmPage, NormalMode, userAnswers) mustBe
-            controllers.cwf1.routes.DoYouWorkForAnotherPersonOrFirmController
-              .onPageLoad(userAnswersId, NormalMode) // TODO change to name of the person or firm page
+            controllers.cwf1.routes.PersonOrFirmNameController
+              .onPageLoad(userAnswersId, NormalMode)
         }
 
         "must go to the next page in the journey when answer is 'no'" in {
