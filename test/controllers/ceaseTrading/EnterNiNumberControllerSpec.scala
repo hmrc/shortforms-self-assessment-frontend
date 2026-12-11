@@ -17,18 +17,17 @@
 package controllers.ceaseTrading
 
 import base.SpecBase
-import controllers.{MockAppControllerComponents, routes}
+import controllers.MockAppControllerComponents
 import forms.ceaseTrading.EnterNiNumberFormProvider
 import models.JourneyType.CeaseTrading
 import models.{JourneyType, NormalMode, UserAnswers}
-import navigation.{CeaseTradingNavigator, FakeNavigator, Navigator}
+import navigation.{CeaseTradingNavigator, FakeNavigator}
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito.{verify, when}
 import org.scalatestplus.mockito.MockitoSugar
 import pages.ceaseTrading.EnterNiNumberPage
 import play.api.data.Form
-import play.api.inject.bind
 import play.api.mvc.Call
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
