@@ -252,13 +252,22 @@ class Cwf1NavigatorSpec extends SpecBase {
             controllers.cwf1.routes.StartController.onPageLoad()
         }
       }
+      "when enter business name page" - {
+        "must go to self employed work you do page" in {
+          val userAnswers = emptyUserAnswers.set(BusinessNamePage, "BS").success.value
+
+          navigator.nextPage(BusinessNamePage, NormalMode, userAnswers) mustBe
+            controllers.cwf1.routes.SelfEmployedWorkController
+              .onPageLoad(userAnswersId, NormalMode)
+        }
+      }
       "when agent address page" - {
         "must go to NI number page" in {
           val userAnswers = emptyUserAnswers.set(AgentAddressPage, confirmed).success.value
 
           navigator.nextPage(AgentAddressPage, NormalMode, userAnswers) mustBe
             controllers.cwf1.routes.EnterNiNumberController
-              .onPageLoad(userAnswersId, NormalMode) // TODO change to NI Number
+              .onPageLoad(userAnswersId, NormalMode)
         }
       }
       "when home address page" - {
@@ -276,7 +285,7 @@ class Cwf1NavigatorSpec extends SpecBase {
 
           navigator.nextPage(PreviousHomeAddressPage, NormalMode, userAnswers) mustBe
             controllers.cwf1.routes.AreYouUkResidentController
-              .onPageLoad(userAnswersId, NormalMode) // TODO change to enter business name
+              .onPageLoad(userAnswersId, NormalMode)
         }
       }
       "when business address page" - {
@@ -326,14 +335,6 @@ class Cwf1NavigatorSpec extends SpecBase {
         "must go to Index when answer is missing" in {
           navigator.nextPage(DoYouWorkForAnotherPersonOrFirmPage, NormalMode, emptyUserAnswers) mustBe
             controllers.cwf1.routes.StartController.onPageLoad()
-        }
-      }
-      "when business name page" - {
-        "must go to what self employed work do you do page" in {
-          val userAnswers = emptyUserAnswers.set(BusinessNamePage, "BS").success.value
-
-          navigator.nextPage(BusinessNamePage, NormalMode, userAnswers) mustBe
-            controllers.cwf1.routes.SelfEmployedWorkController.onPageLoad(userAnswersId, NormalMode)
         }
       }
     }

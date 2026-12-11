@@ -105,9 +105,7 @@ class Cwf1Navigator @Inject() () extends Navigator {
             controllers.cwf1.routes.StartController.onPageLoad()
         }
     case BusinessNamePage                       =>
-      ua =>
-        controllers.cwf1.routes.SelfEmployedWorkController
-          .onPageLoad(ua.id, NormalMode)
+      ua => controllers.cwf1.routes.SelfEmployedWorkController.onPageLoad(ua.id, NormalMode)
     case ContactDetailsPage                     =>
       ua =>
         controllers.cwf1.routes.AddressLookupController

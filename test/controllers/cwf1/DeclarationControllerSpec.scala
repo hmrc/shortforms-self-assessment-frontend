@@ -53,9 +53,9 @@ class DeclarationControllerSpec extends SpecBase with MockitoSugar {
       private val result = controllerUnderTest.onSubmit(userAnswersId)(request)
 
       status(result) mustEqual SEE_OTHER
-      redirectLocation(result).value mustEqual controllers.cwf1.routes.DeclarationController
+      redirectLocation(result).value mustEqual controllers.cwf1.routes.ConfirmationController
         .onPageLoad(userAnswersId)
-        .url // TODO change this to confirmation controller post completion of confirmation user story
+        .url
 
     }
 
