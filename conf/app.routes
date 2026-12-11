@@ -263,3 +263,8 @@ GET         /ceasetrading/authorised-agent/:journeyId                    control
 POST        /ceasetrading/authorised-agent/:journeyId                    controllers.ceaseTrading.AreYouAnAgentController.onSubmit(journeyId: String, mode: Mode = NormalMode)
 GET         /ceasetrading/authorised-agent/change/:journeyId             controllers.ceaseTrading.AreYouAnAgentController.onPageLoad(journeyId: String, mode: Mode = CheckMode)
 POST        /ceasetrading/authorised-agent/change/:journeyId             controllers.ceaseTrading.AreYouAnAgentController.onSubmit(journeyId: String, mode: Mode = CheckMode)
+
+GET        /ceasetrading/ni-number/:journeyId                        controllers.ceaseTrading.EnterNiNumberController.onPageLoad(journeyId: String, mode: Mode = NormalMode)
+POST       /ceasetrading/ni-number/:journeyId                        controllers.ceaseTrading.EnterNiNumberController.onSubmit(journeyId: String, mode: Mode = NormalMode)
+GET        /ceasetrading/ni-number/change/:journeyId                  controllers.ceaseTrading.EnterNiNumberController.onPageLoad(journeyId: String, mode: Mode = CheckMode)
+POST       /ceasetrading/ni-number/change/:journeyId                  controllers.ceaseTrading.EnterNiNumberController.onSubmit(journeyId: String, mode: Mode = CheckMode)

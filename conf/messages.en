@@ -799,10 +799,21 @@ ceaseTrading.start.whatYouNeed.nino = National Insurance number
 ceaseTrading.start.whatYouNeed.utr = Unique Taxpayer Reference (UTR), if you have one
 ceaseTrading.start.save.form = Ensure you have these before you start. You cannot save the form and complete it later.
 
-
-
 ceaseTrading.areYouAnAgent.title = Are you an authorised agent representing a client?
 ceaseTrading.areYouAnAgent.heading = Are you an authorised agent representing a client?
 ceaseTrading.areYouAnAgent.checkYourAnswersLabel = Are you an authorised agent representing a client?
 ceaseTrading.areYouAnAgent.error.required = Select Yes if you are an authorised agent
 ceaseTrading.areYouAnAgent.change.hidden = Are you an authorised agent representing a client?
+
+nterNiNumber.title = nterNiNumber
+nterNiNumber.heading = nterNiNumber
+nterNiNumber.checkYourAnswersLabel = nterNiNumber
+nterNiNumber.error.required = Enter nterNiNumber
+nterNiNumber.error.length = nterNiNumber must be 100 characters or less
+nterNiNumber.change.hidden = nterNiNumber
+
+ceaseTrading.enterNiNumber.title = What is your National Insurance number?
+ceaseTrading.enterNiNumber.heading = What is your National Insurance number?
+ceaseTrading.enterNiNumber.hint = It’s on your National Insurance card, benefit letter, payslip or P60 – for example, ‘QQ 12 34 56 C’
+
+
