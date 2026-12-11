@@ -54,7 +54,6 @@ class CeaseTradingNavigator @Inject() () extends Navigator {
       ua =>
         controllers.ceaseTrading.routes.SelfEmploymentStopDateController
           .onPageLoad(ua.id, CheckMode) // TODO changes for routing as per wiring ticket
-    case _                          => checkYourAnswersRoute
   }
 
   private def checkYourAnswersRoute(ua: UserAnswers): Call =
