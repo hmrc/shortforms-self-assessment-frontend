@@ -799,10 +799,19 @@ ceaseTrading.start.whatYouNeed.nino = National Insurance number
 ceaseTrading.start.whatYouNeed.utr = Unique Taxpayer Reference (UTR), if you have one
 ceaseTrading.start.save.form = Ensure you have these before you start. You cannot save the form and complete it later.
 
-
-
 ceaseTrading.areYouAnAgent.title = Are you an authorised agent representing a client?
 ceaseTrading.areYouAnAgent.heading = Are you an authorised agent representing a client?
 ceaseTrading.areYouAnAgent.checkYourAnswersLabel = Are you an authorised agent representing a client?
 ceaseTrading.areYouAnAgent.error.required = Select Yes if you are an authorised agent
 ceaseTrading.areYouAnAgent.change.hidden = Are you an authorised agent representing a client?
+
+ceaseTrading.selfEmploymentStopDate.title = When did you stop being self-employed?
+ceaseTrading.selfEmploymentStopDate.heading = When did you stop being self-employed?
+ceaseTrading.selfEmploymentStopDate.checkYourAnswersLabel = When did you stop being self-employed?
+ceaseTrading.selfEmploymentStopDate.change.hidden = When did you stop being self-employed?
+ceaseTrading.selfEmploymentStopDate.hint = If you were never self-employed, enter today’s date, for example, 19 3 2026
+ceaseTrading.selfEmploymentStopDate.date.error.required = Enter the date you stopped being self-employed
+ceaseTrading.selfEmploymentStopDate.date.error.invalid = Date must be a real date
+ceaseTrading.selfEmploymentStopDate.date.error.requiredOne = Date must include a {0}
+ceaseTrading.selfEmploymentStopDate.date.error.requiredTwo = Date must include a {0} and a {1}
+ceaseTrading.selfEmploymentStopDate.date.error.mustBeAfterMinimum = Date must be on or after 3 January 1753
