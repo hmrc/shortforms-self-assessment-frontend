@@ -93,7 +93,9 @@ class SelfEmploymentStopDateViewSpec extends AnyWordSpec with Matchers with Guic
 
       formElement.size() mustBe 1
       formElement
-        .attr("action") mustBe controllers.ceaseTrading.routes.SelfEmploymentStopDateController.onSubmit(journeyId, models.NormalMode).url
+        .attr("action") mustBe controllers.ceaseTrading.routes.SelfEmploymentStopDateController
+        .onSubmit(journeyId, models.NormalMode)
+        .url
 
       formElement.select("button[type=submit]").text() mustBe msgs("site.continue")
     }
