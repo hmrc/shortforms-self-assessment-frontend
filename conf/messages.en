@@ -33,6 +33,10 @@ nino.error.length = Your National Insurance number can only contain 9 letters an
 nino.error.invalid  = Enter National Insurance number in the correct format
 nino.error.mismatch = Your National Insurance number does not match the one stored in your Government Gateway account
 
+utr.error.required = Enter your UTR
+utr.error.length = Your UTR should be 10 digits long
+utr.error.invalid = Your UTR can only contain numbers
+
 businessName.error.required = Enter your business name
 businessName.error.length   = Your business name must be 100 characters or less
 businessName.error.invalid  = Your business name can only contain letters, numbers, hyphens and apostrophes
@@ -515,9 +519,6 @@ cwf1.enterUTR.linkText = Get more help to find your UTR (opens in new tab)
 cwf1.enterUTR.subHeading = What is your Self Assessment UTR?
 cwf1.enterUTR.hint = Your UTR is 10 digits long.
 cwf1.enterUTR.checkYourAnswersLabel = UTR
-cwf1.enterUTR.error.required = Enter your UTR
-cwf1.enterUTR.error.length = Your UTR should be 10 digits long
-cwf1.enterUTR.error.invalid = Your UTR can only contain numbers
 cwf1.enterUTR.change.hidden = UTR
 cwf1.enterUTR.hidden = Your Self Assessment Unique Taxpayer Reference (UTR)
 
@@ -856,6 +857,7 @@ ceaseTrading.agentDetails.error.fullName.invalid = The agent’s full name must 
 ceaseTrading.agentDetails.error.clientReference.invalid = The client reference must be no more than 50 characters
 ceaseTrading.agentDetails.fullName.change.hidden = Agent’s full name
 ceaseTrading.agentDetails.clientReference.change.hidden = Agent’s client reference
+
 ceaseTrading.whyStopSelfEmployment.title = Why are you stopping self-employment?
 ceaseTrading.whyStopSelfEmployment.heading = Why are you stopping self-employment?
 ceaseTrading.whyStopSelfEmployment.radio.noLongerSelfEmployed = I am no longer self-employed
@@ -863,6 +865,16 @@ ceaseTrading.whyStopSelfEmployment.radio.neverBeenSelfEmployed = I have never be
 ceaseTrading.whyStopSelfEmployment.checkYourAnswersLabel = Why are you stopping self-employment?
 ceaseTrading.whyStopSelfEmployment.error.required = Select the reason why you are stopping self-employment
 ceaseTrading.whyStopSelfEmployment.change.hidden = Why are you stopping self-employment?
+
+ceaseTrading.enterUTR.title = What is your Unique Taxpayer Reference (UTR)?
+ceaseTrading.enterUTR.heading = Your Self Assessment Unique Taxpayer Reference (UTR)
+ceaseTrading.enterUTR.content = You can find it in your Personal Tax Account, the HMRC app or on tax returns and other documents from HMRC. It might be called ‘reference’, ‘UTR’ or ‘official use’.
+ceaseTrading.enterUTR.linkText = Get more help to find your UTR (opens in new tab)
+ceaseTrading.enterUTR.subHeading = What is your Self Assessment UTR?
+ceaseTrading.enterUTR.hint = Your UTR is 10 digits long.
+ceaseTrading.enterUTR.checkYourAnswersLabel = UTR
+ceaseTrading.enterUTR.change.hidden = UTR
+ceaseTrading.enterUTR.hidden = Your Self Assessment Unique Taxpayer Reference (UTR)
 
 ceaseTrading.contactDetails.title = What are your contact details?
 ceaseTrading.contactDetails.heading = What are your contact details?

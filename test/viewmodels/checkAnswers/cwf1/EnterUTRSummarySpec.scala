@@ -18,8 +18,9 @@ package viewmodels.checkAnswers.cwf1
 
 import base.SpecBase
 import models.CheckMode
-import pages.cwf1.{EnterUTRPage, HaveYouRegisteredForSelfAssessmentPage}
+import pages.cwf1.HaveYouRegisteredForSelfAssessmentPage
 import play.api.test.Helpers.stubMessages
+import pages.EnterUTRPage
 
 class EnterUTRSummarySpec extends SpecBase {
 

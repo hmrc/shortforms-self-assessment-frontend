@@ -14,16 +14,16 @@
  * limitations under the License.
  */
 
-package forms.cwf1
+package forms
 
 import forms.behaviours.StringFieldBehaviours
 import play.api.data.FormError
 
 class EnterUTRFormProviderSpec extends StringFieldBehaviours {
 
-  val requiredKey  = "cwf1.enterUTR.error.required"
-  val lengthKey    = "cwf1.enterUTR.error.length"
-  val regexInvalid = "cwf1.enterUTR.error.invalid"
+  val requiredKey  = "utr.error.required"
+  val lengthKey    = "utr.error.length"
+  val regexInvalid = "utr.error.invalid"
   val exactLength  = 10
 
   private val form = new EnterUTRFormProvider()()

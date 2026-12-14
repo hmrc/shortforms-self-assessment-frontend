@@ -301,6 +301,10 @@ POST        /ceasetrading/trade/:journeyId                    controllers.ceaseT
 GET         /ceasetrading/trade/change/:journeyId             controllers.ceaseTrading.TradeController.onPageLoad(journeyId: String, mode: Mode = CheckMode)
 POST        /ceasetrading/trade/change/:journeyId             controllers.ceaseTrading.TradeController.onSubmit(journeyId: String, mode: Mode = CheckMode)
 
+GET        /ceasetrading/unique-taxpayer-reference/:journeyId                        controllers.ceaseTrading.EnterUTRController.onPageLoad(journeyId: String, mode: Mode = NormalMode)
+POST       /ceasetrading/unique-taxpayer-reference/:journeyId                        controllers.ceaseTrading.EnterUTRController.onSubmit(journeyId: String, mode: Mode = NormalMode)
+GET        /ceasetrading/unique-taxpayer-reference/change/:journeyId                  controllers.ceaseTrading.EnterUTRController.onPageLoad(journeyId: String, mode: Mode = CheckMode)
+POST       /ceasetrading/unique-taxpayer-reference/change/:journeyId                 controllers.ceaseTrading.EnterUTRController.onSubmit(journeyId: String, mode: Mode = CheckMode)
 
 GET         /ceasetrading/contact-details/:journeyId           controllers.ceaseTrading.ContactDetailsController.onPageLoad(journeyId: String, mode: Mode = NormalMode)
 POST        /ceasetrading/contact-details/:journeyId            controllers.ceaseTrading.ContactDetailsController.onSubmit(journeyId: String, mode: Mode = NormalMode)

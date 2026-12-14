@@ -17,10 +17,10 @@
 package controllers.cwf1
 
 import controllers.{AppController, AppControllerComponents}
-import forms.cwf1.EnterUTRFormProvider
+import forms.EnterUTRFormProvider
 import models.Mode
 import navigation.Cwf1Navigator
-import pages.cwf1.EnterUTRPage
+import pages.EnterUTRPage
 import play.api.mvc.{Action, AnyContent}
 import repositories.SessionRepository
 import views.html.cwf1.EnterUTRView

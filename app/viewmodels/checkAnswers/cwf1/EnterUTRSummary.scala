@@ -17,7 +17,8 @@
 package viewmodels.checkAnswers.cwf1
 
 import models.{CheckMode, UserAnswers}
-import pages.cwf1.{EnterUTRPage, HaveYouRegisteredForSelfAssessmentPage}
+import pages.EnterUTRPage
+import pages.cwf1.HaveYouRegisteredForSelfAssessmentPage
 import play.api.i18n.Messages
 import play.twirl.api.HtmlFormat
 import uk.gov.hmrc.govukfrontend.views.Aliases.HtmlContent
