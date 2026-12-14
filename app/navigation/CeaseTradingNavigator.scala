@@ -64,7 +64,7 @@ class CeaseTradingNavigator @Inject() () extends Navigator {
       ua =>
         controllers.ceaseTrading.routes.EnterNiNumberController
           .onPageLoad(ua.id, NormalMode) // TODO change routing while wiring
-    case _                          =>
+    case _                 =>
       _ => controllers.ceaseTrading.routes.StartController.onPageLoad()
   }
 
