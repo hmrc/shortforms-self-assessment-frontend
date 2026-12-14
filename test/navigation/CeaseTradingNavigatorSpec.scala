@@ -25,7 +25,7 @@ import pages.ceaseTrading.*
 
 class CeaseTradingNavigatorSpec extends SpecBase {
 
-  val navigator = new CeaseTradingNavigator
+  val navigator                   = new CeaseTradingNavigator
   val confirmed: ConfirmedAddress = ConfirmedAddress(
     AddressDetails(
       Seq("1 Test Street"),
