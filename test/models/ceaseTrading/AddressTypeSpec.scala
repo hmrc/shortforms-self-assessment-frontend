@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package models.ceasetrading
+package models.ceaseTrading
 
 import base.SpecBase
 import play.api.mvc.PathBindable

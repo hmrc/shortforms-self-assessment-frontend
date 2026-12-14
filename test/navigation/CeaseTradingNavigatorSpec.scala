@@ -18,6 +18,7 @@ package navigation
 
 import base.SpecBase
 import models.*
+import models.address.{AddressDetails, ConfirmedAddress, Country}
 import models.ceaseTrading.Name
 import pages.*
 import pages.ceaseTrading.*
@@ -25,6 +26,16 @@ import pages.ceaseTrading.*
 class CeaseTradingNavigatorSpec extends SpecBase {
 
   val navigator = new CeaseTradingNavigator
+  val confirmed: ConfirmedAddress = ConfirmedAddress(
+    AddressDetails(
+      Seq("1 Test Street"),
+      town = Some("Town"),
+      postcode = Some("AA1 1AA"),
+      country = Some(Country("GB", "United Kingdom"))
+    ),
+    auditRef = "audit-reference",
+    id = Some("GB-address-id")
+  )
 
   "CeaseTradingNavigator" - {
 
@@ -122,6 +133,33 @@ class CeaseTradingNavigatorSpec extends SpecBase {
 
           navigator.nextPage(NamePage, NormalMode, userAnswers) mustBe
             controllers.ceaseTrading.routes.NameController
+              .onPageLoad(userAnswersId, NormalMode)
+        }
+      }
+      "when agent address page" - {
+        "must go to why stopping self employment page" in {
+          val userAnswers = emptyUserAnswers.set(AgentAddressPage, confirmed).success.value
+
+          navigator.nextPage(AgentAddressPage, NormalMode, userAnswers) mustBe
+            controllers.ceaseTrading.routes.AreYouAnAgentController
+              .onPageLoad(userAnswersId, NormalMode)
+        }
+      }
+      "when home address page" - {
+        "must go to move address page" in {
+          val userAnswers = emptyUserAnswers.set(HomeAddressPage, confirmed).success.value
+
+          navigator.nextPage(HomeAddressPage, NormalMode, userAnswers) mustBe
+            controllers.ceaseTrading.routes.AreYouAnAgentController
+              .onPageLoad(userAnswersId, NormalMode)
+        }
+      }
+      "when previous home address page" - {
+        "must go to contact details page" in {
+          val userAnswers = emptyUserAnswers.set(PreviousHomeAddressPage, confirmed).success.value
+
+          navigator.nextPage(PreviousHomeAddressPage, NormalMode, userAnswers) mustBe
+            controllers.ceaseTrading.routes.AreYouAnAgentController
               .onPageLoad(userAnswersId, NormalMode)
         }
       }

@@ -894,6 +894,8 @@ ceaseTrading.agentAddress.edit.title = What is the agent’s address?
 ceaseTrading.agentAddress.select.title = Choose the agent’s address
 ceaseTrading.agentAddress.confirm.title = Review your address
 ceaseTrading.agentAddress.enterManually = Enter the agent’s address manually
+ceaseTrading.agentAddress.checkYourAnswersLabel = Agent’s address
+ceaseTrading.agentAddress.change.hidden = Agent’s address
 
 ceaseTrading.homeAddress.countryPicker.title = What is the country or territory of your home address?
 ceaseTrading.homeAddress.lookup.title = Search for your home address
@@ -901,6 +903,8 @@ ceaseTrading.homeAddress.edit.title = What is your home address?
 ceaseTrading.homeAddress.select.title = Choose your home address
 ceaseTrading.homeAddress.confirm.title = Review your home address
 ceaseTrading.homeAddress.enterManually = Enter your home address manually
+ceaseTrading.homeAddress.checkYourAnswersLabel = Home address
+ceaseTrading.homeAddress.change.hidden = Home address
 
 ceaseTrading.previousHomeAddress.countryPicker.title = What is the country or territory of your previous home address?
 ceaseTrading.previousHomeAddress.lookup.title = Search for your previous home address
@@ -908,3 +912,5 @@ ceaseTrading.previousHomeAddress.edit.title = What is your previous home address
 ceaseTrading.previousHomeAddress.select.title = Choose your previous home address
 ceaseTrading.previousHomeAddress.confirm.title = Review your previous home address
 ceaseTrading.previousHomeAddress.enterManually = Enter your previous home address manually
+ceaseTrading.previousHomeAddress.checkYourAnswersLabel = Previous address
+ceaseTrading.previousHomeAddress.change.hidden = Previous address

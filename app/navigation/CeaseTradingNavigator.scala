@@ -78,6 +78,13 @@ class CeaseTradingNavigator @Inject() () extends Navigator {
         controllers.ceaseTrading.routes.ContactDetailsController
           .onPageLoad(ua.id, NormalMode) // TODO: change to CYA page once its built
     case _                          =>
+    case AgentAddressPage                       =>
+      ua => controllers.ceaseTrading.routes.AreYouAnAgentController.onPageLoad(ua.id, NormalMode) // TODO: Change this to why stopping self-employment
+    case HomeAddressPage                        =>
+      ua => controllers.ceaseTrading.routes.AreYouAnAgentController.onPageLoad(ua.id, NormalMode) // TODO: Change this to when did you move to home address
+    case PreviousHomeAddressPage                =>
+      ua => controllers.ceaseTrading.routes.AreYouAnAgentController.onPageLoad(ua.id, NormalMode)// TODO: Change this to contact details
+    case _                 =>
       _ => controllers.ceaseTrading.routes.StartController.onPageLoad()
   }
 

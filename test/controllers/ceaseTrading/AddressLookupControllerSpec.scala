@@ -14,22 +14,23 @@
  * limitations under the License.
  */
 
-package controllers.ceasetrading
+package controllers.ceaseTrading
 
 import base.SpecBase
 import ch.qos.logback.classic.Level
 import config.AddressLookupConfiguration
 import connectors.AddressLookupConnector
 import controllers.MockAppControllerComponents
+import controllers.ceaseTrading.AddressLookupController
 import models.address.{AddressDetails, ConfirmedAddress, Country}
-import models.cwf1.AddressType
+import models.ceaseTrading.AddressType
 import models.{CheckMode, JourneyType, Mode, NormalMode, UserAnswers}
-import navigation.Cwf1Navigator
+import navigation.CeaseTradingNavigator
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito.{mock, verify, verifyNoInteractions, when}
 import pages.Page
-import pages.cwf1.*
+import pages.ceaseTrading.*
 import play.api.Logger
 import play.api.libs.json.{JsObject, Json}
 import play.api.mvc.{Call, RequestHeader, Result}
@@ -147,7 +148,7 @@ class AddressLookupControllerSpec extends SpecBase with LogCapturing {
     val mockConfiguration: AddressLookupConfiguration = mock(classOf[AddressLookupConfiguration])
     val mockConnector: AddressLookupConnector         = mock(classOf[AddressLookupConnector])
     val mockSessionRepository: SessionRepository      = mock(classOf[SessionRepository])
-    val mockNavigator: CeaseTradingNavigator                  = mock(classOf[CeaseTradingNavigator])
+    val mockNavigator: CeaseTradingNavigator          = mock(classOf[CeaseTradingNavigator])
 
     when(mockConfiguration.apply(any[Call], any[Call], any[String])(any[RequestHeader]))
       .thenReturn(configuration)

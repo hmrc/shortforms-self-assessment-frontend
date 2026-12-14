@@ -33,7 +33,7 @@ import javax.inject.Inject
 import scala.concurrent.Future
 import scala.util.Failure
 
-class AddressLookupController @Inject()(
+class AddressLookupController @Inject() (
   val controllerComponents: AppControllerComponents,
   connector: AddressLookupConnector,
   configuration: AddressLookupConfiguration,
