@@ -851,3 +851,11 @@ ceaseTrading.agentDetails.error.fullName.length = The agent’s full name must b
 ceaseTrading.agentDetails.error.clientReference.length = The client reference must be no more than 50 characters
 ceaseTrading.agentDetails.fullName.change.hidden = Agent’s full name
 ceaseTrading.agentDetails.clientReference.change.hidden = Agent’s client reference
+ceaseTrading.whyStopSelfEmployment.title = Why are you stopping self-employment?
+ceaseTrading.whyStopSelfEmployment.heading = Why are you stopping self-employment?
+ceaseTrading.whyStopSelfEmployment.radio.noLongerSelfEmployed = I am no longer self-employed
+ceaseTrading.whyStopSelfEmployment.radio.neverBeenSelfEmployed = I have never been self-employed
+ceaseTrading.whyStopSelfEmployment.checkYourAnswersLabel = Why are you stopping self-employment?
+ceaseTrading.whyStopSelfEmployment.error.required = Select the reason why you are stopping self-employment
+ceaseTrading.whyStopSelfEmployment.change.hidden = Why are you stopping self-employment?
+
