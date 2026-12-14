@@ -17,6 +17,7 @@
 package navigation
 
 import models.*
+import models.ceaseTrading.AddressType
 import pages.*
 import pages.ceaseTrading.*
 import play.api.mvc.Call
@@ -84,6 +85,7 @@ class CeaseTradingNavigator @Inject() () extends Navigator {
       ua => controllers.ceaseTrading.routes.AreYouAnAgentController.onPageLoad(ua.id, NormalMode) // TODO: Change this to when did you move to home address
     case PreviousHomeAddressPage                =>
       ua => controllers.ceaseTrading.routes.AreYouAnAgentController.onPageLoad(ua.id, NormalMode)// TODO: Change this to contact details
+      ua => controllers.ceaseTrading.routes.AddressLookupController.start(AddressType.Agent, ua.id)
     case AgentAddressPage           =>
       ua =>
         controllers.ceaseTrading.routes.AreYouAnAgentController
