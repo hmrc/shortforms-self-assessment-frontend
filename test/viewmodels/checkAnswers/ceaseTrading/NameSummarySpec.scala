@@ -19,10 +19,11 @@ package viewmodels.checkAnswers.ceaseTrading
 import base.SpecBase
 import models.CheckMode
 import models.ceaseTrading.Name
+import org.scalatest.LoneElement
 import pages.ceaseTrading.NamePage
 import play.api.test.Helpers.stubMessages
 
-class NameSummarySpec extends SpecBase {
+class NameSummarySpec extends SpecBase with LoneElement {
 
   private val msgs = stubMessages()
 
@@ -34,7 +35,7 @@ class NameSummarySpec extends SpecBase {
       result mustBe empty
     }
 
-    "must return two rows when name answers exist" in {
+    "must return one row when both name answers exist" in {
       val name = Name("Jane", "Doe")
 
       val userAnswers =
@@ -52,12 +53,14 @@ class NameSummarySpec extends SpecBase {
           .onPageLoad(userAnswersId, CheckMode)
           .url
 
-      result.actions.value.items.head.href mustBe expectedUrl
+      val actionItem = result.actions.value.items.loneElement
 
-      result.actions.value.items.head.visuallyHiddenText.value mustBe
+      actionItem.href mustBe expectedUrl
+
+      actionItem.visuallyHiddenText.value mustBe
         msgs("ceaseTrading.name.change.hidden")
 
-      result.actions.value.items.head.attributes("id") must include("name")
+      actionItem.attributes("id") must include("name")
     }
 
     "must escape the name so it is displayed as text" in {
