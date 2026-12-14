@@ -865,3 +865,11 @@ ceaseTrading.whyStopSelfEmployment.checkYourAnswersLabel = Why are you stopping 
 ceaseTrading.whyStopSelfEmployment.error.required = Select the reason why you are stopping self-employment
 ceaseTrading.whyStopSelfEmployment.change.hidden = Why are you stopping self-employment?
 
+
+ceaseTrading.trade.title = What is your trade?
+ceaseTrading.trade.heading = What is your trade?
+ceaseTrading.trade.hint = For example, plumbing or hairdressing. If you were never self-employed, enter 'not applicable'.
+ceaseTrading.trade.checkYourAnswersLabel = What is your trade?
+ceaseTrading.trade.error.required = Enter your trade
+ceaseTrading.trade.error.length = Your trade must be 100 characters or less
+ceaseTrading.trade.change.hidden = What is your trade?
