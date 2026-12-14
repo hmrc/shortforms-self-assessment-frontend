@@ -33,7 +33,7 @@ class EnterUTRSummarySpec extends SpecBase {
 
       val row = EnterUTRSummary.row(userAnswers)(msgs)
 
-      row mustBe None
+      row mustBe Some(Seq.empty)
     }
 
     "must return a row with Enter Information link when the UTR has not been provided given they have registered before" in {
@@ -41,9 +41,9 @@ class EnterUTRSummarySpec extends SpecBase {
 
       val row = EnterUTRSummary.row(userAnswers)(msgs).value
 
-      row.key.content.asHtml.toString() mustEqual "ceaseTrading.enterUTR.checkYourAnswersLabel"
+      row.head.key.content.asHtml.toString() mustEqual "ceaseTrading.enterUTR.checkYourAnswersLabel"
 
-      val contentString = row.value.content.asHtml.toString()
+      val contentString = row.head.value.content.asHtml.toString()
       contentString must include("site.enterInformation")
       contentString must include(
         controllers.ceaseTrading.routes.EnterUTRController
@@ -67,10 +67,10 @@ class EnterUTRSummarySpec extends SpecBase {
       val result =
         EnterUTRSummary.row(userAnswers)(msgs)
 
-      result.value.key.content.toString   must include(msgs("ceaseTrading.enterUTR.checkYourAnswersLabel"))
-      result.value.value.content.toString must include(utr)
+      result.value.head.key.content.toString   must include(msgs("ceaseTrading.enterUTR.checkYourAnswersLabel"))
+      result.value.head.value.content.toString must include(utr)
 
-      val actionItem = result.value.actions.get.items
+      val actionItem = result.value.head.actions.get.items
 
       actionItem.head.content.toString must include(msgs("site.change"))
       actionItem.head.visuallyHiddenText.value mustBe msgs("ceaseTrading.enterUTR.change.hidden")
