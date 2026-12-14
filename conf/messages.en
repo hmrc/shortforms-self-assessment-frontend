@@ -821,3 +821,12 @@ ceaseTrading.doYouHaveUtr.heading = Do you have a Unique Taxpayer Reference (UTR
 ceaseTrading.doYouHaveUtr.checkYourAnswersLabel = Do you have a Unique Taxpayer Reference (UTR)?
 ceaseTrading.doYouHaveUtr.error.required = Select Yes if you have a UTR
 ceaseTrading.doYouHaveUtr.change.hidden = Do you have a Unique Taxpayer Reference (UTR)?
+
+ceaseTrading.whyStopSelfEmployment.title = Why are you stopping self-employment?
+ceaseTrading.whyStopSelfEmployment.heading = Why are you stopping self-employment?
+ceaseTrading.whyStopSelfEmployment.radio.noLongerSelfEmployed = I am no longer self-employed
+ceaseTrading.whyStopSelfEmployment.radio.neverBeenSelfEmployed = I have never been self-employed
+ceaseTrading.whyStopSelfEmployment.checkYourAnswersLabel = Why are you stopping self-employment?
+ceaseTrading.whyStopSelfEmployment.error.required = Select the reason why you are stopping self-employment
+ceaseTrading.whyStopSelfEmployment.change.hidden = Why are you stopping self-employment?
+

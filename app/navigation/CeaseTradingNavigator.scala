@@ -27,19 +27,22 @@ import javax.inject.{Inject, Singleton}
 class CeaseTradingNavigator @Inject() () extends Navigator {
 
   protected val normalRoutes: Page => UserAnswers => Call = {
-    case AreYouAnAgentPage =>
+    case AreYouAnAgentPage          =>
       ua =>
         ua.get(AreYouAnAgentPage) match {
           case Some(true)  =>
             controllers.ceaseTrading.routes.AreYouAnAgentController
               .onPageLoad(ua.id, NormalMode) // TODO: Change this to agent details page once its built
           case Some(false) =>
-            controllers.ceaseTrading.routes.AreYouAnAgentController
-              .onPageLoad(ua.id, NormalMode) // TODO: Change this to why are you stopping self employment page
+            controllers.ceaseTrading.routes.WhyStopSelfEmploymentController
+              .onPageLoad(ua.id, NormalMode)
           case _           =>
             controllers.ceaseTrading.routes.StartController.onPageLoad()
         }
-
+    case WhyStopSelfEmploymentPage  =>
+      ua =>
+        controllers.ceaseTrading.routes.SelfEmploymentStopDateController
+          .onPageLoad(ua.id, NormalMode)
     case SelfEmploymentStopDatePage =>
       ua =>
         controllers.ceaseTrading.routes.SelfEmploymentStopDateController
@@ -62,10 +65,14 @@ class CeaseTradingNavigator @Inject() () extends Navigator {
 
   protected val checkRouteMap: Page => UserAnswers => Call = {
     case AreYouAnAgentPage          => areYouAnAgentCheckRoute
+    case WhyStopSelfEmploymentPage  =>
+      ua =>
+        controllers.ceaseTrading.routes.SelfEmploymentStopDateController
+          .onPageLoad(ua.id, CheckMode) // TODO: changes for routing as per wiring ticket
     case SelfEmploymentStopDatePage =>
       ua =>
         controllers.ceaseTrading.routes.SelfEmploymentStopDateController
-          .onPageLoad(ua.id, CheckMode) // TODO changes for routing as per wiring ticket
+          .onPageLoad(ua.id, CheckMode) // TODO: changes for routing as per wiring ticket
     case DoYouHaveUtrPage           => doYouHaveUtrCheckRoute
     case _                          => checkYourAnswersRoute
   }
