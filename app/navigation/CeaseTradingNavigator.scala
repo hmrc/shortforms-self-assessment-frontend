@@ -64,7 +64,7 @@ class CeaseTradingNavigator @Inject() () extends Navigator {
       ua =>
         controllers.ceaseTrading.routes.EnterNiNumberController
           .onPageLoad(ua.id, NormalMode) // TODO change routing while wiring
-    case AgentDetailsPage  =>
+    case AgentDetailsPage           =>
       ua => controllers.ceaseTrading.routes.AgentDetailsController.onPageLoad(ua.id, NormalMode) // TODO
     case _                          =>
       _ => controllers.ceaseTrading.routes.StartController.onPageLoad()
@@ -81,7 +81,7 @@ class CeaseTradingNavigator @Inject() () extends Navigator {
       ua =>
         controllers.ceaseTrading.routes.EnterNiNumberController
           .onPageLoad(ua.id, CheckMode) // TODO change routing while wiring
-    case AgentDetailsPage  =>
+    case AgentDetailsPage           =>
       ua => controllers.ceaseTrading.routes.AgentDetailsController.onPageLoad(ua.id, CheckMode) // TODO
     case _                          => checkYourAnswersRoute
   }
