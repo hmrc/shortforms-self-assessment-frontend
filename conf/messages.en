@@ -834,3 +834,9 @@ ceaseTrading.name.lastName.error.length = Your last name must be 100 characters 
 ceaseTrading.name.lastName.error.invalid = Your last name can only include letters, apostrophes, hyphens or spaces
 ceaseTrading.name.checkYourAnswersLabel = Name
 ceaseTrading.name.change.hidden = Name
+
+ceaseTrading.enterNiNumber.title = What is your National Insurance number?
+ceaseTrading.enterNiNumber.heading = What is your National Insurance number?
+ceaseTrading.enterNiNumber.hint = It’s on your National Insurance card, benefit letter, payslip or P60 – for example, ‘QQ 12 34 56 C’
+
+
