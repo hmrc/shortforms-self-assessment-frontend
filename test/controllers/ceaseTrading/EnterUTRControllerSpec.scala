@@ -20,7 +20,7 @@ import base.SpecBase
 import controllers.MockAppControllerComponents
 import forms.EnterUTRFormProvider
 import models.{NormalMode, UserAnswers}
-import navigation.{FakeNavigator, CeaseTradingNavigator}
+import navigation.{CeaseTradingNavigator, FakeNavigator}
 import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito.{verify, when}
 import org.scalatestplus.mockito.MockitoSugar

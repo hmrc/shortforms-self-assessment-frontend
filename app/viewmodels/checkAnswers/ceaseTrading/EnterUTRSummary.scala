@@ -26,7 +26,7 @@ import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryListRow
 import viewmodels.govuk.summarylist.*
 import viewmodels.implicits.*
 
-object EnterUTRSummary  {
+object EnterUTRSummary {
 
   def row(answers: UserAnswers)(implicit messages: Messages): Option[SummaryListRow] = {
     val maybeAnswer = answers.get(EnterUTRPage)
@@ -42,7 +42,9 @@ object EnterUTRSummary  {
               ValueViewModel(
                 HtmlContent(
                   s"""<a class="govuk-link"
-                     |href="${controllers.ceaseTrading.routes.EnterUTRController.onPageLoad(answers.id, CheckMode).url}">
+                     |href="${controllers.ceaseTrading.routes.EnterUTRController
+                      .onPageLoad(answers.id, CheckMode)
+                      .url}">
                      |${messages("site.enterInformation")}
                      |</a>""".stripMargin
                 )
@@ -65,7 +67,7 @@ object EnterUTRSummary  {
               else Nil
           )
         )
-      case _ => None
+      case _          => None
     }
   }
 }

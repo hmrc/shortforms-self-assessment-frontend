@@ -28,13 +28,13 @@ import views.html.ceaseTrading.EnterUTRView
 import javax.inject.Inject
 import scala.concurrent.Future
 
-class EnterUTRController @Inject()(
-                                    sessionRepository: SessionRepository,
-                                    navigator: CeaseTradingNavigator,
-                                    formProvider: EnterUTRFormProvider,
-                                    val controllerComponents: AppControllerComponents,
-                                    view: EnterUTRView
-                                    )extends AppController{
+class EnterUTRController @Inject() (
+  sessionRepository: SessionRepository,
+  navigator: CeaseTradingNavigator,
+  formProvider: EnterUTRFormProvider,
+  val controllerComponents: AppControllerComponents,
+  view: EnterUTRView
+) extends AppController {
 
   private val form = formProvider()
 
@@ -42,7 +42,7 @@ class EnterUTRController @Inject()(
     implicit request =>
 
       val preparedForm = request.userAnswers.get(EnterUTRPage) match {
-        case None => form
+        case None        => form
         case Some(value) => form.fill(value)
       }
 
@@ -58,7 +58,7 @@ class EnterUTRController @Inject()(
           value =>
             for
               updatedAnswers <- Future.fromTry(request.userAnswers.set(EnterUTRPage, value))
-              _ <- sessionRepository.set(updatedAnswers)
+              _              <- sessionRepository.set(updatedAnswers)
             yield Redirect(navigator.nextPage(EnterUTRPage, mode, updatedAnswers))
         )
   }
