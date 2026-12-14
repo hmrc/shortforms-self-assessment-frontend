@@ -21,6 +21,7 @@ import models.CheckMode
 import models.ceaseTrading.WhyStopSelfEmployment
 import pages.ceaseTrading.WhyStopSelfEmploymentPage
 import play.api.test.Helpers.stubMessages
+import org.scalatest.LoneElement.convertToCollectionLoneElementWrapper
 
 class WhyStopSelfEmploymentSummarySpec extends SpecBase {
 
@@ -35,7 +36,7 @@ class WhyStopSelfEmploymentSummarySpec extends SpecBase {
       result mustBe empty
     }
 
-    "must return one row when the answer is NoLongerSelfEmployed" in {
+    "must return one row and one action item when the answer is NoLongerSelfEmployed" in {
       val userAnswers =
         emptyUserAnswers
           .set(WhyStopSelfEmploymentPage, WhyStopSelfEmployment.NoLongerSelfEmployed)
@@ -56,10 +57,11 @@ class WhyStopSelfEmploymentSummarySpec extends SpecBase {
           .onPageLoad(userAnswersId, CheckMode)
           .url
 
-      result.head.actions.value.items.head.href mustBe expectedUrl
+      val actionItem = result.head.actions.value.items.loneElement
+      actionItem.href mustBe expectedUrl
     }
 
-    "must return one row when the answer is NeverBeenSelfEmployed" in {
+    "must return one row and one action item when the answer is NeverBeenSelfEmployed" in {
       val userAnswers =
         emptyUserAnswers
           .set(WhyStopSelfEmploymentPage, WhyStopSelfEmployment.NeverBeenSelfEmployed)
@@ -80,7 +82,8 @@ class WhyStopSelfEmploymentSummarySpec extends SpecBase {
           .onPageLoad(userAnswersId, CheckMode)
           .url
 
-      result.head.actions.value.items.head.href mustBe expectedUrl
+      val actionItem = result.head.actions.value.items.loneElement
+      actionItem.href mustBe expectedUrl
     }
   }
 }
