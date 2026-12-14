@@ -274,6 +274,16 @@ POST        /ceasetrading/have-utr/:journeyId                        controllers
 GET         /ceasetrading/have-utr/change/:journeyId                 controllers.ceaseTrading.DoYouHaveUtrController.onPageLoad(journeyId: String, mode: Mode = CheckMode)
 POST        /ceasetrading/have-utr/change/:journeyId                 controllers.ceaseTrading.DoYouHaveUtrController.onSubmit(journeyId: String, mode: Mode = CheckMode)
 
+GET         /ceasetrading/name/:journeyId                                controllers.ceaseTrading.NameController.onPageLoad(journeyId: String, mode: Mode = NormalMode)
+POST        /ceasetrading/name/:journeyId                                controllers.ceaseTrading.NameController.onSubmit(journeyId: String, mode: Mode = NormalMode)
+GET         /ceasetrading/name/change/:journeyId                         controllers.ceaseTrading.NameController.onPageLoad(journeyId: String, mode: Mode = CheckMode)
+POST        /ceasetrading/name/change/:journeyId                         controllers.ceaseTrading.NameController.onSubmit(journeyId: String, mode: Mode = CheckMode)
+
+GET        /ceasetrading/ni-number/:journeyId                        controllers.ceaseTrading.EnterNiNumberController.onPageLoad(journeyId: String, mode: Mode = NormalMode)
+POST       /ceasetrading/ni-number/:journeyId                        controllers.ceaseTrading.EnterNiNumberController.onSubmit(journeyId: String, mode: Mode = NormalMode)
+GET        /ceasetrading/ni-number/change/:journeyId                  controllers.ceaseTrading.EnterNiNumberController.onPageLoad(journeyId: String, mode: Mode = CheckMode)
+POST       /ceasetrading/ni-number/change/:journeyId                  controllers.ceaseTrading.EnterNiNumberController.onSubmit(journeyId: String, mode: Mode = CheckMode)
+
 GET         /ceasetrading/why-stop-self-employment/:journeyId           controllers.ceaseTrading.WhyStopSelfEmploymentController.onPageLoad(journeyId: String, mode: Mode = NormalMode)
 POST        /ceasetrading/why-stop-self-employment/:journeyId            controllers.ceaseTrading.WhyStopSelfEmploymentController.onSubmit(journeyId: String, mode: Mode = NormalMode)
 GET         /ceasetrading/why-stop-self-employment/change/:journeyId     controllers.ceaseTrading.WhyStopSelfEmploymentController.onPageLoad(journeyId: String, mode: Mode = CheckMode)

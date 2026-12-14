@@ -59,6 +59,14 @@ class CeaseTradingNavigator @Inject() () extends Navigator {
           case _           =>
             controllers.ceaseTrading.routes.StartController.onPageLoad()
         }
+    case NamePage                   =>
+      ua =>
+        controllers.ceaseTrading.routes.NameController
+          .onPageLoad(ua.id, NormalMode) // TODO: Change to Do you have a previous name page
+    case EnterNiNumberPage          =>
+      ua =>
+        controllers.ceaseTrading.routes.EnterNiNumberController
+          .onPageLoad(ua.id, NormalMode) // TODO change routing while wiring
     case _                          =>
       _ => controllers.ceaseTrading.routes.StartController.onPageLoad()
   }
@@ -74,6 +82,10 @@ class CeaseTradingNavigator @Inject() () extends Navigator {
         controllers.ceaseTrading.routes.SelfEmploymentStopDateController
           .onPageLoad(ua.id, CheckMode) // TODO: changes for routing as per wiring ticket
     case DoYouHaveUtrPage           => doYouHaveUtrCheckRoute
+    case EnterNiNumberPage          =>
+      ua =>
+        controllers.ceaseTrading.routes.EnterNiNumberController
+          .onPageLoad(ua.id, CheckMode) // TODO change routing while wiring
     case _                          => checkYourAnswersRoute
   }
 
