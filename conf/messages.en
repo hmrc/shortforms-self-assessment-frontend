@@ -821,3 +821,16 @@ ceaseTrading.doYouHaveUtr.heading = Do you have a Unique Taxpayer Reference (UTR
 ceaseTrading.doYouHaveUtr.checkYourAnswersLabel = Do you have a Unique Taxpayer Reference (UTR)?
 ceaseTrading.doYouHaveUtr.error.required = Select Yes if you have a UTR
 ceaseTrading.doYouHaveUtr.change.hidden = Do you have a Unique Taxpayer Reference (UTR)?
+
+ceaseTrading.name.title = What is your name?
+ceaseTrading.name.heading = What is your name?
+ceaseTrading.name.firstName = First name
+ceaseTrading.name.lastName = Last name
+ceaseTrading.name.firstName.error.required = Enter your first name
+ceaseTrading.name.firstName.error.length = Your first name must be 100 characters or less
+ceaseTrading.name.firstName.error.invalid = Your first name can only include letters, apostrophes, hyphens or spaces
+ceaseTrading.name.lastName.error.required = Enter your last name
+ceaseTrading.name.lastName.error.length = Your last name must be 100 characters or less
+ceaseTrading.name.lastName.error.invalid = Your last name can only include letters, apostrophes, hyphens or spaces
+ceaseTrading.name.checkYourAnswersLabel = Name
+ceaseTrading.name.change.hidden = Name

@@ -56,6 +56,10 @@ class CeaseTradingNavigator @Inject() () extends Navigator {
           case _           =>
             controllers.ceaseTrading.routes.StartController.onPageLoad()
         }
+    case NamePage                   =>
+      ua =>
+        controllers.ceaseTrading.routes.NameController
+          .onPageLoad(ua.id, NormalMode) // TODO: Change to Do you have a previous name page
     case _                          =>
       _ => controllers.ceaseTrading.routes.StartController.onPageLoad()
   }

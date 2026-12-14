@@ -18,6 +18,7 @@ package navigation
 
 import base.SpecBase
 import models.*
+import models.ceaseTrading.Name
 import pages.*
 import pages.ceaseTrading.*
 
@@ -94,6 +95,18 @@ class CeaseTradingNavigatorSpec extends SpecBase {
             NormalMode,
             emptyUserAnswers
           ) mustBe controllers.ceaseTrading.routes.StartController.onPageLoad()
+        }
+      }
+
+      "when What is your name page" - {
+        // TODO: Change to Do you have a previous name page
+        "must go to Do you have a previous name page" in {
+          val userAnswers =
+            emptyUserAnswers.set(NamePage, Name("Jorja", "Smith")).success.value
+
+          navigator.nextPage(NamePage, NormalMode, userAnswers) mustBe
+            controllers.ceaseTrading.routes.NameController
+              .onPageLoad(userAnswersId, NormalMode)
         }
       }
     }

@@ -273,3 +273,8 @@ GET         /ceasetrading/have-utr/:journeyId                        controllers
 POST        /ceasetrading/have-utr/:journeyId                        controllers.ceaseTrading.DoYouHaveUtrController.onSubmit(journeyId: String, mode: Mode = NormalMode)
 GET         /ceasetrading/have-utr/change/:journeyId                 controllers.ceaseTrading.DoYouHaveUtrController.onPageLoad(journeyId: String, mode: Mode = CheckMode)
 POST        /ceasetrading/have-utr/change/:journeyId                 controllers.ceaseTrading.DoYouHaveUtrController.onSubmit(journeyId: String, mode: Mode = CheckMode)
+
+GET         /ceasetrading/name/:journeyId                                controllers.ceaseTrading.NameController.onPageLoad(journeyId: String, mode: Mode = NormalMode)
+POST        /ceasetrading/name/:journeyId                                controllers.ceaseTrading.NameController.onSubmit(journeyId: String, mode: Mode = NormalMode)
+GET         /ceasetrading/name/change/:journeyId                         controllers.ceaseTrading.NameController.onPageLoad(journeyId: String, mode: Mode = CheckMode)
+POST        /ceasetrading/name/change/:journeyId                         controllers.ceaseTrading.NameController.onSubmit(journeyId: String, mode: Mode = CheckMode)
