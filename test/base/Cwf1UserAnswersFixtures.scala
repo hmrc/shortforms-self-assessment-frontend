@@ -17,8 +17,8 @@
 package base
 
 import models.address.{AddressDetails, ConfirmedAddress, Country}
-import models.cwf1.{BusinessActivities, ContactDetails, Name}
-import models.{JourneyType, UserAnswers}
+import models.cwf1.{BusinessActivities, Name}
+import models.{ContactDetails, JourneyType, UserAnswers}
 import pages.EnterNiNumberPage
 import pages.cwf1.*
 
