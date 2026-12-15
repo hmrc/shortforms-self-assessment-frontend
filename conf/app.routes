@@ -316,3 +316,8 @@ GET         /ceasetrading/address-callback/:addressType/change/:journeyId    con
 
 GET         /ceasetrading/declaration/:journeyId                        controllers.ceaseTrading.DeclarationController.onPageLoad(journeyId: String)
 POST        /ceasetrading/declaration/:journeyId                        controllers.ceaseTrading.DeclarationController.onSubmit(journeyId: String)
+
+GET         /ceasetrading/enter-previous-name/:journeyId                  controllers.ceaseTrading.EnterPreviousNameController.onPageLoad(journeyId: String, mode: Mode = NormalMode)
+POST        /ceasetrading/enter-previous-name/:journeyId                  controllers.ceaseTrading.EnterPreviousNameController.onSubmit(journeyId: String, mode: Mode = NormalMode)
+GET         /ceasetrading/enter-previous-name/change/:journeyId           controllers.ceaseTrading.EnterPreviousNameController.onPageLoad(journeyId: String, mode: Mode = CheckMode)
+POST        /ceasetrading/enter-previous-name/change/:journeyId           controllers.ceaseTrading.EnterPreviousNameController.onSubmit(journeyId: String, mode: Mode = CheckMode)

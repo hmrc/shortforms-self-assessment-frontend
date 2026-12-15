@@ -31,8 +31,8 @@ class CeaseTradingNavigator @Inject() () extends Navigator {
       ua =>
         ua.get(AreYouAnAgentPage) match {
           case Some(true)  =>
-            controllers.ceaseTrading.routes.AreYouAnAgentController
-              .onPageLoad(ua.id, NormalMode) // TODO: Change this to agent details page once its built
+            controllers.ceaseTrading.routes.AgentDetailsController
+              .onPageLoad(ua.id, NormalMode)
           case Some(false) =>
             controllers.ceaseTrading.routes.WhyStopSelfEmploymentController
               .onPageLoad(ua.id, NormalMode)
@@ -54,7 +54,7 @@ class CeaseTradingNavigator @Inject() () extends Navigator {
             controllers.ceaseTrading.routes.DoYouHaveUtrController // TODO: Enter UTR page
               .onPageLoad(ua.id, NormalMode)
           case Some(false) =>
-            controllers.ceaseTrading.routes.DoYouHaveUtrController // TODO: Enter name page
+            controllers.ceaseTrading.routes.NameController
               .onPageLoad(ua.id, NormalMode)
           case _           =>
             controllers.ceaseTrading.routes.StartController.onPageLoad()
@@ -65,8 +65,8 @@ class CeaseTradingNavigator @Inject() () extends Navigator {
           .onPageLoad(ua.id, NormalMode) // TODO: Change to Do you have a previous name page
     case EnterNiNumberPage          =>
       ua =>
-        controllers.ceaseTrading.routes.EnterNiNumberController
-          .onPageLoad(ua.id, NormalMode) // TODO change routing while wiring
+        controllers.ceaseTrading.routes.DoYouHaveUtrController
+          .onPageLoad(ua.id, NormalMode)
     case AgentDetailsPage           =>
       ua => controllers.ceaseTrading.routes.AgentDetailsController.onPageLoad(ua.id, NormalMode) // TODO
     case TradePage                  =>
@@ -91,6 +91,8 @@ class CeaseTradingNavigator @Inject() () extends Navigator {
           .onPageLoad(ua.id, NormalMode) // TODO: Change this to contact details
     case EnterUTRPage               =>
       ua => controllers.ceaseTrading.routes.EnterUTRController.onPageLoad(ua.id, NormalMode) // TODO
+    case EnterPreviousNamePage      =>
+      ua => controllers.ceaseTrading.routes.EnterPreviousNameController.onPageLoad(ua.id, NormalMode) // TODO dob page
     case _                          =>
       _ => controllers.ceaseTrading.routes.StartController.onPageLoad()
   }
@@ -122,8 +124,8 @@ class CeaseTradingNavigator @Inject() () extends Navigator {
   private def areYouAnAgentCheckRoute(ua: UserAnswers): Call =
     ua.get(AreYouAnAgentPage) match {
       case Some(true)  =>
-        controllers.ceaseTrading.routes.AreYouAnAgentController
-          .onPageLoad(ua.id, CheckMode) // TODO: Change this to agent details page once its built
+        controllers.ceaseTrading.routes.AgentDetailsController
+          .onPageLoad(ua.id, CheckMode)
       case Some(false) =>
         checkYourAnswersRoute(ua)
       case None        =>
