@@ -18,7 +18,7 @@ package viewmodels.checkAnswers.cwf1
 
 import base.SpecBase
 import models.CheckMode
-import pages.cwf1.EnterPreviousLastNamePage
+import pages.cwf1.{DoYouHaveAPreviousLastNamePage, EnterPreviousLastNamePage}
 import play.api.test.Helpers.stubMessages
 
 class EnterPreviousLastNameSummarySpec extends SpecBase {
@@ -32,6 +32,21 @@ class EnterPreviousLastNameSummarySpec extends SpecBase {
         EnterPreviousLastNameSummary.row(emptyUserAnswers)(msgs)
 
       result mustBe empty
+    }
+
+    "must return a row with an Enter information link when the user has a previous last name but has not given it" in {
+      val userAnswers = emptyUserAnswers.update(DoYouHaveAPreviousLastNamePage, true)
+
+      val row = EnterPreviousLastNameSummary.row(userAnswers)(msgs).value
+
+      row.key.content.toString must include(msgs("cwf1.enterPreviousLastName.checkYourAnswersLabel"))
+      row.actions.toSeq.flatMap(_.items) mustBe empty
+
+      val value = row.value.content.toString
+      value must include(msgs("site.enterInformation"))
+      value must include(
+        controllers.cwf1.routes.EnterPreviousLastNameController.onPageLoad(userAnswersId, CheckMode).url
+      )
     }
 
     "must return a populated row when the previous last name answer exists" in {

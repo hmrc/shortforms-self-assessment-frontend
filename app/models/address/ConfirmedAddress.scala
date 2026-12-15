@@ -34,6 +34,8 @@ case class AddressDetails(
 ) {
   def displayLines: Seq[String] =
     organisation.toSeq ++ lines ++ town.toSeq ++ postcode.toSeq ++ country.map(_.name).toSeq
+
+  def isComplete: Boolean = lines.size >= 2 && postcode.exists(_.trim.nonEmpty)
 }
 
 object AddressDetails {

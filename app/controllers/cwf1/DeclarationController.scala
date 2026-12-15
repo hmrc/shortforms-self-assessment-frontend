@@ -18,7 +18,11 @@ package controllers.cwf1
 
 import controllers.{AppController, AppControllerComponents}
 import forms.cwf1.DeclarationFormProvider
+import play.api.Logging
 import play.api.mvc.{Action, AnyContent}
+import viewmodels.checkAnswers.cwf1.CheckYourAnswersSummary
+import utils.ErrorReference
+import views.html.SystemErrorView
 import views.html.cwf1.DeclarationView
 
 import javax.inject.Inject
@@ -27,25 +31,39 @@ import scala.concurrent.Future
 class DeclarationController @Inject() (
   val controllerComponents: AppControllerComponents,
   formProvider: DeclarationFormProvider,
-  view: DeclarationView
-) extends AppController {
+  view: DeclarationView,
+  systemErrorView: SystemErrorView
+) extends AppController
+    with Logging {
 
   val form = formProvider()
 
   def onPageLoad(journeyId: String): Action[AnyContent] = CWF1DataAction(journeyId) { implicit request =>
-    Ok(view(form, journeyId))
+    if (CheckYourAnswersSummary.isComplete(request.userAnswers)) {
+      Ok(view(form, journeyId))
+    } else {
+      Redirect(routes.MissingInformationController.onPageLoad(journeyId))
+    }
   }
 
   def onSubmit(journeyId: String): Action[AnyContent] = CWF1DataAction(journeyId).async { implicit request =>
-    form
-      .bindFromRequest()
-      .fold(
-        formWithErrors => Future.successful(BadRequest(view(formWithErrors, journeyId))),
-        _ =>
-          Future.successful(
-            Redirect(controllers.cwf1.routes.ConfirmationController.onPageLoad(journeyId))
-          )
+    if (CheckYourAnswersSummary.isComplete(request.userAnswers)) {
+      form
+        .bindFromRequest()
+        .fold(
+          formWithErrors => Future.successful(BadRequest(view(formWithErrors, journeyId))),
+          _ =>
+            Future.successful(
+              Redirect(controllers.cwf1.routes.DeclarationController.onPageLoad(journeyId))
+            ) // TODO Route to this confirmation Page
+        )
+    } else {
+      // The declaration page only loads for a complete journey, so the answers were changed in another session.
+      val reference = ErrorReference.generate()
+      logger.warn(
+        s"[DeclarationController][onSubmit] reference=$reference CWF1 answers became incomplete before submission"
       )
-
+      Future.successful(InternalServerError(systemErrorView(Some(reference))))
+    }
   }
 }

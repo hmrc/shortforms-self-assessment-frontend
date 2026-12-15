@@ -17,9 +17,10 @@
 package viewmodels.checkAnswers.cwf1
 
 import models.{CheckMode, UserAnswers}
-import pages.cwf1.EnterPreviousLastNamePage
+import pages.cwf1.{DoYouHaveAPreviousLastNamePage, EnterPreviousLastNamePage}
 import play.api.i18n.Messages
 import play.twirl.api.HtmlFormat
+import uk.gov.hmrc.govukfrontend.views.viewmodels.content.HtmlContent
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryListRow
 import viewmodels.govuk.summarylist.*
 import viewmodels.implicits.*
@@ -27,17 +28,35 @@ import viewmodels.implicits.*
 object EnterPreviousLastNameSummary {
 
   def row(answers: UserAnswers)(implicit messages: Messages): Option[SummaryListRow] =
-    answers.get(EnterPreviousLastNamePage).map { answer =>
+    answers
+      .get(EnterPreviousLastNamePage)
+      .map { answer =>
+        SummaryListRowViewModel(
+          key = "cwf1.enterPreviousLastName.checkYourAnswersLabel",
+          value = ValueViewModel(HtmlFormat.escape(answer).toString),
+          actions = Seq(
+            ActionItemViewModel(
+              "site.change",
+              controllers.cwf1.routes.EnterPreviousLastNameController.onPageLoad(answers.id, CheckMode).url
+            )
+              .withVisuallyHiddenText(messages("cwf1.enterPreviousLastName.change.hidden"))
+              .withAttribute("id" -> "enter-previous-last-name")
+          )
+        )
+      }
+      .orElse(enterInformationRow(answers))
+
+  private def enterInformationRow(answers: UserAnswers)(implicit messages: Messages): Option[SummaryListRow] =
+    Option.when(answers.get(DoYouHaveAPreviousLastNamePage).contains(true)) {
       SummaryListRowViewModel(
         key = "cwf1.enterPreviousLastName.checkYourAnswersLabel",
-        value = ValueViewModel(HtmlFormat.escape(answer).toString),
-        actions = Seq(
-          ActionItemViewModel(
-            "site.change",
-            controllers.cwf1.routes.EnterPreviousLastNameController.onPageLoad(answers.id, CheckMode).url
+        value = ValueViewModel(
+          HtmlContent(
+            s"""<a class="govuk-link"
+               |href="${controllers.cwf1.routes.EnterPreviousLastNameController.onPageLoad(answers.id, CheckMode).url}">
+               |${messages("site.enterInformation")}
+               |</a>""".stripMargin
           )
-            .withVisuallyHiddenText(messages("cwf1.enterPreviousLastName.change.hidden"))
-            .withAttribute("id" -> "enter-previous-last-name")
         )
       )
     }
