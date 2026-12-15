@@ -1,7 +1,7 @@
 service.name              = Self Assessment forms
 service.sa1.name          = Registering for Self Assessment
 service.cwf1.name         = Registering for Self Assessment
-service.ceasetrading.name = Stopping Self-employment
+service.ceasetrading.name = Stopping self-employment
 
 site.back = Back
 site.remove = Remove
