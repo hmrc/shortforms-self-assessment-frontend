@@ -27,45 +27,41 @@ import viewmodels.implicits.*
 
 object EnterUTRSummary {
 
-  def row(answers: UserAnswers)(implicit messages: Messages): Option[Seq[SummaryListRow]] = {
-    val maybeAnswer = answers.get(EnterUTRPage)
-
-    val doYouHaveUtrPage = answers.get(DoYouHaveUtrPage)
-
-    doYouHaveUtrPage match {
-      case Some(true)  =>
-        Some(
-          Seq(
-            SummaryListRowViewModel(
-              key = "ceaseTrading.enterUTR.checkYourAnswersLabel",
-              value = maybeAnswer.fold(
-                ValueViewModel(
-                  HtmlContent(
-                    s"""<a class="govuk-link"
+  def row(answers: UserAnswers)(implicit messages: Messages): Option[Seq[SummaryListRow]] =
+    answers.get(DoYouHaveUtrPage).map { hasUtr =>
+      if (hasUtr) {
+        val maybeAnswer = answers.get(EnterUTRPage)
+        Seq(
+          SummaryListRowViewModel(
+            key = "ceaseTrading.enterUTR.checkYourAnswersLabel",
+            value = maybeAnswer.fold(
+              ValueViewModel(
+                HtmlContent(
+                  s"""<a class="govuk-link"
                      |href="${controllers.ceaseTrading.routes.EnterUTRController
-                        .onPageLoad(answers.id, CheckMode)
-                        .url}">
+                      .onPageLoad(answers.id, CheckMode)
+                      .url}">
                      |${messages("site.enterInformation")}
                      |</a>""".stripMargin
-                  )
                 )
-              )(utr => ValueViewModel(Text(utr))),
-              actions =
-                if (maybeAnswer.nonEmpty)
-                  Seq(
-                    ActionItemViewModel(
-                      "site.change",
-                      controllers.ceaseTrading.routes.EnterUTRController.onPageLoad(answers.id, CheckMode).url
-                    )
-                      .withVisuallyHiddenText(messages("ceaseTrading.enterUTR.change.hidden"))
-                      .withAttribute("id" -> "unique-taxpayer-reference")
-                  )
-                else Nil
-            )
+              )
+            )(utr => ValueViewModel(Text(utr))),
+            actions = if (maybeAnswer.nonEmpty) {
+              Seq(
+                ActionItemViewModel(
+                  "site.change",
+                  controllers.ceaseTrading.routes.EnterUTRController.onPageLoad(answers.id, CheckMode).url
+                )
+                  .withVisuallyHiddenText(messages("ceaseTrading.enterUTR.change.hidden"))
+                  .withAttribute("id" -> "unique-taxpayer-reference")
+              )
+            } else {
+              Nil
+            }
           )
         )
-      case Some(false) => Some(Seq.empty)
-      case _           => None
+      } else {
+        Seq.empty
+      }
     }
-  }
 }
