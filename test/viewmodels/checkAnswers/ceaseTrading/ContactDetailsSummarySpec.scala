@@ -22,6 +22,7 @@ import models.ContactDetails
 import pages.ceaseTrading.ContactDetailsPage
 import org.scalatest.LoneElement.convertToCollectionLoneElementWrapper
 import play.api.i18n.Messages
+import uk.gov.hmrc.govukfrontend.views.Aliases.Text
 import play.api.test.Helpers.stubMessages
 
 class ContactDetailsSummarySpec extends SpecBase {
@@ -54,8 +55,8 @@ class ContactDetailsSummarySpec extends SpecBase {
 
       rows must have size 2
 
-      rows.head.value.content.toString must include("name@example.com")
-      rows(1).value.content.toString   must include("+44 1234567890")
+      rows.head.value.content mustBe Text("name@example.com")
+      rows(1).value.content mustBe Text("+44 1234567890")
 
       val expectedUrl =
         controllers.ceaseTrading.routes.ContactDetailsController

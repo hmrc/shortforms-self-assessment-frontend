@@ -19,7 +19,7 @@ package viewmodels.checkAnswers.ceaseTrading
 import models.{CheckMode, UserAnswers}
 import pages.cwf1.ContactDetailsPage
 import play.api.i18n.Messages
-import uk.gov.hmrc.govukfrontend.views.viewmodels.content.HtmlContent
+import uk.gov.hmrc.govukfrontend.views.Aliases.Text
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryListRow
 import viewmodels.govuk.summarylist.*
 import viewmodels.implicits.*
@@ -31,7 +31,7 @@ object ContactDetailsSummary {
       Seq(
         SummaryListRowViewModel(
           key = "ceaseTrading.contactDetails.emailAddress.checkYourAnswersLabel",
-          value = ValueViewModel(HtmlContent(answer.emailAddress)),
+          value = ValueViewModel(Text(answer.emailAddress)),
           actions = Seq(
             ActionItemViewModel(
               "site.change",
@@ -43,7 +43,7 @@ object ContactDetailsSummary {
         ),
         SummaryListRowViewModel(
           key = "ceaseTrading.contactDetails.phoneNumber.checkYourAnswersLabel",
-          value = ValueViewModel(HtmlContent(answer.phoneNumber)),
+          value = ValueViewModel(Text(answer.phoneNumber)),
           actions = Seq(
             ActionItemViewModel(
               "site.change",
