@@ -21,6 +21,7 @@ import models.CheckMode
 import org.scalatest.LoneElement.convertToCollectionLoneElementWrapper
 import pages.ceaseTrading.TradePage
 import play.api.test.Helpers.stubMessages
+import uk.gov.hmrc.govukfrontend.views.Aliases.Text
 
 class TradeSummarySpec extends SpecBase {
 
@@ -49,7 +50,7 @@ class TradeSummarySpec extends SpecBase {
 
       result must have size 1
 
-      result.head.value.content.toString must include(trade)
+      result.head.value.content mustBe Text(trade)
 
       val expectedUrl =
         controllers.ceaseTrading.routes.TradeController

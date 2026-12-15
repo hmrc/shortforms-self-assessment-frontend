@@ -19,7 +19,7 @@ package viewmodels.checkAnswers.ceaseTrading
 import models.{CheckMode, UserAnswers}
 import pages.ceaseTrading.TradePage
 import play.api.i18n.Messages
-import uk.gov.hmrc.govukfrontend.views.viewmodels.content.HtmlContent
+import uk.gov.hmrc.govukfrontend.views.Aliases.Text
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryListRow
 import viewmodels.govuk.summarylist.*
 import viewmodels.implicits.*
@@ -31,7 +31,7 @@ object TradeSummary {
       Seq(
         SummaryListRowViewModel(
           key = "ceaseTrading.trade.checkYourAnswersLabel",
-          value = ValueViewModel(HtmlContent(answer)),
+          value = ValueViewModel(Text(answer)),
           actions = Seq(
             ActionItemViewModel(
               "site.change",
