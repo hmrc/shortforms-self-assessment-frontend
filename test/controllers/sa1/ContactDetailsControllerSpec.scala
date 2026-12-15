@@ -18,7 +18,7 @@ package controllers.sa1
 
 import controllers.MockAppControllerComponents
 import forms.sa1.ContactDetailsFormProvider
-import models.sa1.ContactDetails
+import models.ContactDetails
 import models.{JourneyType, NormalMode, UserAnswers}
 import navigation.Sa1Navigator
 import org.mockito.ArgumentCaptor

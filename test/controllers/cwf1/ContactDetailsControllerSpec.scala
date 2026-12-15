@@ -19,7 +19,7 @@ package controllers.cwf1
 import base.SpecBase
 import controllers.MockAppControllerComponents
 import forms.cwf1.ContactDetailsFormProvider
-import models.cwf1.ContactDetails
+import models.ContactDetails
 import models.{NormalMode, UserAnswers}
 import navigation.{Cwf1Navigator, FakeNavigator}
 import org.mockito.ArgumentCaptor

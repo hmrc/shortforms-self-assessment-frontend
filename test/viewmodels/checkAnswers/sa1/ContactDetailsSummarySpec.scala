@@ -18,7 +18,7 @@ package viewmodels.checkAnswers.sa1
 
 import base.SpecBase
 import models.CheckMode
-import models.sa1.ContactDetails
+import models.ContactDetails
 import pages.sa1.ContactDetailsPage
 import play.api.test.Helpers.stubMessages
 

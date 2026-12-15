@@ -18,7 +18,7 @@ package viewmodels.checkAnswers.cwf1
 
 import base.SpecBase
 import models.CheckMode
-import models.cwf1.ContactDetails
+import models.ContactDetails
 import pages.cwf1.ContactDetailsPage
 import play.api.i18n.Messages
 

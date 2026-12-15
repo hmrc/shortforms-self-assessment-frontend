@@ -301,3 +301,8 @@ POST        /ceasetrading/trade/:journeyId                    controllers.ceaseT
 GET         /ceasetrading/trade/change/:journeyId             controllers.ceaseTrading.TradeController.onPageLoad(journeyId: String, mode: Mode = CheckMode)
 POST        /ceasetrading/trade/change/:journeyId             controllers.ceaseTrading.TradeController.onSubmit(journeyId: String, mode: Mode = CheckMode)
 
+
+GET         /ceasetrading/contact-details/:journeyId           controllers.ceaseTrading.ContactDetailsController.onPageLoad(journeyId: String, mode: Mode = NormalMode)
+POST        /ceasetrading/contact-details/:journeyId            controllers.ceaseTrading.ContactDetailsController.onSubmit(journeyId: String, mode: Mode = NormalMode)
+GET         /ceasetrading/contact-details/change/:journeyId     controllers.ceaseTrading.ContactDetailsController.onPageLoad(journeyId: String, mode: Mode = CheckMode)
+POST        /ceasetrading/contact-details/change/:journeyId     controllers.ceaseTrading.ContactDetailsController.onSubmit(journeyId: String, mode: Mode = CheckMode)

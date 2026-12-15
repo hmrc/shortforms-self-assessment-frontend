@@ -14,24 +14,15 @@
  * limitations under the License.
  */
 
-package models.cwf1
+package pages.ceaseTrading
 
-import base.SpecBase
-import play.api.libs.json.Json
+import models.ContactDetails
+import pages.QuestionPage
+import play.api.libs.json.JsPath
 
-class ContactDetailsSpec extends SpecBase {
+case object ContactDetailsPage extends QuestionPage[ContactDetails] {
 
-  "ContactDetails" - {
-    val contactDetails: ContactDetails = ContactDetails(emailAddress = "example@test.com", phoneNumber = "07878787878")
+  override def path: JsPath = JsPath \ toString
 
-    "must round-trip through JSON" in {
-      Json.toJson(contactDetails).as[ContactDetails] mustEqual contactDetails
-    }
-
-    "must serialise with email and phone number keys" in {
-      Json.toJson(contactDetails) mustEqual
-        Json.obj("emailAddress" -> "example@test.com", "phoneNumber" -> "07878787878")
-    }
-  }
-
+  override def toString: String = "contactDetails"
 }
