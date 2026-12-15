@@ -23,7 +23,7 @@ import models.cwf1.AgentDetails
 import org.scalatest.EitherValues
 import org.scalatest.prop.TableDrivenPropertyChecks
 import pages.cwf1.*
-import pages.{EnterNiNumberPage, Page}
+import pages.{EnterNiNumberPage, EnterUTRPage, Page}
 import play.api.i18n.Messages
 import play.api.test.Helpers.stubMessages
 
