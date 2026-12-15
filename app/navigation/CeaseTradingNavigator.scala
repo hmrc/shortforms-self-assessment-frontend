@@ -73,6 +73,10 @@ class CeaseTradingNavigator @Inject() () extends Navigator {
       ua =>
         controllers.ceaseTrading.routes.TradeController
           .onPageLoad(ua.id, NormalMode) // TODO: Change this to ni number page once its built
+    case ContactDetailsPage         =>
+      ua =>
+        controllers.ceaseTrading.routes.ContactDetailsController
+          .onPageLoad(ua.id, NormalMode) // TODO: change to CYA page once its built
     case _                          =>
       _ => controllers.ceaseTrading.routes.StartController.onPageLoad()
   }

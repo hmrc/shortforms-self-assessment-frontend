@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-package models.cwf1
+package models
 
 import play.api.libs.json.*
 

@@ -17,7 +17,7 @@
 package forms.sa1
 
 import forms.mappings.Mappings
-import models.sa1.ContactDetails
+import models.ContactDetails
 import play.api.data.Form
 import play.api.data.Forms.*
 import play.api.data.validation.Constraint

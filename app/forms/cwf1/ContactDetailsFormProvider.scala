@@ -17,7 +17,7 @@
 package forms.cwf1
 
 import forms.mappings.Mappings
-import models.cwf1.ContactDetails
+import models.ContactDetails
 import play.api.data.Form
 import play.api.data.Forms.*
 

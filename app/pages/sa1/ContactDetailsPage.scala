@@ -16,7 +16,7 @@
 
 package pages.sa1
 
-import models.sa1.ContactDetails
+import models.ContactDetails
 import pages.QuestionPage
 import play.api.libs.json.JsPath
 

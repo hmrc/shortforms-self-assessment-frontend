@@ -864,6 +864,21 @@ ceaseTrading.whyStopSelfEmployment.checkYourAnswersLabel = Why are you stopping 
 ceaseTrading.whyStopSelfEmployment.error.required = Select the reason why you are stopping self-employment
 ceaseTrading.whyStopSelfEmployment.change.hidden = Why are you stopping self-employment?
 
+ceaseTrading.contactDetails.title = What are your contact details?
+ceaseTrading.contactDetails.heading = What are your contact details?
+ceaseTrading.contactDetails.emailAddress = Email address
+ceaseTrading.contactDetails.phoneNumber = Phone number
+ceaseTrading.contactDetails.error.emailAddress.required = Enter your email address
+ceaseTrading.contactDetails.error.phoneNumber.required = Enter your phone number
+ceaseTrading.contactDetails.error.emailAddress.length = The email address must be 129 characters or less
+ceaseTrading.contactDetails.error.phoneNumber.length = The phone number must be 40 characters or less
+ceaseTrading.contactDetails.emailAddress.checkYourAnswersLabel = Email address
+ceaseTrading.contactDetails.emailAddress.change.hidden = Email address
+ceaseTrading.contactDetails.phoneNumber.checkYourAnswersLabel = Phone number
+ceaseTrading.contactDetails.phoneNumber.change.hidden = Phone number
+ceaseTrading.contactDetails.phoneNumber.hint = This can be a home, work or mobile telephone number
+ceaseTrading.contactDetails.error.emailAddress.invalid = The email address must only include letters, numbers, dots, hyphens or underscores, with one @ symbol in the middle, like name@example.com
+ceaseTrading.contactDetails.error.phoneNumber.invalid = The phone number must only include numbers, spaces and the special characters ( ) + and -
 
 ceaseTrading.trade.title = What is your trade?
 ceaseTrading.trade.heading = What is your trade?

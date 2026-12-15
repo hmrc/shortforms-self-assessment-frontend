@@ -21,6 +21,7 @@ import models.sa1.*
 import models.{JourneyType, UserAnswers}
 import pages.AddressPage
 import pages.sa1.*
+import models.ContactDetails
 
 import java.time.LocalDate
 

@@ -133,6 +133,15 @@ class CeaseTradingNavigatorSpec extends SpecBase {
               .onPageLoad(userAnswersId, NormalMode) // TODO: change it to ni number page once its built
         }
       }
+
+      "when ContactDetails page" - {
+
+        "must go to ContactDetails page" in {
+          navigator.nextPage(ContactDetailsPage, NormalMode, emptyUserAnswers) mustBe
+            controllers.ceaseTrading.routes.ContactDetailsController
+              .onPageLoad(userAnswersId, NormalMode) // TODO: change to CYA page once its built
+        }
+      }
     }
 
     "in Check mode" - {

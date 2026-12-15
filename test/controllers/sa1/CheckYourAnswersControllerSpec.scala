@@ -19,7 +19,8 @@ package controllers.sa1
 import base.SpecBase
 import controllers.MockAppControllerComponents
 import models.address.{AddressDetails, ConfirmedAddress, Country}
-import models.sa1.{ContactDetails, Name, PreviousName, WhyTaxReturn}
+import models.sa1.{Name, PreviousName, WhyTaxReturn}
+import models.ContactDetails
 import models.{CheckMode, UserAnswers}
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.any

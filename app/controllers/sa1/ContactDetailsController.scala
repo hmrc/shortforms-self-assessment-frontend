@@ -19,7 +19,7 @@ package controllers.sa1
 import controllers.{AppController, AppControllerComponents}
 import forms.sa1.ContactDetailsFormProvider
 import models.Mode
-import models.sa1.ContactDetails
+import models.ContactDetails
 import navigation.Sa1Navigator
 import pages.sa1.ContactDetailsPage
 import play.api.data.Form

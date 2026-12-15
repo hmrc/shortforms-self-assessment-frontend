@@ -16,7 +16,7 @@
 
 package pages.cwf1
 
-import models.cwf1.ContactDetails
+import models.ContactDetails
 import pages.QuestionPage
 import play.api.libs.json.JsPath
 

@@ -14,13 +14,24 @@
  * limitations under the License.
  */
 
-package models.sa1
+package models
 
-import play.api.libs.json.*
+import base.SpecBase
+import play.api.libs.json.Json
 
-case class ContactDetails(emailAddress: String, phoneNumber: String)
+class ContactDetailsSpec extends SpecBase {
 
-object ContactDetails {
+  "ContactDetails" - {
+    val contactDetails: ContactDetails = ContactDetails(emailAddress = "example@test.com", phoneNumber = "07878787878")
 
-  implicit val format: OFormat[ContactDetails] = Json.format
+    "must round-trip through JSON" in {
+      Json.toJson(contactDetails).as[ContactDetails] mustEqual contactDetails
+    }
+
+    "must serialise with email and phone number keys" in {
+      Json.toJson(contactDetails) mustEqual
+        Json.obj("emailAddress" -> "example@test.com", "phoneNumber" -> "07878787878")
+    }
+  }
+
 }

@@ -19,7 +19,7 @@ package views.cwf1
 import base.SpecBase
 import forms.cwf1.ContactDetailsFormProvider
 import models.NormalMode
-import models.cwf1.ContactDetails
+import models.ContactDetails
 import org.jsoup.Jsoup
 import org.scalatestplus.play.guice.GuiceOneAppPerSuite
 import play.api.test.FakeRequest
