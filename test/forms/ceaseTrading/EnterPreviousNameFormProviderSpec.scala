@@ -25,8 +25,8 @@ class EnterPreviousNameFormProviderSpec extends StringFieldBehaviours {
 
   private val maxLength = 100
 
-  private val requiredError    = "ceaseTrading.enterPreviousName.error.required"
-  private val lengthError      = "ceaseTrading.enterPreviousName.error.length"
+  private val requiredError = "ceaseTrading.enterPreviousName.error.required"
+  private val lengthError   = "ceaseTrading.enterPreviousName.error.length"
 
   private val validData: Map[String, String] = Map(
     "value" -> "John Doe"
