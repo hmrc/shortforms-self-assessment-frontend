@@ -23,6 +23,8 @@ import models.ceaseTrading.Name
 import pages.*
 import pages.ceaseTrading.*
 
+import java.time.LocalDate
+
 class CeaseTradingNavigatorSpec extends SpecBase {
 
   val navigator                   = new CeaseTradingNavigator
@@ -192,6 +194,37 @@ class CeaseTradingNavigatorSpec extends SpecBase {
                 userAnswersId,
                 NormalMode
               )
+        }
+      }
+
+      "when did you move to your address" - {
+        "must go to previous address page when the move date is within 3 years" in {
+          val userAnswers = emptyUserAnswers
+            .set(MoveAddressPage, LocalDate.now().minusYears(1))
+            .success
+            .value
+
+          navigator.nextPage(MoveAddressPage, NormalMode, userAnswers) mustBe
+            controllers.ceaseTrading.routes.MoveAddressController
+              .onPageLoad(userAnswers.id, NormalMode) // TODO previous address page
+        }
+
+        "must go to contact details page when the move date is more than 3 years ago" in {
+          val userAnswers = emptyUserAnswers
+            .set(MoveAddressPage, LocalDate.now().minusYears(4))
+            .success
+            .value
+
+          navigator.nextPage(MoveAddressPage, NormalMode, userAnswers) mustBe
+            controllers.ceaseTrading.routes.MoveAddressController
+              .onPageLoad(userAnswers.id, NormalMode) // TODO contact details page
+        }
+
+        "must go to StartController when MoveAddressPage is empty" in {
+          val userAnswers = emptyUserAnswers
+
+          navigator.nextPage(MoveAddressPage, NormalMode, userAnswers) mustBe
+            controllers.ceaseTrading.routes.StartController.onPageLoad()
         }
       }
     }

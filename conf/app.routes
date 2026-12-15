@@ -321,3 +321,8 @@ GET         /ceasetrading/enter-previous-name/:journeyId                  contro
 POST        /ceasetrading/enter-previous-name/:journeyId                  controllers.ceaseTrading.EnterPreviousNameController.onSubmit(journeyId: String, mode: Mode = NormalMode)
 GET         /ceasetrading/enter-previous-name/change/:journeyId           controllers.ceaseTrading.EnterPreviousNameController.onPageLoad(journeyId: String, mode: Mode = CheckMode)
 POST        /ceasetrading/enter-previous-name/change/:journeyId           controllers.ceaseTrading.EnterPreviousNameController.onSubmit(journeyId: String, mode: Mode = CheckMode)
+
+GET         /ceasetrading/move-address/:journeyId                    controllers.ceaseTrading.MoveAddressController.onPageLoad(journeyId: String, mode: Mode = NormalMode)
+POST        /ceasetrading/move-address/:journeyId                    controllers.ceaseTrading.MoveAddressController.onSubmit(journeyId: String, mode: Mode = NormalMode)
+GET         /ceasetrading/move-address/change/:journeyId             controllers.ceaseTrading.MoveAddressController.onPageLoad(journeyId: String, mode: Mode = CheckMode)
+POST        /ceasetrading/move-address/change/:journeyId             controllers.ceaseTrading.MoveAddressController.onSubmit(journeyId: String, mode: Mode = CheckMode)

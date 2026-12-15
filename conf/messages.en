@@ -900,6 +900,17 @@ ceaseTrading.trade.error.required = Enter your trade
 ceaseTrading.trade.error.length = Your trade must be 100 characters or less
 ceaseTrading.trade.change.hidden = What is your trade?
 
+ceaseTrading.moveAddress.title = When did you move to your home address?
+ceaseTrading.moveAddress.heading = When did you move to your home address?
+ceaseTrading.moveAddress.checkYourAnswersLabel = When did you move to your home address?
+ceaseTrading.moveAddress.change.hidden = When did you move to your home address?
+ceaseTrading.moveAddress.hint = For example, 19 3 2002
+ceaseTrading.moveAddress.date.error.required = Enter the date you moved to your address
+ceaseTrading.moveAddress.date.error.invalid = Date of move must be a real date
+ceaseTrading.moveAddress.date.error.requiredOne = Date of move must include a {0}
+ceaseTrading.moveAddress.date.error.requiredTwo = Date of move must include a {0} and a {1}
+ceaseTrading.moveAddress.date.error.mustBeOnOrAfter = Date of move must be on or after {0}
+
 ceaseTrading.agentAddress.countryPicker.title = What is the country or territory of the agent’s address?
 ceaseTrading.agentAddress.lookup.title = Search for the agent’s address
 ceaseTrading.agentAddress.edit.title = What is the agent’s address?
