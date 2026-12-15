@@ -20,6 +20,7 @@ import com.google.inject.{Inject, Singleton}
 import connectors.IFormSubmissionConnector
 import models.cwf1.Declaration
 import models.cwf1.submission.CWF1Submission
+import models.errors.IFormsSubmissionException.IncompleteAnswersException
 import models.{IFormAcknowledgement, IFormSubmissionError, UserAnswers}
 import play.api.Logging
 import services.IFormsPayloadBuilder
@@ -28,9 +29,10 @@ import uk.gov.hmrc.http.HeaderCarrier
 
 import java.time.{Clock, ZoneId}
 import scala.concurrent.{ExecutionContext, Future}
+import scala.util.{Failure, Success}
 
 @Singleton
-class CWF1SubmissionService @Inject()(
+class CWF1SubmissionService @Inject() (
   clock: Clock,
   builder: IFormsPayloadBuilder,
   connector: IFormSubmissionConnector
@@ -40,28 +42,27 @@ class CWF1SubmissionService @Inject()(
   private val zone = ZoneId.systemDefault()
 
   def submit(credId: String, affinityGroup: AffinityGroup, userAnswers: UserAnswers, declaration: Declaration)(using
-                                                                                                               hc: HeaderCarrier
+    hc: HeaderCarrier
   ): Future[Either[IFormSubmissionError, IFormAcknowledgement]] =
     val payloadBuildResult = for
       submission <- CWF1Submission
                       .get(userAnswers, declaration.fullName, declaration.capacity)
-                      .left
-                      .map(err => s"Incomplete user answers - $err")
+                      .fold(
+                        error => Failure(IncompleteAnswersException(userAnswers.id, userAnswers.journeyType, error)),
+                        submission => Success(submission)
+                      )
       today       = clock.instant().atZone(zone).toLocalDate
       dataItems   = submission.toIFormsDataItems(today)
-      sessionId  <- hc.sessionId.toRight("Request has no session ID")
-      xml        <- builder
-                      .build(userAnswers.journeyType.toString, sessionId.value, credId, affinityGroup, dataItems)
-                      .toEither
-                      .left
-                      .map(_.getMessage)
+      sessionId  <- hc.sessionId
+                      .map(sessionId => Success(sessionId.value))
+                      .getOrElse(Failure(new IllegalStateException("Request has no session ID")))
+      xml        <- builder.build(userAnswers.journeyType.toString, sessionId, credId, affinityGroup, dataItems)
     yield xml
 
-    payloadBuildResult.fold(
-      error =>
-        logger.error(s"Failed to build IForms payload: $error")
-        Future.failed(new IllegalStateException(error))
-      ,
-      payload => connector.submit(payload)
-    )
+    Future
+      .fromTry(payloadBuildResult)
+      .flatMap(connector.submit)
+      .andThen { case Failure(ex) =>
+        logger.error("Failed to submit CWF1ST to IForms", ex)
+      }
 }

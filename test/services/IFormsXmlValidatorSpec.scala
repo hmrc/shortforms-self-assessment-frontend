@@ -17,6 +17,7 @@
 package services
 
 import base.SpecBase
+import models.errors.IFormsSubmissionException.PayloadValidationException
 
 import javax.xml.parsers.DocumentBuilderFactory
 
@@ -26,13 +27,13 @@ class IFormsXmlValidatorSpec extends SpecBase {
 
   "validator must" - {
 
-    "reject a ShortForm document that does not match the XSD" in {
+    "failed with PayloadValidation exception when Shortform Document does not match the XSD" in {
       val factory = DocumentBuilderFactory.newInstance()
       factory.setNamespaceAware(true)
       val doc     = factory.newDocumentBuilder().newDocument()
       doc.appendChild(doc.createElementNS("http://www.hmrc.gov.uk/iforms-channel/shortform/1", "ShortForm"))
 
-      assert(validatorUnderTest.validate(doc).isFailure)
+      validatorUnderTest.validate(doc).failure.exception mustBe a[PayloadValidationException]
     }
   }
 }

@@ -22,6 +22,7 @@ import connectors.IFormSubmissionConnector
 import models.IFormAcknowledgement
 import models.JourneyType.CWF1ST
 import models.cwf1.{Declaration, SampleCwf1Data}
+import models.errors.IFormsSubmissionException.IncompleteAnswersException
 import org.scalatest.LoneElement
 import org.scalatestplus.mockito.MockitoSugar
 import pages.cwf1.AreYouAnAgentPage
@@ -35,7 +36,12 @@ import uk.gov.hmrc.play.bootstrap.tools.LogCapturing
 import scala.concurrent.Future
 import scala.util.{Failure, Success}
 
-class CWF1SubmissionServiceSpec extends SpecBase with MockitoSugar with SampleCwf1Data with LogCapturing with LoneElement {
+class CWF1SubmissionServiceSpec
+    extends SpecBase
+    with MockitoSugar
+    with SampleCwf1Data
+    with LogCapturing
+    with LoneElement {
   import org.mockito.ArgumentMatchers.{any, eq as eqTo}
   import org.mockito.Mockito.{verify, when}
 
@@ -49,7 +55,7 @@ class CWF1SubmissionServiceSpec extends SpecBase with MockitoSugar with SampleCw
 
   "service must" - {
 
-    "fail with illegal state exception and log error when" - {
+    "fail with incomplete answers exception and log error when" - {
 
       "user answers are incomplete" in new Setup {
         withCaptureOfLoggingFrom(logger) { logs =>
@@ -58,12 +64,11 @@ class CWF1SubmissionServiceSpec extends SpecBase with MockitoSugar with SampleCw
           val declaration = Declaration("Sherlock Holmes", "Business Owner")
           val result      = serviceUnderTest.submit(testUserId, Individual, emptyUserAnswers, declaration)
 
-          result.failed.futureValue mustBe an[IllegalStateException]
-          result.failed.futureValue.getMessage must include("user answers")
+          result.failed.futureValue mustBe an[IncompleteAnswersException]
 
           val log = logs.loneElement
           log.getLevel mustBe Level.ERROR
-          log.getMessage must include("Failed to build IForms payload")
+          log.getMessage must startWith("Failed to submit CWF1ST to IForms")
         }
       }
 
@@ -72,14 +77,17 @@ class CWF1SubmissionServiceSpec extends SpecBase with MockitoSugar with SampleCw
           given HeaderCarrier = HeaderCarrier(sessionId = None)
 
           val declaration = Declaration("Jane Marple", "Business Owner")
-          val result      = serviceUnderTest.submit(testUserId, Individual, completeUserAnswers, declaration)
+          val result      = serviceUnderTest
+            .submit(testUserId, Individual, completeUserAnswers, declaration)
+            .failed
+            .futureValue
 
-          result.failed.futureValue mustBe an[IllegalStateException]
-          result.failed.futureValue.getMessage must include("session ID")
+          result mustBe an[IllegalStateException]
+          result.getMessage must include("session ID")
 
           val log = logs.loneElement
           log.getLevel mustBe Level.ERROR
-          log.getMessage must include("Failed to build IForms payload")
+          log.getMessage must startWith("Failed to submit CWF1ST to IForms")
         }
       }
 
@@ -94,15 +102,15 @@ class CWF1SubmissionServiceSpec extends SpecBase with MockitoSugar with SampleCw
           val declaration = Declaration("Jane Marple", "Business Owner")
           val result      = serviceUnderTest.submit(testUserId, Individual, completeUserAnswers, declaration)
 
-          result.failed.futureValue mustBe an[IllegalStateException]
-          result.failed.futureValue.getMessage must include("Document did not match schema")
+          result.failed.futureValue mustBe a[RuntimeException]
+          result.failed.futureValue.getMessage mustBe "Document did not match schema"
 
           verify(builder)
             .build(eqTo("CWF1ST"), eqTo("session-id-123"), eqTo(completeUserAnswers.userId), eqTo(Individual), any)
 
           val log = logs.loneElement
           log.getLevel mustBe Level.ERROR
-          log.getMessage must include("Failed to build IForms payload")
+          log.getMessage must startWith("Failed to submit CWF1ST to IForms")
         }
       }
     }

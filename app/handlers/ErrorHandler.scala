@@ -16,11 +16,12 @@
 
 package handlers
 
+import models.errors.IFormsSubmissionException.{IncompleteAnswersException, PayloadValidationException}
 import play.api.i18n.{I18nSupport, MessagesApi}
-import play.api.mvc.RequestHeader
+import play.api.mvc.{RequestHeader, Result, Results}
 import play.twirl.api.Html
 import uk.gov.hmrc.play.bootstrap.frontend.http.FrontendErrorHandler
-import views.html.{ErrorTemplate, JourneyRecoveryStartAgainView, PageNotFoundView}
+import views.html.*
 
 import javax.inject.{Inject, Singleton}
 import scala.concurrent.{ExecutionContext, Future}
@@ -30,10 +31,26 @@ class ErrorHandler @Inject() (
   val messagesApi: MessagesApi,
   view: ErrorTemplate,
   pageNotFoundView: PageNotFoundView,
-  startAgainView: JourneyRecoveryStartAgainView
+  startAgainView: JourneyRecoveryStartAgainView,
+  missingInformationView: MissingInformationView,
+  systemErrorView: SystemErrorView
 )(override implicit val ec: ExecutionContext)
     extends FrontendErrorHandler
+    with Results
     with I18nSupport {
+
+  override def onServerError(request: RequestHeader, exception: Throwable): Future[Result] = {
+    given RequestHeader = request
+    exception match
+
+      case IncompleteAnswersException(journeyId, journeyType, _) =>
+        Future.successful(InternalServerError(missingInformationView(journeyId)))
+
+      case PayloadValidationException(ex) =>
+        Future.successful(InternalServerError(systemErrorView(None)))
+
+      case _ => super.onServerError(request, exception)
+  }
 
   override def standardErrorTemplate(pageTitle: String, heading: String, message: String)(implicit
     rh: RequestHeader

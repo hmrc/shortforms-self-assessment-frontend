@@ -17,6 +17,7 @@
 package services
 
 import com.google.inject.{Inject, Singleton}
+import models.errors.IFormsSubmissionException.PayloadValidationException
 import org.w3c.dom.Document
 import org.xml.sax.{ErrorHandler, SAXParseException}
 
@@ -32,8 +33,8 @@ class IFormsXmlValidator @Inject() {
 
   private val errorHandler = new ErrorHandler {
     def warning(e: SAXParseException): Unit    = ()
-    def error(e: SAXParseException): Unit      = throw e
-    def fatalError(e: SAXParseException): Unit = throw e
+    def error(e: SAXParseException): Unit      = throw PayloadValidationException(e)
+    def fatalError(e: SAXParseException): Unit = throw PayloadValidationException(e)
   }
 
   private val validator = schemaFactory
@@ -41,5 +42,6 @@ class IFormsXmlValidator @Inject() {
     .newValidator()
   validator.setErrorHandler(errorHandler)
 
+  /** @throws PayloadValidationException on schema mismatch */
   def validate(shortForm: Document): Try[Unit] = Try(validator.validate(new DOMSource(shortForm)))
 }

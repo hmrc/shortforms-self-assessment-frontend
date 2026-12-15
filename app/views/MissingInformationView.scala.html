@@ -22,7 +22,7 @@
         p: Paragraph
 )
 
-@(journeyId: String)(implicit request: Request[_], messages: Messages)
+@(journeyId: String)(implicit request: RequestHeader, messages: Messages)
 
 @layout(
     pageTitle = titleNoForm(title = messages("cwf1.missingInformation.title"), serviceName = messages("service.cwf1.name"))
