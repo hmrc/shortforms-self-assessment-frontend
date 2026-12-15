@@ -25,20 +25,18 @@ import javax.inject.Inject
 
 class AgentDetailsFormProvider @Inject() extends Mappings {
 
-  private val regexFullName = "^[A-Za-z0-9-' ]+$"
+  private val regexFullName  = "^(.){1,100}$"
+  private val regexClientRef = "^(.){1,50}$"
 
   def apply(): Form[AgentDetails] = Form(
     mapping(
       "fullName"        -> text("ceaseTrading.agentDetails.error.fullName.required")
         .verifying(
-          firstError(
-            regexp(regexFullName, "ceaseTrading.agentDetails.error.fullName.invalid"),
-            maxLength(100, "ceaseTrading.agentDetails.error.fullName.length")
-          )
+          regexp(regexFullName, "ceaseTrading.agentDetails.error.fullName.invalid")
         ),
       "clientReference" -> optional(
         formText
-          .verifying(maxLength(50, "ceaseTrading.agentDetails.error.clientReference.length"))
+          .verifying(regexp(regexClientRef, "ceaseTrading.agentDetails.error.clientReference.invalid"))
       )
     )(AgentDetails.apply)(x => Some((x.fullName, x.clientReference)))
   )
