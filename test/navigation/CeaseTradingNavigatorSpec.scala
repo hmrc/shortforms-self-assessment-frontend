@@ -125,6 +125,14 @@ class CeaseTradingNavigatorSpec extends SpecBase {
               .onPageLoad(userAnswersId, NormalMode)
         }
       }
+
+      "when Trade page" - {
+        "must go to Trade page" in {
+          navigator.nextPage(TradePage, NormalMode, emptyUserAnswers) mustBe
+            controllers.ceaseTrading.routes.TradeController
+              .onPageLoad(userAnswersId, NormalMode) // TODO: change it to ni number page once its built
+        }
+      }
     }
 
     "in Check mode" - {
