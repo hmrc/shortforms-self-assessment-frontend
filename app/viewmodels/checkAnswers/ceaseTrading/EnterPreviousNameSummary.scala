@@ -19,7 +19,6 @@ package viewmodels.checkAnswers.ceaseTrading
 import models.{CheckMode, UserAnswers}
 import pages.ceaseTrading.EnterPreviousNamePage
 import play.api.i18n.Messages
-import play.twirl.api.HtmlFormat
 import uk.gov.hmrc.govukfrontend.views.Aliases.Text
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryListRow
 import viewmodels.govuk.summarylist.*
