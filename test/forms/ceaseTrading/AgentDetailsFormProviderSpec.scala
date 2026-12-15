@@ -27,7 +27,6 @@ class AgentDetailsFormProviderSpec extends StringFieldBehaviours {
 
     val fieldName   = "fullName"
     val requiredKey = "ceaseTrading.agentDetails.error.fullName.required"
-    val lengthKey   = "ceaseTrading.agentDetails.error.fullName.length"
     val invalidKey  = "ceaseTrading.agentDetails.error.fullName.invalid"
 
     "bind valid names" in {
@@ -59,7 +58,7 @@ class AgentDetailsFormProviderSpec extends StringFieldBehaviours {
       )
 
       result.errors must contain(
-        FormError("fullName", lengthKey, Seq(100))
+        FormError("fullName", invalidKey, Seq("^(.){1,100}$"))
       )
     }
 
@@ -68,30 +67,12 @@ class AgentDetailsFormProviderSpec extends StringFieldBehaviours {
       fieldName,
       requiredError = FormError(fieldName, requiredKey)
     )
-
-    "must reject invalid name formats" in {
-      val invalidFullNames = Seq(
-        "Hello #world",
-        "Price: $50",
-        "A < B",
-        "File \\ path",
-        "José",
-        "\"Line1\\nLine2\""
-      )
-
-      invalidFullNames.foreach { invalidName =>
-        val result = form.bind(Map(fieldName -> invalidName))
-        result.errors must contain(
-          FormError(fieldName, invalidKey, Seq("^[A-Za-z0-9-' ]+$"))
-        )
-      }
-    }
   }
 
   ".clientReference" - {
 
     val fieldName = "clientReference"
-    val lengthKey = "ceaseTrading.agentDetails.error.clientReference.length"
+    val lengthKey = "ceaseTrading.agentDetails.error.clientReference.invalid"
     val maxLength = 50
 
     behave like fieldThatBindsValidData(
@@ -104,7 +85,7 @@ class AgentDetailsFormProviderSpec extends StringFieldBehaviours {
       form,
       fieldName,
       maxLength = maxLength,
-      lengthError = FormError(fieldName, lengthKey, Seq(maxLength))
+      lengthError = FormError(fieldName, lengthKey, Seq("^(.){1,50}$"))
     )
   }
 }
