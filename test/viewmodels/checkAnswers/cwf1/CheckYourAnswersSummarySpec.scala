@@ -18,16 +18,11 @@ package viewmodels.checkAnswers.cwf1
 
 import base.{Cwf1UserAnswersFixtures, SpecBase}
 import models.{CheckMode, UserAnswers}
-import models.address.{AddressDetails, ConfirmedAddress}
-import models.cwf1.AgentDetails
 import org.scalatest.EitherValues
 import org.scalatest.prop.TableDrivenPropertyChecks
 import pages.cwf1.*
-import pages.{EnterNiNumberPage, EnterUTRPage, Page}
 import play.api.i18n.Messages
 import play.api.test.Helpers.stubMessages
-
-import java.time.LocalDate
 
 class CheckYourAnswersSummarySpec extends SpecBase with TableDrivenPropertyChecks with EitherValues {
 

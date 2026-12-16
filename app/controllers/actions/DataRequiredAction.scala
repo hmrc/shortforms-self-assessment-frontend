@@ -53,8 +53,7 @@ class DataRequiredActionImpl @Inject() (
             case Some(userAnswers) =>
               userAnswers.confirmation match {
                 case Some(confirmation) =>
-                  val service = ServiceProps.apply(using request)
-                  Future.successful(Left(Gone(resubmissionErrorView(service.landingPage))))
+                  Future.successful(Left(Gone(resubmissionErrorView(ServiceProps.get.landingPage))))
                 case None               =>
                   Future.successful(Right(new DataRequest(request, userAnswers)))
               }

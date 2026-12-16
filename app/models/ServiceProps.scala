@@ -23,7 +23,7 @@ case class ServiceProps(name: String, landingPage: String)
 object ServiceProps {
   private val uriPattern = "/self-assessment-forms/([^/]+)\\S*".r
 
-  def apply(using rh: RequestHeader): ServiceProps =
+  def get(using rh: RequestHeader): ServiceProps =
     rh.uri match
       case uriPattern(form) => apply(s"service.$form.name", s"/self-assessment-forms/$form/start")
       case _                => apply("service.name", "gov.uk")

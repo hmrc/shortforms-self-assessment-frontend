@@ -55,6 +55,12 @@ notFound.title = Page not found
 notFound.heading = Page not found
 notFound.message = The page you are looking for could not be found.
 
+missingInformation.title = Some information is missing
+missingInformation.heading = Some information is missing
+missingInformation.p1 = There is missing information that you need to complete before you can continue.
+missingInformation.p2 = Make sure all the information is entered on the Check your answers page.
+missingInformation.link = Return to Check your answers page
+
 systemError.title = Sorry, there is a problem with the service
 systemError.heading = Sorry, there is a problem with the service
 systemError.beforeLink = Try again later or contact the
@@ -783,12 +789,6 @@ cwf1.checkYourAnswers.agentDetails = Agent details
 cwf1.checkYourAnswers.personalDetails = Personal details
 cwf1.checkYourAnswers.businessDetails = Business details
 cwf1.checkYourAnswers.businessActivity = Business activity
-
-cwf1.missingInformation.title = Some information is missing
-cwf1.missingInformation.heading = Some information is missing
-cwf1.missingInformation.p1 = There is missing information that you need to complete before you can continue.
-cwf1.missingInformation.p2 = Make sure all the information is entered on the Check your answers page.
-cwf1.missingInformation.link = Return to Check your answers page
 
 ceaseTrading.start.title = Stopping self-employment
 ceaseTrading.start.heading = Stopping self-employment

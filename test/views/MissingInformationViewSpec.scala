@@ -24,9 +24,10 @@ import views.html.MissingInformationView
 
 class MissingInformationViewSpec extends SpecBase with GuiceOneAppPerSuite {
 
-  private lazy val view = app.injector.instanceOf[MissingInformationView]
-  private val msgs      = messages(app)
-  private val doc       = Jsoup.parse(view(journeyId = "123")(FakeRequest(), msgs).body)
+  private lazy val view            = app.injector.instanceOf[MissingInformationView]
+  private val msgs                 = messages(app)
+  private val givenCheckAnswersUrl = "/cwf1/check-answers/journey-id-123"
+  private val doc                  = Jsoup.parse(view(givenCheckAnswersUrl)(FakeRequest(), msgs).body)
 
   "MissingInformationView" - {
 
@@ -47,7 +48,7 @@ class MissingInformationViewSpec extends SpecBase with GuiceOneAppPerSuite {
       val link = doc.select("#return-to-check-your-answers")
 
       link.text() mustBe "Return to Check your answers page"
-      link.attr("href") mustBe controllers.cwf1.routes.CheckYourAnswersController.onPageLoad("123").url
+      link.attr("href") mustBe givenCheckAnswersUrl
     }
 
     "render a back link" in {

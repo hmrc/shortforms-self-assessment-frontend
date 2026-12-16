@@ -61,7 +61,6 @@ object EnterPreviousLastNameSummary {
                 Seq(
                   action(
                     answers.id,
-                    previousName.isDefined,
                     "sa1.enterPreviousLastName.change.hidden",
                     "previous-last-name"
                   )
@@ -91,7 +90,6 @@ object EnterPreviousLastNameSummary {
                 Seq(
                   action(
                     answers.id,
-                    previousName.isDefined,
                     "sa1.enterPreviousLastName.date.change.hidden",
                     "previous-last-name-date"
                   )
@@ -105,7 +103,6 @@ object EnterPreviousLastNameSummary {
 
   private def action(
     journeyId: String,
-    isProvided: Boolean,
     hiddenTextKey: String,
     id: String
   )(implicit messages: Messages) =
