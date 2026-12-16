@@ -27,6 +27,7 @@ import play.api.libs.json.Writes
 import play.api.test.FakeRequest
 import queries.Settable
 
+import java.time.{Clock, Instant, ZoneId}
 import scala.concurrent.ExecutionContext
 
 trait SpecBase
@@ -38,6 +39,10 @@ trait SpecBase
     with IntegrationPatience {
 
   implicit val ec: ExecutionContext = ExecutionContext.global
+
+  val unixEpoch: Instant = Instant parse "1970-01-01T00:00:00Z"
+  val testZone: ZoneId   = ZoneId of "Europe/London"
+  val testClock: Clock   = Clock.fixed(unixEpoch, testZone)
 
   val userAnswersId: String = "test-journey-id"
   val testUserId: String    = "test-user-id"

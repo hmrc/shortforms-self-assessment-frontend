@@ -14,14 +14,20 @@
  * limitations under the License.
  */
 
-package pages.sa1
+package models.errors
 
-import pages.QuestionPage
-import play.api.libs.json.JsPath
+import models.JourneyType
 
-case object DeclarationPage extends QuestionPage[String] {
+import org.xml.sax.SAXParseException
 
-  override def path: JsPath = JsPath \ toString
+enum IFormsSubmissionException(msg: String) extends RuntimeException(msg) {
 
-  override def toString: String = "declaration"
+  case IncompleteAnswersException(journeyId: String, journeyType: JourneyType, msg: String)
+      extends IFormsSubmissionException(msg)
+
+  case MissingSessionIdException(journeyId: String, journeyType: JourneyType)
+      extends IFormsSubmissionException("Request has no session ID")
+
+  case PayloadValidationException(underlying: SAXParseException)
+      extends IFormsSubmissionException(underlying.getMessage)
 }

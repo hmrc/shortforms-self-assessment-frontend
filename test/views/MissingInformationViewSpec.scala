@@ -14,13 +14,13 @@
  * limitations under the License.
  */
 
-package views.cwf1
+package views
 
 import base.SpecBase
 import org.jsoup.Jsoup
 import org.scalatestplus.play.guice.GuiceOneAppPerSuite
 import play.api.test.FakeRequest
-import views.html.cwf1.MissingInformationView
+import views.html.MissingInformationView
 
 class MissingInformationViewSpec extends SpecBase with GuiceOneAppPerSuite {
 
