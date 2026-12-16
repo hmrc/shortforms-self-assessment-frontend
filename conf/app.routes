@@ -281,15 +281,15 @@ POST        /ceasetrading/name/:journeyId                                control
 GET         /ceasetrading/name/change/:journeyId                         controllers.ceaseTrading.NameController.onPageLoad(journeyId: String, mode: Mode = CheckMode)
 POST        /ceasetrading/name/change/:journeyId                         controllers.ceaseTrading.NameController.onSubmit(journeyId: String, mode: Mode = CheckMode)
 
-GET        /ceasetrading/ni-number/:journeyId                        controllers.ceaseTrading.EnterNiNumberController.onPageLoad(journeyId: String, mode: Mode = NormalMode)
-POST       /ceasetrading/ni-number/:journeyId                        controllers.ceaseTrading.EnterNiNumberController.onSubmit(journeyId: String, mode: Mode = NormalMode)
-GET        /ceasetrading/ni-number/change/:journeyId                  controllers.ceaseTrading.EnterNiNumberController.onPageLoad(journeyId: String, mode: Mode = CheckMode)
-POST       /ceasetrading/ni-number/change/:journeyId                  controllers.ceaseTrading.EnterNiNumberController.onSubmit(journeyId: String, mode: Mode = CheckMode)
+GET         /ceasetrading/ni-number/:journeyId                        controllers.ceaseTrading.EnterNiNumberController.onPageLoad(journeyId: String, mode: Mode = NormalMode)
+POST        /ceasetrading/ni-number/:journeyId                        controllers.ceaseTrading.EnterNiNumberController.onSubmit(journeyId: String, mode: Mode = NormalMode)
+GET         /ceasetrading/ni-number/change/:journeyId                  controllers.ceaseTrading.EnterNiNumberController.onPageLoad(journeyId: String, mode: Mode = CheckMode)
+POST        /ceasetrading/ni-number/change/:journeyId                  controllers.ceaseTrading.EnterNiNumberController.onSubmit(journeyId: String, mode: Mode = CheckMode)
 
-GET        /ceasetrading/agents-details/:journeyId                        controllers.ceaseTrading.AgentDetailsController.onPageLoad(journeyId: String, mode: Mode = NormalMode)
-POST       /ceasetrading/agents-details/:journeyId                        controllers.ceaseTrading.AgentDetailsController.onSubmit(journeyId: String, mode: Mode = NormalMode)
-GET        /ceasetrading/agents-details/change/:journeyId                  controllers.ceaseTrading.AgentDetailsController.onPageLoad(journeyId: String, mode: Mode = CheckMode)
-POST       /ceasetrading/agents-details/change/:journeyId                  controllers.ceaseTrading.AgentDetailsController.onSubmit(journeyId: String, mode: Mode = CheckMode)
+GET         /ceasetrading/agents-details/:journeyId                        controllers.ceaseTrading.AgentDetailsController.onPageLoad(journeyId: String, mode: Mode = NormalMode)
+POST        /ceasetrading/agents-details/:journeyId                        controllers.ceaseTrading.AgentDetailsController.onSubmit(journeyId: String, mode: Mode = NormalMode)
+GET         /ceasetrading/agents-details/change/:journeyId                  controllers.ceaseTrading.AgentDetailsController.onPageLoad(journeyId: String, mode: Mode = CheckMode)
+POST        /ceasetrading/agents-details/change/:journeyId                  controllers.ceaseTrading.AgentDetailsController.onSubmit(journeyId: String, mode: Mode = CheckMode)
 
 GET         /ceasetrading/why-stop-self-employment/:journeyId           controllers.ceaseTrading.WhyStopSelfEmploymentController.onPageLoad(journeyId: String, mode: Mode = NormalMode)
 POST        /ceasetrading/why-stop-self-employment/:journeyId            controllers.ceaseTrading.WhyStopSelfEmploymentController.onSubmit(journeyId: String, mode: Mode = NormalMode)
@@ -301,10 +301,10 @@ POST        /ceasetrading/trade/:journeyId                    controllers.ceaseT
 GET         /ceasetrading/trade/change/:journeyId             controllers.ceaseTrading.TradeController.onPageLoad(journeyId: String, mode: Mode = CheckMode)
 POST        /ceasetrading/trade/change/:journeyId             controllers.ceaseTrading.TradeController.onSubmit(journeyId: String, mode: Mode = CheckMode)
 
-GET        /ceasetrading/unique-taxpayer-reference/:journeyId                        controllers.ceaseTrading.EnterUTRController.onPageLoad(journeyId: String, mode: Mode = NormalMode)
-POST       /ceasetrading/unique-taxpayer-reference/:journeyId                        controllers.ceaseTrading.EnterUTRController.onSubmit(journeyId: String, mode: Mode = NormalMode)
-GET        /ceasetrading/unique-taxpayer-reference/change/:journeyId                  controllers.ceaseTrading.EnterUTRController.onPageLoad(journeyId: String, mode: Mode = CheckMode)
-POST       /ceasetrading/unique-taxpayer-reference/change/:journeyId                 controllers.ceaseTrading.EnterUTRController.onSubmit(journeyId: String, mode: Mode = CheckMode)
+GET         /ceasetrading/unique-taxpayer-reference/:journeyId                        controllers.ceaseTrading.EnterUTRController.onPageLoad(journeyId: String, mode: Mode = NormalMode)
+POST        /ceasetrading/unique-taxpayer-reference/:journeyId                        controllers.ceaseTrading.EnterUTRController.onSubmit(journeyId: String, mode: Mode = NormalMode)
+GET         /ceasetrading/unique-taxpayer-reference/change/:journeyId                  controllers.ceaseTrading.EnterUTRController.onPageLoad(journeyId: String, mode: Mode = CheckMode)
+POST        /ceasetrading/unique-taxpayer-reference/change/:journeyId                 controllers.ceaseTrading.EnterUTRController.onSubmit(journeyId: String, mode: Mode = CheckMode)
 
 GET         /ceasetrading/contact-details/:journeyId           controllers.ceaseTrading.ContactDetailsController.onPageLoad(journeyId: String, mode: Mode = NormalMode)
 POST        /ceasetrading/contact-details/:journeyId            controllers.ceaseTrading.ContactDetailsController.onSubmit(journeyId: String, mode: Mode = NormalMode)
@@ -315,3 +315,6 @@ GET         /ceasetrading/address/:addressType/:journeyId                    con
 GET         /ceasetrading/address/:addressType/change/:journeyId             controllers.ceaseTrading.AddressLookupController.change(addressType: models.ceaseTrading.AddressType, journeyId: String)
 GET         /ceasetrading/address-callback/:addressType/:journeyId           controllers.ceaseTrading.AddressLookupController.callback(addressType: models.ceaseTrading.AddressType, journeyId: String, id: String ?= "")
 GET         /ceasetrading/address-callback/:addressType/change/:journeyId    controllers.ceaseTrading.AddressLookupController.callbackChange(addressType: models.ceaseTrading.AddressType, journeyId: String, id: String ?= "")
+
+GET         /ceasetrading/declaration/:journeyId                        controllers.ceaseTrading.DeclarationController.onPageLoad(journeyId: String)
+POST        /ceasetrading/declaration/:journeyId                        controllers.ceaseTrading.DeclarationController.onSubmit(journeyId: String)
