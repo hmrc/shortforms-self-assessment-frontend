@@ -21,7 +21,6 @@ import ch.qos.logback.classic.Level
 import config.AddressLookupConfiguration
 import connectors.AddressLookupConnector
 import controllers.MockAppControllerComponents
-import controllers.ceaseTrading.AddressLookupController
 import models.address.{AddressDetails, ConfirmedAddress, Country}
 import models.ceaseTrading.AddressType
 import models.{CheckMode, JourneyType, Mode, NormalMode, UserAnswers}
@@ -66,14 +65,16 @@ class AddressLookupControllerSpec extends SpecBase with LogCapturing {
           val actionName = if (changing) "change" else "start"
 
           s"$actionName must initialise ALF with the $addressType callback, wording and CeaseTrading landing page" in new Setup {
-            val result = startJourney(addressType, changing)
+            private val result = startJourney(addressType, changing)
 
             status(result) mustBe SEE_OTHER
             redirectLocation(result).value mustBe alfUrl
-            val callback =
+
+            private val callback =
               if (changing) routes.AddressLookupController.callbackChange(addressType, userAnswersId)
               else routes.AddressLookupController.callback(addressType, userAnswersId)
             callback.url must include(s"/$segment/")
+
             verify(mockConfiguration).apply(
               eqTo(callback),
               eqTo(routes.StartController.onPageLoad()),
@@ -96,12 +97,13 @@ class AddressLookupControllerSpec extends SpecBase with LogCapturing {
           val mode: Mode   = if (changing) CheckMode else NormalMode
 
           s"$callbackName must save only the $addressType address and continue in $mode" in new Setup {
-            val result = confirmAddress(addressType, changing)
+            private val result = confirmAddress(addressType, changing)
 
             status(result) mustBe SEE_OTHER
             redirectLocation(result).value mustBe nextPage.url
             verify(mockConnector).getAddress(eqTo("alf-id"))(any[HeaderCarrier])
-            val saved = capturedAnswers()
+
+            private val saved = capturedAnswers()
             saved.get(page).value mustBe confirmed
             addressTypes.map(_._2).filterNot(_ == page).foreach(other => saved.get(other) mustBe None)
             verify(mockNavigator).nextPage(eqTo(page), eqTo(mode), eqTo(saved))

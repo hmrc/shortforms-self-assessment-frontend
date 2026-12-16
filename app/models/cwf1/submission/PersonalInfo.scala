@@ -16,12 +16,10 @@
 
 package models.cwf1.submission
 
-import models.UserAnswers
 import models.address.AddressDetails
-import models.cwf1.ContactDetails
-import pages.EnterNiNumberPage
+import models.{ContactDetails, UserAnswers}
 import pages.cwf1.*
-import pages.sa1.MoveAddressPage
+import pages.{EnterNiNumberPage, EnterUTRPage}
 
 import java.time.LocalDate
 
