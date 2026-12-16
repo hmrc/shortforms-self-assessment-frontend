@@ -20,6 +20,7 @@ import models.address.AddressDetails
 import models.{ContactDetails, UserAnswers}
 import pages.cwf1.*
 import pages.{EnterNiNumberPage, EnterUTRPage}
+import utils.DateTimeFormats.forIFormsDataItem
 
 import java.time.LocalDate
 
@@ -42,9 +43,9 @@ final case class PersonalInfo(
     "name16" -> firstName,
     "name17" -> lastName
   ) ++ prevLastNameDataItems ++ Seq(
-    "dateOfBirth19" -> dateOfBirth.toString
+    "dateOfBirth19" -> dateOfBirth.format(forIFormsDataItem)
   ) ++ addressDataItems ++ Seq(
-    "dateCR8414"        -> dateMovedToAddress.toString,
+    "dateCR8414"        -> dateMovedToAddress.format(forIFormsDataItem),
     "telephoneNumber28" -> contactDetails.phoneNumber,
     "emailAddress29"    -> contactDetails.emailAddress
   ) ++ prevAddressDataItems ++

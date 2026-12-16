@@ -21,16 +21,27 @@ import models.address.AddressDetails
 import models.cwf1.BusinessActivities
 import pages.cwf1.*
 
+import java.time.LocalDate
+import utils.DateTimeFormats.forIFormsDataItem
+
 final case class BusinessInfo(
   name: Option[String],
+  typeOfWork: String,
+  startedOn: LocalDate,
   activities: Set[BusinessActivities],
   address: AddressDetails,
+  parentEntityName: Option[String],
   parentEntityAddress: Option[AddressDetails]
 ) {
   def toIFormsDataItems: Seq[(String, String)] =
-    name.map("" -> _).toSeq ++
+    name.map("name43" -> _).toSeq ++
+      Seq(
+        "text544" -> typeOfWork,
+        "date45"  -> startedOn.format(forIFormsDataItem)
+      ) ++
       activityDataItems ++
       addressDataItems ++
+      parentEntityName.map("name57" -> _).toSeq ++
       parentEntityAddressDataItems
 
   private def activityDataItems = {
@@ -65,10 +76,13 @@ object BusinessInfo {
   def get(ua: UserAnswers): Either[String, BusinessInfo] =
     for
       name                <- getName(ua)
+      typeOfWork          <- ua.getEither(SelfEmployedWorkPage)
+      startedOn           <- ua.getEither(SelfEmploymentStartDatePage)
       activities          <- ua.getEither(BusinessActivitiesPage)
       address             <- getAddress(ua)
+      parentEntityName    <- getParentEntityName(ua)
       parentEntityAddress <- getParentEntityAddress(ua)
-    yield apply(name, activities, address, parentEntityAddress)
+    yield apply(name, typeOfWork, startedOn, activities, address, parentEntityName, parentEntityAddress)
 
   private def getName(ua: UserAnswers) =
     ua
@@ -83,6 +97,13 @@ object BusinessInfo {
       .flatMap { areAddressesSame =>
         val addressPage = if areAddressesSame then HomeAddressPage else BusinessAddressPage
         ua.getEither(addressPage).map(_.address)
+      }
+
+  private def getParentEntityName(ua: UserAnswers) =
+    ua
+      .getEither(DoYouWorkForAnotherPersonOrFirmPage)
+      .flatMap { worksForAnotherEntity =>
+        if worksForAnotherEntity then ua.getEither(PersonOrFirmNamePage).map(Some.apply) else Right(None)
       }
 
   private def getParentEntityAddress(ua: UserAnswers) =

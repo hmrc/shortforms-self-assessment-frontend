@@ -20,6 +20,7 @@ import models.UserAnswers
 import models.address.AddressDetails
 import models.cwf1.AgentDetails
 import pages.cwf1.*
+import utils.DateTimeFormats.forIFormsDataItem
 
 import java.time.LocalDate
 
@@ -33,13 +34,14 @@ final case class CWF1Submission(
 ) {
   def toIFormsDataItems(date: LocalDate): Seq[(String, String)] =
     personalInfo.toIFormsDataItems ++
+      businessInfo.toIFormsDataItems ++
       agentDetailsDataItems ++
       agentAddressDataItems ++
       Seq(
         "name89"      -> submitterFullName,
         "text690"     -> submitterCapacity,
         "checkbox192" -> "true",
-        "date93"      -> date.toString
+        "date93"      -> date.format(forIFormsDataItem)
       )
 
   private def agentDetailsDataItems =
