@@ -17,12 +17,16 @@
 package services
 
 import base.SpecBase
+import models.errors.IFormsSubmissionException.PayloadValidationException
 import org.scalatest.LoneElement
 import org.scalatest.prop.TableDrivenPropertyChecks
 import org.scalatestplus.mockito.MockitoSugar
+import org.xml.sax.InputSource
 import uk.gov.hmrc.auth.core.AffinityGroup
 import uk.gov.hmrc.auth.core.AffinityGroup.{Agent, Individual, Organisation}
 
+import java.io.StringReader
+import javax.xml.parsers.DocumentBuilderFactory
 import scala.xml.{Node, XML}
 
 class IFormsPayloadBuilderSpec extends SpecBase with MockitoSugar with LoneElement with TableDrivenPropertyChecks {
@@ -33,6 +37,8 @@ class IFormsPayloadBuilderSpec extends SpecBase with MockitoSugar with LoneEleme
   when(mockValidator.validate(any)) thenReturn util.Success(())
 
   private val builderUnderTest = new IFormsPayloadBuilder(testClock, mockValidator)
+  private val realValidator    = new IFormsXmlValidator
+  private val realBuilder      = new IFormsPayloadBuilder(testClock, realValidator)
 
   private val userTypes = Table(
     "Given Affinity Group" -> "Expected User Type",
@@ -42,6 +48,30 @@ class IFormsPayloadBuilderSpec extends SpecBase with MockitoSugar with LoneEleme
   )
 
   "builder must" - {
+
+    "validate the complete envelope and produce XML that also validates after serialization" in {
+      val xml      = realBuilder.build("SA1", "session-abc", "12", Individual, Seq("name3" -> "Holmes")).success.value
+      val factory  = DocumentBuilderFactory.newInstance()
+      factory.setNamespaceAware(true)
+      val document = factory.newDocumentBuilder().parse(new InputSource(new StringReader(xml)))
+
+      realValidator.validate(document).isSuccess mustBe true
+    }
+
+    "reject invalid credential IDs in the envelope" in {
+      for (credentialId <- Seq("1", "123", "ab"))
+        realBuilder
+          .build("SA1", "session-abc", credentialId, Individual, Seq("name3" -> "Holmes"))
+          .failure
+          .exception mustBe a[PayloadValidationException]
+    }
+
+    "reject an invalid short-form body inside the envelope" in {
+      realBuilder
+        .build("SA1", "session-abc", "12", Individual, Seq.empty)
+        .failure
+        .exception mustBe a[PayloadValidationException]
+    }
 
     "must return an Envelope containing the submitter and session details" in {
       val xml = XML.loadString(

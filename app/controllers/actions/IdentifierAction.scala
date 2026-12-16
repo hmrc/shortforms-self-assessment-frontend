@@ -51,76 +51,83 @@ class AuthenticatedIdentifierAction @Inject() (
   ): Future[Result] = {
     given RequestHeader = request
 
-    authorised().retrieve(
-      Retrievals.affinityGroup and
-        Retrievals.confidenceLevel and
-        Retrievals.allEnrolments and
-        Retrievals.internalId and
-        Retrievals.nino and
-        Retrievals.credentials
-    ) {
+    authorised()
+      .retrieve(
+        Retrievals.affinityGroup and
+          Retrievals.confidenceLevel and
+          Retrievals.allEnrolments and
+          Retrievals.internalId and
+          Retrievals.nino and
+          Retrievals.credentials
+      ) {
 
-      case Some(affinityGroup) ~ confidenceLevel ~ enrolments ~ Some(internalId) ~ nino ~ Some(credentials) =>
-        val hasValidAgentEnrolment = config.agentEnrolments.exists(enrolmentName =>
-          enrolments
-            .getEnrolment(enrolmentName)
-            .exists(_.isActivated)
-        )
+        case Some(affinityGroup) ~ confidenceLevel ~ enrolments ~ Some(internalId) ~ nino ~ Some(credentials) =>
+          val hasValidAgentEnrolment = config.agentEnrolments.exists(enrolmentName =>
+            enrolments
+              .getEnrolment(enrolmentName)
+              .exists(_.isActivated)
+          )
 
-        (affinityGroup, hasValidAgentEnrolment, confidenceLevel.level) match {
-          case (AffinityGroup.Agent, true, _) =>
-            block(new IdentifierRequest(request, internalId, None, credentials.providerId, affinityGroup))
+          (affinityGroup, hasValidAgentEnrolment, confidenceLevel.level) match {
+            case (AffinityGroup.Agent, true, _) =>
+              Future.successful(new IdentifierRequest(request, internalId, None, credentials.providerId, affinityGroup))
 
-          case (AffinityGroup.Agent, false, _) =>
-            logger.info(
-              "[AuthenticatedIdentifierAction][invokeBlock] Insufficient Enrolments of Agent"
-            )
-            throw InsufficientEnrolments("The agent has no valid enrolments")
+            case (AffinityGroup.Agent, false, _) =>
+              logger.info(
+                "[AuthenticatedIdentifierAction][invokeBlock] Insufficient Enrolments of Agent"
+              )
+              throw InsufficientEnrolments("The agent has no valid enrolments")
 
-          case (AffinityGroup.Individual, _, cl) if cl >= config.requiredConfidenceLevel =>
-            block(new IdentifierRequest(request, internalId, nino, credentials.providerId, affinityGroup))
+            case (AffinityGroup.Individual, _, cl) if cl >= config.requiredConfidenceLevel =>
+              Future.successful(new IdentifierRequest(request, internalId, nino, credentials.providerId, affinityGroup))
 
-          case (AffinityGroup.Organisation, _, cl) if cl >= config.requiredConfidenceLevel =>
-            block(new IdentifierRequest(request, internalId, nino, credentials.providerId, affinityGroup))
+            case (AffinityGroup.Organisation, _, cl) if cl >= config.requiredConfidenceLevel =>
+              Future.successful(new IdentifierRequest(request, internalId, nino, credentials.providerId, affinityGroup))
 
-          case (AffinityGroup.Individual, _, _) | (AffinityGroup.Organisation, _, _) =>
-            logger.info(
-              "[AuthenticatedIdentifierAction][invokeBlock] Insufficient Confidence Level below required confidential level"
-            )
-            throw InsufficientConfidenceLevel(s"Confidence level below ${config.requiredConfidenceLevel}")
+            case (AffinityGroup.Individual, _, _) | (AffinityGroup.Organisation, _, _) =>
+              logger.info(
+                "[AuthenticatedIdentifierAction][invokeBlock] Insufficient Confidence Level below required confidential level"
+              )
+              throw InsufficientConfidenceLevel(s"Confidence level below ${config.requiredConfidenceLevel}")
 
-          case _ =>
-            throw UnsupportedAffinityGroup("Unsupported user type or group configuration")
-        }
-      case _                                                                                                =>
-        throw new UnauthorizedException("Unable to retrieve internalId or credentials")
+            case _ =>
+              throw UnsupportedAffinityGroup("Unsupported user type or group configuration")
+          }
+        case _                                                                                                =>
+          throw new UnauthorizedException("Unable to retrieve internalId or credentials")
 
-    }
-  } recover {
-    case _: NoActiveSession => Redirect(config.loginUrl, Map("continue" -> Seq(getRequestURI)))
+      }
+      .map[Either[Result, IdentifierRequest[A]]](Right(_))
+      .recover {
+        case _: NoActiveSession => Left(Redirect(config.loginUrl, Map("continue" -> Seq(getRequestURI))))
 
-    case _: InsufficientConfidenceLevel =>
-      val loggedCompletionUrl = getRequestURI
-      val loggedFailureUrl    =
-        getHost + controllers.identityVerification.routes.IvController.handleIvFailure(None).url
-      val queryParams         = Map(
-        "origin"          -> Seq("shortform"),
-        "confidenceLevel" -> Seq(config.requiredConfidenceLevel.toString),
-        "completionURL"   -> Seq(loggedCompletionUrl),
-        "failureURL"      -> Seq(loggedFailureUrl)
-      )
-      logger.info(
-        "[AuthenticatedIdentifierAction][invokeBlock] Insufficient Confidence Level. " +
-          s"Redirecting to ivUplift service with successful URL: + $loggedCompletionUrl and failure ULR: $loggedFailureUrl"
-      )
+        case _: InsufficientConfidenceLevel =>
+          val loggedCompletionUrl = getRequestURI
+          val loggedFailureUrl    =
+            getHost + controllers.identityVerification.routes.IvController.handleIvFailure(None).url
+          val queryParams         = Map(
+            "origin"          -> Seq("shortform"),
+            "confidenceLevel" -> Seq(config.requiredConfidenceLevel.toString),
+            "completionURL"   -> Seq(loggedCompletionUrl),
+            "failureURL"      -> Seq(loggedFailureUrl)
+          )
+          logger.info(
+            "[AuthenticatedIdentifierAction][invokeBlock] Insufficient Confidence Level. " +
+              s"Redirecting to ivUplift service with successful URL: + $loggedCompletionUrl and failure ULR: $loggedFailureUrl"
+          )
 
-      Redirect(config.identityVerificationFrontend, queryParams)
+          Left(Redirect(config.identityVerificationFrontend, queryParams))
 
-    case _: InsufficientEnrolments =>
-      Redirect(routes.FormNotAvailableAgentsController.onPageLoad())
+        case _: InsufficientEnrolments =>
+          Left(Redirect(routes.FormNotAvailableAgentsController.onPageLoad()))
 
-    case _ =>
-      Redirect(routes.UnauthorisedController.onPageLoad())
+        case _ =>
+          Left(Redirect(routes.UnauthorisedController.onPageLoad()))
+      }
+      .flatMap {
+        case Right(identifierRequest) => block(identifierRequest)
+        case Left(result)             => Future.successful(result)
+      }
   }
 }
 

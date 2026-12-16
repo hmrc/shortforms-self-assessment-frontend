@@ -18,14 +18,8 @@ package controllers.sa1
 
 import com.google.inject.Inject
 import controllers.{AppController, AppControllerComponents}
-import models.{CheckMode, UserAnswers}
-import pages.AddressPage
-import play.api.i18n.Messages
-import play.api.mvc.{Action, AnyContent, Call}
-import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryList
-import viewmodels.checkAnswers.AddressJourneySummary
-import viewmodels.checkAnswers.sa1.*
-import viewmodels.govuk.summarylist.*
+import play.api.mvc.{Action, AnyContent}
+import viewmodels.checkAnswers.sa1.CheckYourAnswersSummary
 import views.html.sa1.CheckYourAnswersView
 
 class CheckYourAnswersController @Inject() (
@@ -40,8 +34,8 @@ class CheckYourAnswersController @Inject() (
 
       (
         for {
-          personalDetailsSummary    <- personalDetailsRows(ua)
-          applicationDetailsSummary <- applicationDetailsRows(ua)
+          personalDetailsSummary    <- CheckYourAnswersSummary.personalDetailsRows(ua)
+          applicationDetailsSummary <- CheckYourAnswersSummary.applicationDetailsRows(ua)
         } yield Ok(
           view(
             journeyId,
@@ -59,50 +53,4 @@ class CheckYourAnswersController @Inject() (
     SA1DataAction(journeyId) { implicit request =>
       Redirect(controllers.sa1.routes.DeclarationController.onPageLoad(journeyId))
     }
-
-  private def applicationDetailsRows(ua: UserAnswers)(implicit messages: Messages): Either[Call, SummaryList] =
-    WhyTaxReturnSummary
-      .rows(ua)
-      .toRight(controllers.sa1.routes.WhyTaxReturnController.onPageLoad(ua.id, CheckMode))
-      .map(SummaryListViewModel(_))
-
-  private def personalDetailsRows(userAnswers: UserAnswers)(implicit messages: Messages): Either[Call, SummaryList] =
-    for {
-      nameRows            <- NameSummary
-                               .rows(userAnswers)
-                               .toRight(controllers.sa1.routes.NameController.onPageLoad(userAnswers.id, CheckMode))
-      previousLastNameRow <-
-        AddPreviousLastNameSummary
-          .row(userAnswers)
-          .toRight(controllers.sa1.routes.AddPreviousLastNameController.onPageLoad(userAnswers.id, CheckMode))
-      dateOfBirthRow      <- DateOfBirthSummary
-                               .row(userAnswers)
-                               .toRight(controllers.sa1.routes.DateOfBirthController.onPageLoad(userAnswers.id, CheckMode))
-      contactDetailsRows  <-
-        ContactDetailsSummary
-          .rows(userAnswers)
-          .toRight(controllers.sa1.routes.ContactDetailsController.onPageLoad(userAnswers.id, CheckMode))
-
-      addressRow       <- AddressJourneySummary
-                            .row(userAnswers, AddressPage)
-                            .toRight(controllers.sa1.routes.AddressLookupController.change(userAnswers.id))
-      moveAddressRow   <- MoveAddressSummary
-                            .row(userAnswers)
-                            .toRight(controllers.sa1.routes.MoveAddressController.onPageLoad(userAnswers.id, CheckMode))
-      doYouHaveNinoRow <-
-        DoYouHaveANinoSummary
-          .row(userAnswers)
-          .toRight(controllers.sa1.routes.DoYouHaveANinoController.onPageLoad(userAnswers.id, CheckMode))
-    } yield SummaryListViewModel(
-      nameRows ++
-        Seq(previousLastNameRow) ++
-        EnterPreviousLastNameSummary.rows(userAnswers) ++
-        Seq(dateOfBirthRow) ++
-        Seq(addressRow) ++
-        Seq(moveAddressRow) ++
-        contactDetailsRows ++
-        Seq(doYouHaveNinoRow) ++
-        EnterNationalInsuranceNumberSummary.row(userAnswers) ++
-        NoNinoReasonSummary.row(userAnswers)
-    )
 }

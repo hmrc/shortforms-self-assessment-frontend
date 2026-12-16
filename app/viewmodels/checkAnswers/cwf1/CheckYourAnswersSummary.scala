@@ -36,6 +36,16 @@ import viewmodels.govuk.all.SummaryListViewModel
   */
 object CheckYourAnswersSummary {
 
+  def isComplete(ua: UserAnswers)(implicit messages: Messages): Boolean =
+    (
+      for {
+        _ <- agentDetailsRows(ua, requireFollowUpAnswers = true)
+        _ <- personalDetailsRows(ua, requireFollowUpAnswers = true)
+        _ <- businessDetailsRows(ua, requireFollowUpAnswers = true)
+        _ <- businessActivityRows(ua, requireFollowUpAnswers = true)
+      } yield ()
+    ).isRight
+
   def agentDetailsRows(ua: UserAnswers, requireFollowUpAnswers: Boolean = false)(implicit
     messages: Messages
   ): Either[Call, SummaryList] =

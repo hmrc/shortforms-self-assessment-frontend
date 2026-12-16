@@ -19,11 +19,13 @@ package controllers.sa1
 import base.{SA1UserAnswersFixtures, SpecBase}
 import controllers.MockAppControllerComponents
 import forms.sa1.DeclarationFormProvider
+import models.errors.IFormsSubmissionException.IncompleteAnswersException
 import models.sa1.SA1Submission
 import models.{IFormAcknowledgement, IFormSubmissionError, SubmissionConfirmation, UserAnswers}
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.{any, anyString}
 import org.mockito.Mockito.*
+import pages.sa1.AddPreviousLastNamePage
 import play.api.data.Form
 import play.api.i18n.Messages
 import play.api.mvc.Request
@@ -51,6 +53,18 @@ class DeclarationControllerSpec extends SpecBase {
 
       status(result) mustBe OK
       contentAsString(result) mustBe "Declaration view"
+    }
+
+    "must fail with the check answers link when a follow-up is incomplete on page load" in new Setup {
+      override protected val userAnswers: UserAnswers =
+        SA1UserAnswersFixtures.completeAnswers(userAnswersId, testUserId).update(AddPreviousLastNamePage, true)
+
+      private val result = controller.onPageLoad(userAnswersId)(FakeRequest())
+
+      result.failed.futureValue mustBe IncompleteAnswersException(
+        routes.CheckYourAnswersController.onPageLoad(userAnswersId).url,
+        "SA1 answers are incomplete"
+      )
     }
 
     "must show errors and not save a name longer than 100 characters" in new Setup {
@@ -134,14 +148,16 @@ class DeclarationControllerSpec extends SpecBase {
       systemErrorReference() must fullyMatch regex "[A-Z0-9]{16}"
     }
 
-    "must show the system error page with a reference without calling the backend when the answers are incomplete" in new Setup {
+    "must fail with the check answers link without calling the backend when answers are incomplete" in new Setup {
       override protected val userAnswers: UserAnswers = emptyUserAnswers
 
       private val result =
         controller.onSubmit(userAnswersId)(FakeRequest().withFormUrlEncodedBody("value" -> "Jane Doe"))
 
-      status(result) mustBe INTERNAL_SERVER_ERROR
-      systemErrorReference() must fullyMatch regex "[A-Z0-9]{16}"
+      result.failed.futureValue mustBe IncompleteAnswersException(
+        routes.CheckYourAnswersController.onPageLoad(userAnswersId).url,
+        "SA1 answers are incomplete"
+      )
       verify(submissionService, never()).submit(any[SA1Submission], anyString(), any[AffinityGroup])(any[HeaderCarrier])
     }
   }
