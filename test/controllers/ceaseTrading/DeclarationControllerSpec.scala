@@ -29,10 +29,7 @@ import play.api.data.{Form, FormError}
 import play.api.test.FakeRequest
 import play.api.test.Helpers.*
 import play.twirl.api.Html
-import repositories.SessionRepository
 import views.html.ceaseTrading.DeclarationView
-
-import scala.concurrent.Future
 
 class DeclarationControllerSpec extends SpecBase with MockitoSugar {
 
@@ -47,8 +44,6 @@ class DeclarationControllerSpec extends SpecBase with MockitoSugar {
   }
 
   "must redirect to the next page when valid data is submitted" in new Setup {
-    when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
-
     val request =
       FakeRequest()
         .withFormUrlEncodedBody(("fullName", "Arman"), ("capacity", "MMA Fighter"))
@@ -98,14 +93,11 @@ class DeclarationControllerSpec extends SpecBase with MockitoSugar {
     when(mockView(any(), any())(any(), any()))
       .thenReturn(Html(mockContent))
 
-    protected val mockSessionRepository: SessionRepository = mock[SessionRepository]
-
     private val formProvider = new DeclarationFormProvider()
     protected val form       = formProvider()
 
     protected lazy val controllerUnderTest = new DeclarationController(
       new MockAppControllerComponents(userAnswers),
-      mockSessionRepository,
       formProvider,
       mockView
     )

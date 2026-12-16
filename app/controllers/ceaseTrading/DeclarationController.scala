@@ -18,9 +18,7 @@ package controllers.ceaseTrading
 
 import controllers.{AppController, AppControllerComponents}
 import forms.ceaseTrading.DeclarationFormProvider
-import pages.ceaseTrading.DeclarationPage
 import play.api.mvc.{Action, AnyContent}
-import repositories.SessionRepository
 import views.html.ceaseTrading.DeclarationView
 
 import javax.inject.Inject
@@ -28,7 +26,6 @@ import scala.concurrent.{ExecutionContext, Future}
 
 class DeclarationController @Inject() (
   val controllerComponents: AppControllerComponents,
-  sessionRepository: SessionRepository,
   formProvider: DeclarationFormProvider,
   view: DeclarationView
 )(implicit ec: ExecutionContext)
@@ -45,13 +42,12 @@ class DeclarationController @Inject() (
       .bindFromRequest()
       .fold(
         formWithErrors => Future.successful(BadRequest(view(formWithErrors, journeyId))),
-        value =>
-          for {
-            updatedAnswers <- Future.fromTry(request.userAnswers.set(DeclarationPage, value))
-            _              <- sessionRepository.set(updatedAnswers)
-          } yield Redirect(
-            controllers.ceaseTrading.routes.DeclarationController.onPageLoad(journeyId)
-          ) // TODO: Submission & Confirmation page
+        _ =>
+          Future.successful(
+            Redirect(
+              controllers.ceaseTrading.routes.DeclarationController.onPageLoad(journeyId)
+            ) // TODO: Submission & Confirmation page
+          )
       )
   }
 }
