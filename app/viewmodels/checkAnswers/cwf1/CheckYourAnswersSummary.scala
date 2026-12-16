@@ -20,7 +20,7 @@ import controllers.cwf1.routes
 import models.address.ConfirmedAddress
 import models.cwf1.AddressType
 import models.{CheckMode, UserAnswers}
-import pages.QuestionPage
+import pages.{EnterUTRPage, QuestionPage}
 import pages.cwf1.*
 import play.api.i18n.Messages
 import play.api.libs.json.Reads

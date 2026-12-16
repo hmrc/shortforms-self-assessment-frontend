@@ -14,25 +14,13 @@
  * limitations under the License.
  */
 
-package forms.cwf1
+package pages
 
-import forms.mappings.Mappings
-import play.api.data.Form
+import play.api.libs.json.JsPath
 
-import javax.inject.Inject
+case object EnterUTRPage extends QuestionPage[String] {
 
-class EnterUTRFormProvider @Inject() extends Mappings {
-  private val exactLength = 10
-  private val RegexFormat = "^[0-9]+$"
+  override def path: JsPath = JsPath \ toString
 
-  def apply(): Form[String] =
-    Form(
-      "value" -> text("cwf1.enterUTR.error.required")
-        .verifying(
-          firstError(
-            exactLength(exactLength, "cwf1.enterUTR.error.length"),
-            regexp(RegexFormat, "cwf1.enterUTR.error.invalid")
-          )
-        )
-    )
+  override def toString: String = "enterUTR"
 }

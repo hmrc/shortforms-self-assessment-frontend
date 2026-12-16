@@ -16,7 +16,7 @@
 
 package views.cwf1
 
-import forms.cwf1.EnterUTRFormProvider
+import forms.EnterUTRFormProvider
 import models.NormalMode
 import org.jsoup.Jsoup
 import org.scalatest.matchers.must.Matchers

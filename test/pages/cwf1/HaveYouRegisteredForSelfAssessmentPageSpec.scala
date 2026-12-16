@@ -17,6 +17,7 @@
 package pages.cwf1
 
 import base.SpecBase
+import pages.EnterUTRPage
 
 class HaveYouRegisteredForSelfAssessmentPageSpec extends SpecBase {
 

@@ -89,6 +89,8 @@ class CeaseTradingNavigator @Inject() () extends Navigator {
       ua =>
         controllers.ceaseTrading.routes.AreYouAnAgentController
           .onPageLoad(ua.id, NormalMode) // TODO: Change this to contact details
+    case EnterUTRPage               =>
+      ua => controllers.ceaseTrading.routes.EnterUTRController.onPageLoad(ua.id, NormalMode) // TODO
     case _                          =>
       _ => controllers.ceaseTrading.routes.StartController.onPageLoad()
   }
