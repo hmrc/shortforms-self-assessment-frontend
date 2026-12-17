@@ -92,6 +92,18 @@ class CeaseTradingNavigator @Inject() () extends Navigator {
           .onPageLoad(ua.id, NormalMode) // TODO: Change this to contact details
     case EnterUTRPage               =>
       ua => controllers.ceaseTrading.routes.EnterUTRController.onPageLoad(ua.id, NormalMode) // TODO
+    case DoYouHavePreviousNamePage  =>
+      ua =>
+        ua.get(DoYouHavePreviousNamePage) match {
+          case Some(true)  =>
+            controllers.ceaseTrading.routes.DoYouHavePreviousNameController // TODO: Enter Previous Name page
+              .onPageLoad(ua.id, NormalMode)
+          case Some(false) =>
+            controllers.ceaseTrading.routes.DoYouHavePreviousNameController // TODO: Enter DOB Name page
+              .onPageLoad(ua.id, NormalMode)
+          case _           =>
+            controllers.ceaseTrading.routes.StartController.onPageLoad()
+        }
     case EnterPreviousNamePage      =>
       ua => controllers.ceaseTrading.routes.EnterPreviousNameController.onPageLoad(ua.id, NormalMode) // TODO dob page
     case MoveAddressPage            =>
@@ -129,6 +141,7 @@ class CeaseTradingNavigator @Inject() () extends Navigator {
           .onPageLoad(ua.id, CheckMode) // TODO change routing while wiring
     case AgentDetailsPage           =>
       ua => controllers.ceaseTrading.routes.AgentDetailsController.onPageLoad(ua.id, CheckMode) // TODO
+    case DoYouHavePreviousNamePage  => doYouHavePreviousNameCheckRoute
     case _                          => checkYourAnswersRoute
   }
 
@@ -152,6 +165,17 @@ class CeaseTradingNavigator @Inject() () extends Navigator {
       case Some(true)  =>
         controllers.ceaseTrading.routes.DoYouHaveUtrController
           .onPageLoad(ua.id, CheckMode) // TODO: Change this to enter UTR page
+      case Some(false) =>
+        checkYourAnswersRoute(ua)
+      case None        =>
+        controllers.ceaseTrading.routes.StartController.onPageLoad()
+    }
+
+  private def doYouHavePreviousNameCheckRoute(ua: UserAnswers): Call =
+    ua.get(DoYouHavePreviousNamePage) match {
+      case Some(true)  =>
+        controllers.ceaseTrading.routes.DoYouHavePreviousNameController
+          .onPageLoad(ua.id, CheckMode) // TODO: Enter Previous Name page
       case Some(false) =>
         checkYourAnswersRoute(ua)
       case None        =>

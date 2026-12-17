@@ -193,6 +193,36 @@ class CeaseTradingNavigatorSpec extends SpecBase {
               .onPageLoad(userAnswersId, NormalMode) // TODO: change to CYA page once its built
         }
       }
+
+      "when Do You Have Previous Name" - {
+        // TODO: Change to What is your previous name page
+        "must go to Do You Have Previous Name page when answer is yes" in {
+          val userAnswers =
+            emptyUserAnswers.set(DoYouHavePreviousNamePage, true).success.value
+
+          navigator.nextPage(DoYouHavePreviousNamePage, NormalMode, userAnswers) mustBe
+            controllers.ceaseTrading.routes.DoYouHavePreviousNameController
+              .onPageLoad(userAnswersId, NormalMode)
+        }
+        // TODO: Change to What is your DOB page
+        "must go to Do You Have Previous Name page when answer is no" in {
+          val userAnswers =
+            emptyUserAnswers.set(DoYouHavePreviousNamePage, false).success.value
+
+          navigator.nextPage(DoYouHavePreviousNamePage, NormalMode, userAnswers) mustBe
+            controllers.ceaseTrading.routes.DoYouHavePreviousNameController
+              .onPageLoad(userAnswersId, NormalMode)
+        }
+
+        "must go to Start page when answer is missing" in {
+          navigator.nextPage(
+            DoYouHavePreviousNamePage,
+            NormalMode,
+            emptyUserAnswers
+          ) mustBe controllers.ceaseTrading.routes.StartController.onPageLoad()
+        }
+      }
+
       "when EnterPreviousNamePage page" - {
 
         "must go to date of birth page" in {
@@ -307,19 +337,49 @@ class CeaseTradingNavigatorSpec extends SpecBase {
             controllers.ceaseTrading.routes.DoYouHaveUtrController
               .onPageLoad(userAnswersId, CheckMode)
         }
-
+        // TODO: Change this to CYA Page once it's built
         "must go to Check Your Answers when answer is no and" in {
           val userAnswers =
             emptyUserAnswers.set(DoYouHaveUtrPage, false).success.value
 
           navigator.nextPage(DoYouHaveUtrPage, CheckMode, userAnswers) mustBe
             controllers.ceaseTrading.routes.AreYouAnAgentController
-              .onPageLoad(userAnswersId, CheckMode) // TODO: Change this to CYA Page once its built
+              .onPageLoad(userAnswersId, CheckMode)
         }
 
         "must go to Start page when answer is missing" in {
           navigator.nextPage(
             DoYouHaveUtrPage,
+            CheckMode,
+            emptyUserAnswers
+          ) mustBe controllers.ceaseTrading.routes.StartController.onPageLoad()
+        }
+      }
+
+      "When Do you have a previous name page" - {
+        // TODO: Change to Enter Previous name page
+        "must go to Do you have a previous name page when answer is yes" in {
+          val userAnswers =
+            emptyUserAnswers.set(DoYouHavePreviousNamePage, true).success.value
+
+          navigator.nextPage(DoYouHavePreviousNamePage, CheckMode, userAnswers) mustBe
+            controllers.ceaseTrading.routes.DoYouHavePreviousNameController
+              .onPageLoad(userAnswersId, CheckMode)
+        }
+
+        // TODO: Change this to CYA Page once it's built
+        "must go to Check Your Answers when answer is no" in {
+          val userAnswers =
+            emptyUserAnswers.set(DoYouHavePreviousNamePage, false).success.value
+
+          navigator.nextPage(DoYouHavePreviousNamePage, CheckMode, userAnswers) mustBe
+            controllers.ceaseTrading.routes.AreYouAnAgentController
+              .onPageLoad(userAnswersId, CheckMode)
+        }
+
+        "must go to Start page when answer is missing" in {
+          navigator.nextPage(
+            DoYouHavePreviousNamePage,
             CheckMode,
             emptyUserAnswers
           ) mustBe controllers.ceaseTrading.routes.StartController.onPageLoad()

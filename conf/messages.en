@@ -953,6 +953,12 @@ ceaseTrading.declaration.capacity.change.hidden = Capacity in which you are comp
 ceaseTrading.declaration.hint = For example, sole trader, individual, self-employed customer, agent.
 ceaseTrading.declaration.continueAndSubmit = Continue and submit
 
+ceaseTrading.doYouHavePreviousName.title = Do you have a previous name?
+ceaseTrading.doYouHavePreviousName.heading = Do you have a previous name?
+ceaseTrading.doYouHavePreviousName.checkYourAnswersLabel = Do you have a previous name?
+ceaseTrading.doYouHavePreviousName.error.required = Select Yes if you have a previous name
+ceaseTrading.doYouHavePreviousName.change.hidden = Do you have a previous name?
+
 ceaseTrading.enterPreviousName.title = 	What was your previous name?
 ceaseTrading.enterPreviousName.heading = What was your previous name?
 ceaseTrading.enterPreviousName.error.required = Enter your previous name
