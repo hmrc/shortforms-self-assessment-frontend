@@ -20,6 +20,7 @@ import models.sa1.WhyTaxReturn
 import models.{CheckMode, UserAnswers}
 import pages.sa1.*
 import play.api.i18n.Messages
+import play.api.mvc.Call
 import play.twirl.api.HtmlFormat
 import uk.gov.hmrc.govukfrontend.views.viewmodels.content.HtmlContent
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryListRow
@@ -43,6 +44,15 @@ object WhyTaxReturnSummary {
             createDateRow(reason, answers).toSeq
         }
     }
+
+  def firstMissingDateCall(answers: UserAnswers): Option[Call] =
+    answers
+      .get(WhyTaxReturnPage)
+      .map(selected => WhyTaxReturn.values.filter(selected.contains))
+      .toSeq
+      .flatten
+      .find(reason => date(answers, reason).isEmpty)
+      .map(reason => reasonRoute(reason, answers.id))
 
   private def createReasonRow(
     reason: WhyTaxReturn,
@@ -78,19 +88,9 @@ object WhyTaxReturnSummary {
     answers: UserAnswers
   )(implicit messages: Messages): Option[SummaryListRow] = {
 
-    val date = reason match {
-      case WhyTaxReturn.CompanyDirector    => answers.get(DateUntaxedIncomeDirectorPage)
-      case WhyTaxReturn.UkPropertyIncome   => answers.get(DateLandPropertyPage)
-      case WhyTaxReturn.ForeignIncome      => answers.get(TaxableForeignIncomeDatePage)
-      case WhyTaxReturn.TrustIncome        => answers.get(TrustSettlementDatePage)
-      case WhyTaxReturn.IncomeThresholds   => answers.get(DateAnnualIncomePage)
-      case WhyTaxReturn.UntaxedIncome      => answers.get(UntaxedIncomeNotInPayeStartDatePage)
-      case WhyTaxReturn.ChildBenefitCharge => answers.get(HighIncomeChildBenefitDatePage)
-      case WhyTaxReturn.CapitalGainsTax    => answers.get(DateCapitalGainsTaxPage)
-      case WhyTaxReturn.Other              => answers.get(OtherReasonPage).map(_.reasonDate)
-    }
+    val startDate = date(answers, reason)
 
-    val value = date.fold(
+    val value = startDate.fold(
       HtmlContent(
         s"""<a class="govuk-link"
            |href="${reasonRoute(reason, answers.id).url}">
@@ -101,7 +101,7 @@ object WhyTaxReturnSummary {
       HtmlContent(HtmlFormat.escape(startDate.format(dateFormatter)).toString)
     }
 
-    val action = if (date.nonEmpty) {
+    val action = if (startDate.nonEmpty) {
       Seq(
         ActionItemViewModel("site.change", reasonRoute(reason, answers.id).url)
           .withVisuallyHiddenText(messages("sa1.whyTaxReturn.startDate.change.hidden"))
@@ -117,6 +117,19 @@ object WhyTaxReturnSummary {
       )
     )
   }
+
+  private def date(answers: UserAnswers, reason: WhyTaxReturn) =
+    reason match {
+      case WhyTaxReturn.CompanyDirector    => answers.get(DateUntaxedIncomeDirectorPage)
+      case WhyTaxReturn.UkPropertyIncome   => answers.get(DateLandPropertyPage)
+      case WhyTaxReturn.ForeignIncome      => answers.get(TaxableForeignIncomeDatePage)
+      case WhyTaxReturn.TrustIncome        => answers.get(TrustSettlementDatePage)
+      case WhyTaxReturn.IncomeThresholds   => answers.get(DateAnnualIncomePage)
+      case WhyTaxReturn.UntaxedIncome      => answers.get(UntaxedIncomeNotInPayeStartDatePage)
+      case WhyTaxReturn.ChildBenefitCharge => answers.get(HighIncomeChildBenefitDatePage)
+      case WhyTaxReturn.CapitalGainsTax    => answers.get(DateCapitalGainsTaxPage)
+      case WhyTaxReturn.Other              => answers.get(OtherReasonPage).map(_.reasonDate)
+    }
 
   private def reasonRoute(reason: WhyTaxReturn, journeyId: String) =
     reason match {
