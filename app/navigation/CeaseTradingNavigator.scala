@@ -98,7 +98,8 @@ class CeaseTradingNavigator @Inject() () extends Navigator {
       ua =>
         ua.get(MoveAddressPage) match {
           case Some(moveDate) if !LocalDate.parse(moveDate.toString).isBefore(LocalDate.now().minusYears(3)) =>
-            controllers.ceaseTrading.routes.MoveAddressController.onPageLoad(ua.id, NormalMode) // TODO Previous address page
+            controllers.ceaseTrading.routes.MoveAddressController
+              .onPageLoad(ua.id, NormalMode) // TODO Previous address page
           case Some(moveDate)                                                                                =>
             controllers.ceaseTrading.routes.MoveAddressController // TODO contact details page
               .onPageLoad(ua.id, NormalMode)
