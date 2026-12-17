@@ -19,7 +19,7 @@ package controllers.cwf1
 import base.SpecBase
 import controllers.MockAppControllerComponents
 import forms.EnterNiNumberFormProvider
-import models.JourneyType.CWF1ST
+import models.JourneyType.CWF1
 import models.{JourneyType, NormalMode, UserAnswers}
 import navigation.Cwf1Navigator
 import org.scalatestplus.mockito.MockitoSugar
@@ -48,7 +48,7 @@ class EnterNiNumberControllerSpec extends SpecBase with MockitoSugar {
   private val validFormData = Map("value" -> givenNiNumber)
 
   private trait Setup {
-    protected def userAnswers: UserAnswers = UserAnswers(journeyId, userId, JourneyType.CWF1ST)
+    protected def userAnswers: UserAnswers = UserAnswers(journeyId, userId, JourneyType.CWF1)
 
     protected val sessionRepository: SessionRepository = mock
     protected val view: EnterNiNumberView              = mock
@@ -74,7 +74,7 @@ class EnterNiNumberControllerSpec extends SpecBase with MockitoSugar {
     }
 
     "pre-populate the form when NI number previous submitted" in new Setup {
-      override val userAnswers: UserAnswers = UserAnswers(journeyId, userId, CWF1ST)
+      override val userAnswers: UserAnswers = UserAnswers(journeyId, userId, CWF1)
         .set(EnterNiNumberPage, givenNiNumber)
         .success
         .value

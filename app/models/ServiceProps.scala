@@ -18,13 +18,27 @@ package models
 
 import play.api.mvc.RequestHeader
 
-case class ServiceProps(name: String, landingPage: String)
+case class ServiceProps(
+  name: String,
+  landingPage: String,
+  interruptionPage: String
+)
 
 object ServiceProps {
   private val uriPattern = "/self-assessment-forms/([^/]+)\\S*".r
 
   def get(using rh: RequestHeader): ServiceProps =
     rh.uri match
-      case uriPattern(form) => apply(s"service.$form.name", s"/self-assessment-forms/$form/start")
-      case _                => apply("service.name", "gov.uk")
+      case uriPattern(form) =>
+        apply(
+          s"service.$form.name",
+          s"/self-assessment-forms/$form/start",
+          s"/self-assessment-forms/$form/leave-form"
+        )
+      case _                =>
+        apply(
+          "service.name",
+          "https://www.gov.uk",
+          "https://www.gov.uk"
+        )
 }

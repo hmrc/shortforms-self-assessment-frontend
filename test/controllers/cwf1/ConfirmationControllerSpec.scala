@@ -44,7 +44,7 @@ class ConfirmationControllerSpec extends SpecBase with MockitoSugar {
 
     "must render the UK submission time and acknowledgement reference from the saved confirmation" in new Setup {
       private val userAnswers =
-        UserAnswers(userAnswersId, testUserId, JourneyType.CWF1ST, confirmation = Some(confirmation))
+        UserAnswers(userAnswersId, testUserId, JourneyType.CWF1, confirmation = Some(confirmation))
       when(sessionRepository.get(any, any, any)) thenReturn Future.successful(Some(userAnswers))
 
       private val result = controller.onPageLoad(userAnswersId)(FakeRequest())
@@ -55,7 +55,7 @@ class ConfirmationControllerSpec extends SpecBase with MockitoSugar {
     }
 
     "must return not found when there is no saved confirmation, such as after a page refresh" in new Setup {
-      private val userAnswers = UserAnswers(userAnswersId, testUserId, JourneyType.CWF1ST)
+      private val userAnswers = UserAnswers(userAnswersId, testUserId, JourneyType.CWF1)
       when(sessionRepository.get(any, any, any)) thenReturn Future.successful(Some(userAnswers))
 
       private val result = controller.onPageLoad(userAnswersId)(FakeRequest())

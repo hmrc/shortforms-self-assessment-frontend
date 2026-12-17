@@ -54,7 +54,7 @@ class CheckYourAnswersControllerSpec extends SpecBase with MockitoSugar with Tab
     }
 
     "must redirect to the first missing detail for a GET when the journey has not been finished" in new Setup(
-      UserAnswers(userAnswersId, testUserId, JourneyType.CWF1ST)
+      UserAnswers(userAnswersId, testUserId, JourneyType.CWF1)
         .update(AreYouAnAgentPage, false)
         .update(SelfEmployedWorkPage, "Graphic designer")
     ) {

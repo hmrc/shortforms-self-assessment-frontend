@@ -18,7 +18,7 @@ package controllers.cwf1
 
 import base.SpecBase
 import controllers.{MockAppControllerComponents, routes}
-import models.JourneyType.CWF1ST
+import models.JourneyType.CWF1
 import models.NormalMode
 import org.mockito.ArgumentMatchers.any
 import org.mockito.Mockito.when
@@ -47,7 +47,7 @@ class StartControllerSpec extends SpecBase with MockitoSugar {
     "onSubmit" - {
 
       "must start an CWF1 journey and redirect to Are you Agent page" in new Setup {
-        when(startJourneyService.startJourney(testUserId, CWF1ST)) thenReturn
+        when(startJourneyService.startJourney(testUserId, CWF1)) thenReturn
           Future.successful(userAnswersId)
 
         private val result = controllerUnderTest.onSubmit()(FakeRequest())
@@ -58,7 +58,7 @@ class StartControllerSpec extends SpecBase with MockitoSugar {
       }
 
       "must redirect to Journey Recovery when starting the journey fails" in new Setup {
-        when(startJourneyService.startJourney(testUserId, CWF1ST)) thenReturn
+        when(startJourneyService.startJourney(testUserId, CWF1)) thenReturn
           Future.failed(new RuntimeException("Journey creation failed"))
 
         private val result = controllerUnderTest.onSubmit()(FakeRequest())

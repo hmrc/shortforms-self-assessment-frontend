@@ -978,3 +978,8 @@ ceaseTrading.dateOfBirth.date.error.requiredOne = Date of birth must include a {
 ceaseTrading.dateOfBirth.date.error.requiredTwo = Date of birth must include a {0} and {1}
 ceaseTrading.dateOfBirth.date.error.mustBeInPast = Date of birth must be on or before {0}
 ceaseTrading.dateOfBirth.date.error.tooOld = Date of birth must be on or after {0}
+
+ceaseTrading.leave.form.title = Do you want to continue?
+ceaseTrading.leave.form.description = All the data that you have entered is saved at the moment. You can either carry on with the form or go back to the start. Your current data will be lost if you start again.
+ceaseTrading.leave.form.continue = Return to the form
+ceaseTrading.leave.form.start = Go back to the start
