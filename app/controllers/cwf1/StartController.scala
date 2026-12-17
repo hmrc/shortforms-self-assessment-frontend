@@ -17,7 +17,7 @@
 package controllers.cwf1
 
 import controllers.{AppController, AppControllerComponents, routes}
-import models.JourneyType.CWF1ST
+import models.JourneyType.CWF1
 import models.NormalMode
 import play.api.Logging
 import play.api.mvc.{Action, AnyContent}
@@ -41,7 +41,7 @@ class StartController @Inject() (
   def onSubmit(): Action[AnyContent] =
     IdentifierAction.async { implicit request =>
       startJourneyService
-        .startJourney(request.userId, CWF1ST)
+        .startJourney(request.userId, CWF1)
         .map { journeyId =>
           Redirect(controllers.cwf1.routes.AreYouAnAgentController.onPageLoad(journeyId, NormalMode).url)
         }
