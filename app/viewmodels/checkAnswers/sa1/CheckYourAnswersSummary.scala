@@ -79,11 +79,11 @@ object CheckYourAnswersSummary {
     messages: Messages
   ): Either[Call, SummaryList] =
     for {
-      rows          <- WhyTaxReturnSummary
-                         .rows(answers)
-                         .toRight(routes.WhyTaxReturnController.onPageLoad(answers.id, CheckMode))
+      rows           <- WhyTaxReturnSummary
+                          .rows(answers)
+                          .toRight(routes.WhyTaxReturnController.onPageLoad(answers.id, CheckMode))
       missingDateCall = if (requireFollowUpAnswers) WhyTaxReturnSummary.firstMissingDateCall(answers) else None
-      _             <- missingDateCall.toLeft(())
+      _              <- missingDateCall.toLeft(())
     } yield SummaryListViewModel(rows)
 
   private def missingPreviousNameCall(answers: UserAnswers, requireAnswer: Boolean): Option[Call] =
@@ -99,8 +99,8 @@ object CheckYourAnswersSummary {
       answers.get(DoYouHaveANinoPage) match {
         case Some(true) if answers.get(EnterNationalInsuranceNumberPage).isEmpty =>
           Some(routes.EnterNationalInsuranceNumberController.onPageLoad(answers.id, CheckMode))
-        case Some(false) if answers.get(NoNinoReasonPage).isEmpty =>
+        case Some(false) if answers.get(NoNinoReasonPage).isEmpty                =>
           Some(routes.NoNinoReasonController.onPageLoad(answers.id, CheckMode))
-        case _ => None
+        case _                                                                   => None
       }
 }
