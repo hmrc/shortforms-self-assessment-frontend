@@ -18,7 +18,7 @@ package controllers.cwf1
 
 import base.{Cwf1UserAnswersFixtures, SpecBase}
 import controllers.MockAppControllerComponents
-import models.cwf1.AddressType
+import models.cwf1.{AddressType, AgentDetails}
 import models.{CheckMode, JourneyType, UserAnswers}
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.{any, eq as eqTo}
@@ -57,6 +57,35 @@ class CheckYourAnswersControllerSpec extends SpecBase with MockitoSugar with Tab
       UserAnswers(userAnswersId, testUserId, JourneyType.CWF1ST)
         .update(AreYouAnAgentPage, false)
         .update(SelfEmployedWorkPage, "Graphic designer")
+    ) {
+      val result = controllerUnderTest.onPageLoad(userAnswersId)(FakeRequest())
+
+      status(result) mustEqual SEE_OTHER
+      redirectLocation(result).value mustEqual routes.EnterNiNumberController.onPageLoad(userAnswersId, CheckMode).url
+    }
+
+    "must redirect to agent details before the NI number when an agent has not provided them" in new Setup(
+      UserAnswers(userAnswersId, testUserId, JourneyType.CWF1ST).update(AreYouAnAgentPage, true)
+    ) {
+      val result = controllerUnderTest.onPageLoad(userAnswersId)(FakeRequest())
+
+      status(result) mustEqual SEE_OTHER
+      redirectLocation(result).value mustEqual routes.AgentDetailsController.onPageLoad(userAnswersId, CheckMode).url
+    }
+
+    "must redirect to agent details when they are missing even if other mandatory answers are present" in new Setup(
+      completeAnswers.update(AreYouAnAgentPage, true)
+    ) {
+      val result = controllerUnderTest.onPageLoad(userAnswersId)(FakeRequest())
+
+      status(result) mustEqual SEE_OTHER
+      redirectLocation(result).value mustEqual routes.AgentDetailsController.onPageLoad(userAnswersId, CheckMode).url
+    }
+
+    "must continue to the NI number when agent details are provided without a client reference" in new Setup(
+      UserAnswers(userAnswersId, testUserId, JourneyType.CWF1ST)
+        .update(AreYouAnAgentPage, true)
+        .update(AgentDetailsPage, AgentDetails("Agent Name", None))
     ) {
       val result = controllerUnderTest.onPageLoad(userAnswersId)(FakeRequest())
 
@@ -128,17 +157,11 @@ class CheckYourAnswersControllerSpec extends SpecBase with MockitoSugar with Tab
       val outstanding = Table[String, UserAnswers, Seq[(String, Call)]](
         ("follow-up", "answers", "expected rows and links"),
         (
-          "agent details",
-          completeAnswers.update(AreYouAnAgentPage, true),
-          Seq(
-            "cwf1.agentDetails.fullName.checkYourAnswersLabel"        -> checkMode(
-              routes.AgentDetailsController.onPageLoad
-            ),
-            "cwf1.agentDetails.clientReference.checkYourAnswersLabel" -> checkMode(
-              routes.AgentDetailsController.onPageLoad
-            ),
-            "cwf1.agentAddress.checkYourAnswersLabel"                 -> address(AddressType.Agent)
-          )
+          "agent address",
+          completeAnswers
+            .update(AreYouAnAgentPage, true)
+            .update(AgentDetailsPage, AgentDetails("Agent Name", Some("reference"))),
+          Seq("cwf1.agentAddress.checkYourAnswersLabel" -> address(AddressType.Agent))
         ),
         (
           "UTR",

@@ -21,7 +21,7 @@ import controllers.{AppController, AppControllerComponents}
 import forms.cwf1.BusinessNameFormProvider
 import models.Mode
 import navigation.Cwf1Navigator
-import pages.cwf1.BusinessNamePage
+import pages.cwf1.{BusinessNamePage, DoYouHaveABusinessNamePage}
 import play.api.mvc.{Action, AnyContent}
 import repositories.SessionRepository
 import views.html.cwf1.BusinessNameView
@@ -40,23 +40,26 @@ class BusinessNameController @Inject() (
   private val form = formProvider()
 
   def onPageLoad(journeyId: String, mode: Mode): Action[AnyContent] = CWF1DataAction(journeyId) { implicit request =>
+    if request.userAnswers.get(DoYouHaveABusinessNamePage) contains true then
+      val preparedForm = request.userAnswers.get(BusinessNamePage).fold(form)(form.fill)
 
-    val preparedForm = request.userAnswers.get(BusinessNamePage).fold(form)(form.fill)
-
-    Ok(view(preparedForm, journeyId, mode))
+      Ok(view(preparedForm, journeyId, mode))
+    else Redirect(routes.DoYouHaveABusinessNameController.onPageLoad(journeyId, mode))
   }
 
   def onSubmit(journeyId: String, mode: Mode): Action[AnyContent] = CWF1DataAction(journeyId).async {
     implicit request =>
-      form
-        .bindFromRequest()
-        .fold(
-          formWithErrors => Future.successful(BadRequest(view(formWithErrors, journeyId, mode))),
-          value =>
-            for
-              updatedAnswers <- Future.fromTry(request.userAnswers.set(BusinessNamePage, value))
-              _              <- sessionRepository.set(updatedAnswers)
-            yield Redirect(navigator.nextPage(BusinessNamePage, mode, request.userAnswers))
-        )
+      if request.userAnswers.get(DoYouHaveABusinessNamePage) contains true then
+        form
+          .bindFromRequest()
+          .fold(
+            formWithErrors => Future.successful(BadRequest(view(formWithErrors, journeyId, mode))),
+            value =>
+              for
+                updatedAnswers <- Future.fromTry(request.userAnswers.set(BusinessNamePage, value))
+                _              <- sessionRepository.set(updatedAnswers)
+              yield Redirect(navigator.nextPage(BusinessNamePage, mode, request.userAnswers))
+          )
+      else Future.successful(Redirect(routes.DoYouHaveABusinessNameController.onPageLoad(journeyId, mode)))
   }
 }

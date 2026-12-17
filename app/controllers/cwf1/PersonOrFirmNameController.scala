@@ -20,7 +20,7 @@ import controllers.{AppController, AppControllerComponents}
 import forms.cwf1.PersonOrFirmNameFormProvider
 import models.Mode
 import navigation.Cwf1Navigator
-import pages.cwf1.PersonOrFirmNamePage
+import pages.cwf1.{DoYouWorkForAnotherPersonOrFirmPage, PersonOrFirmNamePage}
 import play.api.mvc.{Action, AnyContent}
 import repositories.SessionRepository
 import views.html.cwf1.PersonOrFirmNameView
@@ -40,26 +40,29 @@ class PersonOrFirmNameController @Inject() (
   val form = formProvider()
 
   def onPageLoad(journeyId: String, mode: Mode): Action[AnyContent] = CWF1DataAction(journeyId) { implicit request =>
+    if request.userAnswers.get(DoYouWorkForAnotherPersonOrFirmPage) contains true then
+      val preparedForm = request.userAnswers.get(PersonOrFirmNamePage) match {
+        case None        => form
+        case Some(value) => form.fill(value)
+      }
 
-    val preparedForm = request.userAnswers.get(PersonOrFirmNamePage) match {
-      case None        => form
-      case Some(value) => form.fill(value)
-    }
-
-    Ok(view(preparedForm, journeyId, mode))
+      Ok(view(preparedForm, journeyId, mode))
+    else Redirect(routes.DoYouWorkForAnotherPersonOrFirmController.onPageLoad(journeyId, mode))
   }
 
   def onSubmit(journeyId: String, mode: Mode): Action[AnyContent] = CWF1DataAction(journeyId).async {
     implicit request =>
-      form
-        .bindFromRequest()
-        .fold(
-          formWithErrors => Future.successful(BadRequest(view(formWithErrors, journeyId, mode))),
-          value =>
-            for {
-              updatedAnswers <- Future.fromTry(request.userAnswers.set(PersonOrFirmNamePage, value))
-              _              <- sessionRepository.set(updatedAnswers)
-            } yield Redirect(navigator.nextPage(PersonOrFirmNamePage, mode, updatedAnswers))
-        )
+      if request.userAnswers.get(DoYouWorkForAnotherPersonOrFirmPage) contains true then
+        form
+          .bindFromRequest()
+          .fold(
+            formWithErrors => Future.successful(BadRequest(view(formWithErrors, journeyId, mode))),
+            value =>
+              for {
+                updatedAnswers <- Future.fromTry(request.userAnswers.set(PersonOrFirmNamePage, value))
+                _              <- sessionRepository.set(updatedAnswers)
+              } yield Redirect(navigator.nextPage(PersonOrFirmNamePage, mode, updatedAnswers))
+          )
+      else Future.successful(Redirect(routes.DoYouWorkForAnotherPersonOrFirmController.onPageLoad(journeyId, mode)))
   }
 }

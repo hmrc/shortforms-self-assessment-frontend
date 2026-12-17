@@ -19,11 +19,11 @@ package controllers.cwf1
 import base.SpecBase
 import controllers.MockAppControllerComponents
 import forms.cwf1.BusinessNameFormProvider
-import models.{NormalMode, UserAnswers}
+import models.{CheckMode, NormalMode, UserAnswers}
 import navigation.{Cwf1Navigator, FakeNavigator}
 import org.scalatest.LoneElement
 import org.scalatestplus.mockito.MockitoSugar
-import pages.cwf1.BusinessNamePage
+import pages.cwf1.{BusinessNamePage, DoYouHaveABusinessNamePage}
 import play.api.data.Form
 import play.api.mvc.Call
 import play.api.test.FakeRequest
@@ -37,9 +37,11 @@ import scala.concurrent.Future
 class BusinessNameControllerSpec extends SpecBase with MockitoSugar with LoneElement {
   import org.mockito.ArgumentCaptor
   import org.mockito.ArgumentMatchers.{any, eq as eqTo}
-  import org.mockito.Mockito.{verify, when}
+  import org.mockito.Mockito.{verify, verifyNoInteractions, when}
 
   private val onwardRoute = Call(GET, "/next-page")
+
+  private val businessNameAnswers: UserAnswers = emptyUserAnswers.update(DoYouHaveABusinessNamePage, true)
 
   "page load handler must" - {
 
@@ -51,7 +53,7 @@ class BusinessNameControllerSpec extends SpecBase with MockitoSugar with LoneEle
     }
 
     "populate the view correctly on a GET when the question has previously been answered" in new Setup {
-      override val userAnswers: UserAnswers = emptyUserAnswers.update(BusinessNamePage, "ACME Inc")
+      override val userAnswers: UserAnswers = businessNameAnswers.update(BusinessNamePage, "ACME Inc")
 
       private val result = controllerUnderTest.onPageLoad(userAnswersId, NormalMode)(FakeRequest())
 
@@ -104,8 +106,56 @@ class BusinessNameControllerSpec extends SpecBase with MockitoSugar with LoneEle
     }
   }
 
+  "must redirect to the does your business have a name question WHEN" - {
+    "it was answered no on a GET" in new Setup {
+      override val userAnswers: UserAnswers = emptyUserAnswers.update(DoYouHaveABusinessNamePage, false)
+      private val result                    = controllerUnderTest.onPageLoad(userAnswersId, NormalMode)(FakeRequest())
+
+      status(result) mustEqual SEE_OTHER
+      redirectLocation(result).value mustEqual routes.DoYouHaveABusinessNameController
+        .onPageLoad(userAnswersId, NormalMode)
+        .url
+      verifyNoInteractions(mockView)
+    }
+
+    "it was answered no on a POST" in new Setup {
+      override val userAnswers: UserAnswers = emptyUserAnswers.update(DoYouHaveABusinessNamePage, false)
+      private val request                   = FakeRequest().withFormUrlEncodedBody("value" -> "ACME Limited")
+      private val result                    = controllerUnderTest.onSubmit(userAnswersId, CheckMode)(request)
+
+      status(result) mustEqual SEE_OTHER
+      redirectLocation(result).value mustEqual routes.DoYouHaveABusinessNameController
+        .onPageLoad(userAnswersId, CheckMode)
+        .url
+      verifyNoInteractions(mockSessionRepository)
+    }
+
+    "it was NOT answered at all on a GET" in new Setup {
+      override val userAnswers: UserAnswers = emptyUserAnswers
+      private val result                    = controllerUnderTest.onPageLoad(userAnswersId, NormalMode)(FakeRequest())
+
+      status(result) mustEqual SEE_OTHER
+      redirectLocation(result).value mustEqual routes.DoYouHaveABusinessNameController
+        .onPageLoad(userAnswersId, NormalMode)
+        .url
+      verifyNoInteractions(mockView)
+    }
+
+    "it was NOT answered at all on a POST" in new Setup {
+      override val userAnswers: UserAnswers = emptyUserAnswers
+      private val request                   = FakeRequest().withFormUrlEncodedBody("value" -> "ACME Limited")
+      private val result                    = controllerUnderTest.onSubmit(userAnswersId, CheckMode)(request)
+
+      status(result) mustEqual SEE_OTHER
+      redirectLocation(result).value mustEqual routes.DoYouHaveABusinessNameController
+        .onPageLoad(userAnswersId, CheckMode)
+        .url
+      verifyNoInteractions(mockSessionRepository)
+    }
+  }
+
   private abstract class Setup {
-    val userAnswers: UserAnswers = emptyUserAnswers
+    val userAnswers: UserAnswers = businessNameAnswers
 
     protected val mockView: BusinessNameView = mock
     protected val mockContent                = "BusinessName"

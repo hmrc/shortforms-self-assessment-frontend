@@ -31,8 +31,8 @@ import viewmodels.govuk.all.SummaryListViewModel
 
 /** The sections of Check your answers. Each one gives its rows, or the page of the first answer that is missing.
   *
-  * A mandatory answer always counts as missing. An outstanding follow-up answer is listed as 'Enter information' so
-  * that Check your answers can show it; it only counts as missing when `requireFollowUpAnswers` is set.
+  * Mandatory answers and agent details always count as missing. Other outstanding follow-up answers are listed as
+  * 'Enter information'; they only count as missing when `requireFollowUpAnswers` is set.
   */
 object CheckYourAnswersSummary {
 
@@ -42,7 +42,7 @@ object CheckYourAnswersSummary {
     for {
       areYouAnAgentRow <- whenAnswered(AreYouAnAgentPage, ua)(AreYouAnAgentSummary.row(ua))
                             .toRight(routes.AreYouAnAgentController.onPageLoad(ua.id, CheckMode))
-      agentDetailsRows <- followUp(AgentDetailsPage, ua, requireFollowUpAnswers)(
+      agentDetailsRows <- followUp(AgentDetailsPage, ua, requireAnswer = true)(
                             AgentDetailsSummary.rows(ua).getOrElse(Seq.empty),
                             routes.AgentDetailsController.onPageLoad(ua.id, CheckMode)
                           )
