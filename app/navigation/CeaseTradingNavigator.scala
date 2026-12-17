@@ -21,6 +21,7 @@ import pages.*
 import pages.ceaseTrading.*
 import play.api.mvc.Call
 
+import java.time.LocalDate
 import javax.inject.{Inject, Singleton}
 
 @Singleton
@@ -93,6 +94,18 @@ class CeaseTradingNavigator @Inject() () extends Navigator {
       ua => controllers.ceaseTrading.routes.EnterUTRController.onPageLoad(ua.id, NormalMode) // TODO
     case EnterPreviousNamePage      =>
       ua => controllers.ceaseTrading.routes.EnterPreviousNameController.onPageLoad(ua.id, NormalMode) // TODO dob page
+    case MoveAddressPage            =>
+      ua =>
+        ua.get(MoveAddressPage) match {
+          case Some(moveDate) if !LocalDate.parse(moveDate.toString).isBefore(LocalDate.now().minusYears(3)) =>
+            controllers.ceaseTrading.routes.MoveAddressController
+              .onPageLoad(ua.id, NormalMode) // TODO Previous address page
+          case Some(moveDate)                                                                                =>
+            controllers.ceaseTrading.routes.MoveAddressController // TODO contact details page
+              .onPageLoad(ua.id, NormalMode)
+          case _                                                                                             =>
+            controllers.ceaseTrading.routes.StartController.onPageLoad()
+        }
     case _                          =>
       _ => controllers.ceaseTrading.routes.StartController.onPageLoad()
   }
