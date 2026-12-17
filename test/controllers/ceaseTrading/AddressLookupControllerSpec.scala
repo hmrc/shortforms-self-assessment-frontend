@@ -21,7 +21,6 @@ import ch.qos.logback.classic.Level
 import config.AddressLookupConfiguration
 import connectors.AddressLookupConnector
 import controllers.MockAppControllerComponents
-import controllers.ceaseTrading.AddressLookupController
 import models.address.{AddressDetails, ConfirmedAddress, Country}
 import models.ceaseTrading.AddressType
 import models.{CheckMode, JourneyType, Mode, NormalMode, UserAnswers}
