@@ -19,13 +19,14 @@ package controllers.cwf1
 import controllers.{AppController, AppControllerComponents}
 import handlers.ErrorHandler
 import models.JourneyType.CWF1ST
-import play.api.libs.json.Json
+import models.UserAnswers
 import play.api.mvc.{Action, AnyContent}
 import repositories.SessionRepository
+import utils.DateTimeFormats.submissionTimestamp
 import views.html.cwf1.ConfirmationView
 
-import java.time.ZoneId
 import javax.inject.Inject
+import scala.concurrent.Future
 
 class ConfirmationController @Inject() (
   val controllerComponents: AppControllerComponents,
@@ -34,25 +35,16 @@ class ConfirmationController @Inject() (
   errorHandler: ErrorHandler
 ) extends AppController {
 
-  ZoneId.of("Europe/London")
-
   def onPageLoad(journeyId: String): Action[AnyContent] =
     IdentifierAction.async { implicit request =>
       sessionRepository
         .get(journeyId, request.userId, CWF1ST)
         .flatMap {
-          case Some(userAnswers) =>
-//            userAnswers.confirmation match { //TODO when iforms submission ticket is done
-//              case Some(confirmation) =>
-//                val submittedAt      =
-//                  LocalDateTime.ofInstant(confirmation.receivedTimestamp, londonTime).format(submittedAtFormat)
-            val confirmationView = Ok(view("14:18 on 13 November 2026", "AB123CD"))
-            val updatedAnswers   = userAnswers.copy(data = Json.obj())
-            sessionRepository.set(updatedAnswers).map(_ => confirmationView)
-//              case _                  =>
-//                errorHandler.onClientError(request, NOT_FOUND)
-          // }
-          case None              => errorHandler.onClientError(request, NOT_FOUND)
+          case Some(UserAnswers(_, _, _, _, _, Some(confirmation))) =>
+            val timestamp = submissionTimestamp(confirmation.receivedTimestamp)
+            Future.successful(Ok(view(timestamp, confirmation.acknowledgementRef)))
+
+          case _ => errorHandler.onClientError(request, NOT_FOUND)
         }
     }
 }
