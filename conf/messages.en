@@ -941,3 +941,12 @@ ceaseTrading.declaration.fullName.change.hidden = Full name of person completing
 ceaseTrading.declaration.capacity.change.hidden = Capacity in which you are completing this form
 ceaseTrading.declaration.hint = For example, sole trader, individual, self-employed customer, agent.
 ceaseTrading.declaration.continueAndSubmit = Continue and submit
+
+ceaseTrading.enterPreviousName.title = 	What was your previous name?
+ceaseTrading.enterPreviousName.heading = What was your previous name?
+ceaseTrading.enterPreviousName.error.required = Enter your previous name
+ceaseTrading.enterPreviousName.error.length = Your previous name must be 100 characters or less
+ceaseTrading.enterPreviousName.error.invalid = Your previous name must be 100 characters or less
+ceaseTrading.enterPreviousName.checkYourAnswersLabel = Previous name
+ceaseTrading.enterPreviousName.change.hidden = What was your previous name?
+

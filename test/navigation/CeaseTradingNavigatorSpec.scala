@@ -58,8 +58,8 @@ class CeaseTradingNavigatorSpec extends SpecBase {
             emptyUserAnswers.set(AreYouAnAgentPage, true).success.value
 
           navigator.nextPage(AreYouAnAgentPage, NormalMode, userAnswers) mustBe
-            controllers.ceaseTrading.routes.AreYouAnAgentController
-              .onPageLoad(userAnswersId, NormalMode) // TODO: Change this to agent details page once its built
+            controllers.ceaseTrading.routes.AgentDetailsController
+              .onPageLoad(userAnswersId, NormalMode)
         }
 
         "must go to WhyStopSelfEmployment page when answer is no" in {
@@ -106,13 +106,12 @@ class CeaseTradingNavigatorSpec extends SpecBase {
             controllers.ceaseTrading.routes.DoYouHaveUtrController
               .onPageLoad(userAnswersId, NormalMode)
         }
-        // TODO: Change to What is your name page
         "must go to Do You Have UTR page when answer is no" in {
           val userAnswers =
             emptyUserAnswers.set(DoYouHaveUtrPage, false).success.value
 
           navigator.nextPage(DoYouHaveUtrPage, NormalMode, userAnswers) mustBe
-            controllers.ceaseTrading.routes.DoYouHaveUtrController
+            controllers.ceaseTrading.routes.NameController
               .onPageLoad(userAnswersId, NormalMode)
         }
 
@@ -180,6 +179,21 @@ class CeaseTradingNavigatorSpec extends SpecBase {
               .onPageLoad(userAnswersId, NormalMode) // TODO: change to CYA page once its built
         }
       }
+      "when EnterPreviousNamePage page" - {
+
+        "must go to date of birth page" in {
+          navigator.nextPage(
+            EnterPreviousNamePage,
+            NormalMode,
+            emptyUserAnswers
+          ) mustBe
+            controllers.ceaseTrading.routes.EnterPreviousNameController
+              .onPageLoad(
+                userAnswersId,
+                NormalMode
+              )
+        }
+      }
     }
 
     "in Check mode" - {
@@ -203,8 +217,8 @@ class CeaseTradingNavigatorSpec extends SpecBase {
             emptyUserAnswers.set(AreYouAnAgentPage, true).success.value
 
           navigator.nextPage(AreYouAnAgentPage, CheckMode, userAnswers) mustBe
-            controllers.ceaseTrading.routes.AreYouAnAgentController
-              .onPageLoad(userAnswersId, CheckMode) // TODO: Change this to agent details page once its built
+            controllers.ceaseTrading.routes.AgentDetailsController
+              .onPageLoad(userAnswersId, CheckMode)
         }
 
         "must go to Cya page when answer is no" in {
