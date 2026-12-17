@@ -106,6 +106,8 @@ class CeaseTradingNavigator @Inject() () extends Navigator {
           case _                                                                                             =>
             controllers.ceaseTrading.routes.StartController.onPageLoad()
         }
+    case DateOfBirthPage            =>
+      ua => controllers.ceaseTrading.routes.DateOfBirthController.onPageLoad(ua.id, NormalMode) // TODO home address
     case _                          =>
       _ => controllers.ceaseTrading.routes.StartController.onPageLoad()
   }

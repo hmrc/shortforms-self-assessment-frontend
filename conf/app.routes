@@ -326,3 +326,8 @@ GET         /ceasetrading/move-address/:journeyId                    controllers
 POST        /ceasetrading/move-address/:journeyId                    controllers.ceaseTrading.MoveAddressController.onSubmit(journeyId: String, mode: Mode = NormalMode)
 GET         /ceasetrading/move-address/change/:journeyId             controllers.ceaseTrading.MoveAddressController.onPageLoad(journeyId: String, mode: Mode = CheckMode)
 POST        /ceasetrading/move-address/change/:journeyId             controllers.ceaseTrading.MoveAddressController.onSubmit(journeyId: String, mode: Mode = CheckMode)
+
+GET         /ceasetrading/date-of-birth/:journeyId                       controllers.ceaseTrading.DateOfBirthController.onPageLoad(journeyId: String, mode: Mode = NormalMode)
+POST        /ceasetrading/date-of-birth/:journeyId                       controllers.ceaseTrading.DateOfBirthController.onSubmit(journeyId: String, mode: Mode = NormalMode)
+GET         /ceasetrading/date-of-birth/change/:journeyId                controllers.ceaseTrading.DateOfBirthController.onPageLoad(journeyId: String, mode: Mode = CheckMode)
+POST        /ceasetrading/date-of-birth/change/:journeyId                controllers.ceaseTrading.DateOfBirthController.onSubmit(journeyId: String, mode: Mode = CheckMode)

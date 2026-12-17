@@ -173,6 +173,18 @@ class CeaseTradingNavigatorSpec extends SpecBase {
         }
       }
 
+      "when date of birth page" - {
+        // TODO: Change to home address page
+        "must go to home address page" in {
+          val userAnswers =
+            emptyUserAnswers.set(DateOfBirthPage, LocalDate.of(2026, 1, 1)).success.value
+
+          navigator.nextPage(DateOfBirthPage, NormalMode, userAnswers) mustBe
+            controllers.ceaseTrading.routes.DateOfBirthController
+              .onPageLoad(userAnswersId, NormalMode)
+        }
+      }
+
       "when ContactDetails page" - {
 
         "must go to ContactDetails page" in {
