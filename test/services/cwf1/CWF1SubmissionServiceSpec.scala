@@ -16,16 +16,14 @@
 
 package services.cwf1
 
-import base.SpecBase
+import base.{Cwf1UserAnswersFixtures, SpecBase}
 import ch.qos.logback.classic.Level
 import connectors.IFormSubmissionConnector
 import models.IFormAcknowledgement
-import models.JourneyType.CWF1ST
-import models.cwf1.{Declaration, SampleCwf1Data}
+import models.cwf1.Declaration
 import models.errors.IFormsSubmissionException.IncompleteAnswersException
 import org.scalatest.LoneElement
 import org.scalatestplus.mockito.MockitoSugar
-import pages.cwf1.AreYouAnAgentPage
 import play.api.Logger
 import services.IFormsPayloadBuilder
 import uk.gov.hmrc.auth.core.AffinityGroup
@@ -36,22 +34,13 @@ import uk.gov.hmrc.play.bootstrap.tools.LogCapturing
 import scala.concurrent.Future
 import scala.util.{Failure, Success}
 
-class CWF1SubmissionServiceSpec
-    extends SpecBase
-    with MockitoSugar
-    with SampleCwf1Data
-    with LogCapturing
-    with LoneElement {
+class CWF1SubmissionServiceSpec extends SpecBase with MockitoSugar with LogCapturing with LoneElement {
   import org.mockito.ArgumentMatchers.{any, eq as eqTo}
   import org.mockito.Mockito.{verify, when}
 
   private val logger = Logger(classOf[CWF1SubmissionService])
 
-  private val completeUserAnswers = emptyUserAnswers
-    .copy(journeyType = CWF1ST)
-    .add(samplePersonalInfo)
-    .add(sampleBusinessInfo)
-    .setOrFail(AreYouAnAgentPage, false)
+  private val completeUserAnswers = Cwf1UserAnswersFixtures.completeAnswers("journey-id-123", testUserId)
 
   "service must" - {
 

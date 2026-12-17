@@ -22,8 +22,7 @@ import org.xml.sax.SAXParseException
 
 enum IFormsSubmissionException(msg: String) extends RuntimeException(msg) {
 
-  case IncompleteAnswersException(journeyId: String, journeyType: JourneyType, msg: String)
-      extends IFormsSubmissionException(msg)
+  case IncompleteAnswersException(checkAnswersUrl: String, msg: String) extends IFormsSubmissionException(msg)
 
   case MissingSessionIdException(journeyId: String, journeyType: JourneyType)
       extends IFormsSubmissionException("Request has no session ID")

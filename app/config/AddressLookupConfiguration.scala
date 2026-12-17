@@ -30,10 +30,9 @@ class AddressLookupConfiguration @Inject() (appConfig: FrontendAppConfig, messag
   /** @param messagePrefix
     *   prefix for the journey-specific page titles and "enter manually" link text, e.g. `sa1.address`
     */
-  def apply(callback: Call, landingPage: Call, messagePrefix: String)(implicit request: RequestHeader): JsObject = {
-    val service                               = ServiceProps.apply(using request)
+  def apply(callback: Call, landingPage: Call, messagePrefix: String)(implicit req: RequestHeader): JsObject = {
     def appLabels(language: String): JsObject =
-      Json.obj("appLevelLabels" -> Json.obj("navTitle" -> messagesApi(service.name)(Lang(language))))
+      Json.obj("appLevelLabels" -> Json.obj("navTitle" -> messagesApi(ServiceProps.get.name)(Lang(language))))
 
     def labels(language: String): JsObject = {
       def journeyMessage(key: String): String = messagesApi(s"$messagePrefix.$key")(Lang(language))

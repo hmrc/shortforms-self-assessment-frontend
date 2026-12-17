@@ -37,4 +37,6 @@ object DateTimeFormats {
 
   val submittedAtFormat: DateTimeFormatter =
     DateTimeFormatter.ofPattern("HH:mm 'on' d MMMM yyyy", Locale.UK)
+
+  val forIFormsDataItem: DateTimeFormatter = DateTimeFormatter ofPattern "dd/MM/yyyy"
 }

@@ -26,6 +26,7 @@ import play.api.Logging
 import services.IFormsPayloadBuilder
 import uk.gov.hmrc.auth.core.AffinityGroup
 import uk.gov.hmrc.http.HeaderCarrier
+import controllers.cwf1.routes
 
 import java.time.{Clock, ZoneId}
 import scala.concurrent.{ExecutionContext, Future}
@@ -48,7 +49,10 @@ class CWF1SubmissionService @Inject() (
       submission <- CWF1Submission
                       .get(userAnswers, declaration.fullName, declaration.capacity)
                       .fold(
-                        error => Failure(IncompleteAnswersException(userAnswers.id, userAnswers.journeyType, error)),
+                        error =>
+                          val checkAnswersRoute = routes.CheckYourAnswersController.onPageLoad(userAnswers.id)
+                          Failure(IncompleteAnswersException(checkAnswersRoute.url, error))
+                        ,
                         submission => Success(submission)
                       )
       today       = clock.instant().atZone(zone).toLocalDate

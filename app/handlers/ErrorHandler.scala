@@ -43,8 +43,8 @@ class ErrorHandler @Inject() (
     given RequestHeader = request
     exception match
 
-      case IncompleteAnswersException(journeyId, journeyType, _) =>
-        Future.successful(InternalServerError(missingInformationView(journeyId)))
+      case IncompleteAnswersException(checkAnswersUrl, _) =>
+        Future.successful(InternalServerError(missingInformationView(checkAnswersUrl)))
 
       case PayloadValidationException(ex) =>
         Future.successful(InternalServerError(systemErrorView(None)))
