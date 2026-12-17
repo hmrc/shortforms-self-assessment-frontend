@@ -63,7 +63,6 @@ class AddressLookupControllerSpec extends SpecBase with LogCapturing {
 
   private val noAnswers: UserAnswers = UserAnswers(userAnswersId, testUserId, JourneyType.CWF1ST)
 
-  // Every screener question answered so that each address is asked for
   private val allAddressesAskedFor: UserAnswers = noAnswers
     .update(AreYouAnAgentPage, true)
     .update(MoveAddressPage, LocalDate.now())
