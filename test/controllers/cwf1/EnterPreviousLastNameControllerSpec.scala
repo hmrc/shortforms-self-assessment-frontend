@@ -39,6 +39,7 @@ class EnterPreviousLastNameControllerSpec extends SpecBase with MockitoSugar {
 
   def onwardRoute = Call("GET", "/foo")
 
+
   private val previousLastNameAnswers: UserAnswers = emptyUserAnswers.update(DoYouHaveAPreviousLastNamePage, true)
 
   "EnterPreviousLastName Controller" - {
