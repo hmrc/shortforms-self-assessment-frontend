@@ -19,12 +19,12 @@ package controllers.cwf1
 import base.SpecBase
 import controllers.MockAppControllerComponents
 import forms.cwf1.EnterPreviousLastNameFormProvider
-import models.{NormalMode, UserAnswers}
+import models.{CheckMode, NormalMode, UserAnswers}
 import navigation.{Cwf1Navigator, FakeNavigator}
 import org.mockito.ArgumentMatchers.{any, eq as eqTo}
-import org.mockito.Mockito.{verify, when}
+import org.mockito.Mockito.{verify, verifyNoInteractions, when}
 import org.scalatestplus.mockito.MockitoSugar
-import pages.cwf1.EnterPreviousLastNamePage
+import pages.cwf1.{DoYouHaveAPreviousLastNamePage, EnterPreviousLastNamePage}
 import play.api.data.Form
 import play.api.mvc.Call
 import play.api.test.FakeRequest
@@ -39,10 +39,12 @@ class EnterPreviousLastNameControllerSpec extends SpecBase with MockitoSugar {
 
   def onwardRoute = Call("GET", "/foo")
 
+  private val previousLastNameAnswers: UserAnswers = emptyUserAnswers.update(DoYouHaveAPreviousLastNamePage, true)
+
   "EnterPreviousLastName Controller" - {
 
     "must return OK and the correct view for a GET" in new Setup {
-      val userAnswers: UserAnswers = emptyUserAnswers
+      val userAnswers: UserAnswers = previousLastNameAnswers
 
       private val result = controllerUnderTest.onPageLoad(userAnswersId, NormalMode)(FakeRequest())
 
@@ -58,7 +60,7 @@ class EnterPreviousLastNameControllerSpec extends SpecBase with MockitoSugar {
 
     "must populate the view correctly on a GET when the question has previously been answered" in new Setup {
       val userAnswers: UserAnswers =
-        emptyUserAnswers.set(EnterPreviousLastNamePage, "Scott").success.value
+        previousLastNameAnswers.update(EnterPreviousLastNamePage, "Scott")
 
       private val result = controllerUnderTest.onPageLoad(userAnswersId, NormalMode)(FakeRequest())
 
@@ -73,7 +75,7 @@ class EnterPreviousLastNameControllerSpec extends SpecBase with MockitoSugar {
     }
 
     "must redirect to the next page when valid data is submitted" in new Setup {
-      val userAnswers: UserAnswers = emptyUserAnswers
+      val userAnswers: UserAnswers = previousLastNameAnswers
       private val request          = FakeRequest().withFormUrlEncodedBody(("value", "Scott"))
 
       when(mockSessionRepository.set(any[UserAnswers]))
@@ -88,7 +90,7 @@ class EnterPreviousLastNameControllerSpec extends SpecBase with MockitoSugar {
     }
 
     "must return a Bad Request and errors when invalid data is submitted" in new Setup {
-      val userAnswers: UserAnswers = emptyUserAnswers
+      val userAnswers: UserAnswers = previousLastNameAnswers
       private val request          = FakeRequest().withFormUrlEncodedBody(("value", "!¬urer+++"))
       private val boundForm        = form.bind(Map("value" -> "!¬urer+++"))
 
@@ -102,6 +104,54 @@ class EnterPreviousLastNameControllerSpec extends SpecBase with MockitoSugar {
         eqTo(userAnswersId),
         eqTo(NormalMode)
       )(any(), any())
+    }
+
+    "must redirect to the do you have a previous last name question WHEN" - {
+      "it was answered no on a GET" in new Setup {
+        val userAnswers: UserAnswers = emptyUserAnswers.update(DoYouHaveAPreviousLastNamePage, false)
+        private val result           = controllerUnderTest.onPageLoad(userAnswersId, NormalMode)(FakeRequest())
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual routes.DoYouHaveAPreviousLastNameController
+          .onPageLoad(userAnswersId, NormalMode)
+          .url
+        verifyNoInteractions(mockView)
+      }
+
+      "it was answered no on a POST" in new Setup {
+        val userAnswers: UserAnswers = emptyUserAnswers.update(DoYouHaveAPreviousLastNamePage, false)
+        private val request          = FakeRequest().withFormUrlEncodedBody(("value", "Scott"))
+        private val result           = controllerUnderTest.onSubmit(userAnswersId, CheckMode)(request)
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual routes.DoYouHaveAPreviousLastNameController
+          .onPageLoad(userAnswersId, CheckMode)
+          .url
+        verifyNoInteractions(mockSessionRepository)
+      }
+
+      "it was NOT answered at all on a GET" in new Setup {
+        val userAnswers: UserAnswers = emptyUserAnswers
+        private val result           = controllerUnderTest.onPageLoad(userAnswersId, NormalMode)(FakeRequest())
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual routes.DoYouHaveAPreviousLastNameController
+          .onPageLoad(userAnswersId, NormalMode)
+          .url
+        verifyNoInteractions(mockView)
+      }
+
+      "it was NOT answered at all on a POST" in new Setup {
+        val userAnswers: UserAnswers = emptyUserAnswers
+        private val request          = FakeRequest().withFormUrlEncodedBody(("value", "Scott"))
+        private val result           = controllerUnderTest.onSubmit(userAnswersId, CheckMode)(request)
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual routes.DoYouHaveAPreviousLastNameController
+          .onPageLoad(userAnswersId, CheckMode)
+          .url
+        verifyNoInteractions(mockSessionRepository)
+      }
     }
   }
 

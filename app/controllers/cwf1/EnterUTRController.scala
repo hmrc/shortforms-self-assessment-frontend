@@ -21,6 +21,7 @@ import forms.EnterUTRFormProvider
 import models.Mode
 import navigation.Cwf1Navigator
 import pages.EnterUTRPage
+import pages.cwf1.HaveYouRegisteredForSelfAssessmentPage
 import play.api.mvc.{Action, AnyContent}
 import repositories.SessionRepository
 import views.html.cwf1.EnterUTRView
@@ -38,28 +39,30 @@ class EnterUTRController @Inject() (
 
   private val form = formProvider()
 
-  def onPageLoad(journeyId: String, mode: Mode): Action[AnyContent] = CWF1DataAction(journeyId) { // TODO
-    implicit request =>
-
+  def onPageLoad(journeyId: String, mode: Mode): Action[AnyContent] = CWF1DataAction(journeyId) { implicit request =>
+    if request.userAnswers.get(HaveYouRegisteredForSelfAssessmentPage) contains true then
       val preparedForm = request.userAnswers.get(EnterUTRPage) match {
         case None        => form
         case Some(value) => form.fill(value)
       }
 
       Ok(view(preparedForm, journeyId, mode))
+    else Redirect(routes.HaveYouRegisteredForSelfAssessmentController.onPageLoad(journeyId, mode))
   }
 
   def onSubmit(journeyId: String, mode: Mode): Action[AnyContent] = CWF1DataAction(journeyId).async {
     implicit request =>
-      form
-        .bindFromRequest()
-        .fold(
-          formWithErrors => Future.successful(BadRequest(view(formWithErrors, journeyId, mode))),
-          value =>
-            for
-              updatedAnswers <- Future.fromTry(request.userAnswers.set(EnterUTRPage, value))
-              _              <- sessionRepository.set(updatedAnswers)
-            yield Redirect(navigator.nextPage(EnterUTRPage, mode, updatedAnswers))
-        )
+      if request.userAnswers.get(HaveYouRegisteredForSelfAssessmentPage) contains true then
+        form
+          .bindFromRequest()
+          .fold(
+            formWithErrors => Future.successful(BadRequest(view(formWithErrors, journeyId, mode))),
+            value =>
+              for
+                updatedAnswers <- Future.fromTry(request.userAnswers.set(EnterUTRPage, value))
+                _              <- sessionRepository.set(updatedAnswers)
+              yield Redirect(navigator.nextPage(EnterUTRPage, mode, updatedAnswers))
+          )
+      else Future.successful(Redirect(routes.HaveYouRegisteredForSelfAssessmentController.onPageLoad(journeyId, mode)))
   }
 }
