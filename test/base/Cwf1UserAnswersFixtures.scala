@@ -38,7 +38,7 @@ object Cwf1UserAnswersFixtures {
 
   /** Every question answered, with each screener question answered so that no follow-up question is needed. */
   def completeAnswers(journeyId: String, userId: String): UserAnswers =
-    UserAnswers(journeyId, userId, JourneyType.CWF1ST)
+    UserAnswers(journeyId, userId, JourneyType.CWF1)
       .set(AreYouAnAgentPage, false)
       .get
       .set(EnterNiNumberPage, "AB123456C")

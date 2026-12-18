@@ -18,7 +18,7 @@ package controllers
 
 import com.google.inject.{Inject, Singleton}
 import controllers.actions.{DataRequiredAction, IdentifierAction, ReasonRequiredAction}
-import models.JourneyType.{CWF1ST, CeaseTrading, SA1}
+import models.JourneyType.{CWF1, CeaseTrading, SA1}
 import models.requests.DataRequest
 import play.api.http.FileMimeTypes
 import play.api.i18n.{I18nSupport, Langs, MessagesApi}
@@ -36,7 +36,7 @@ abstract class AppController extends FrontendBaseController with I18nSupport {
     controllerComponents.identify andThen controllerComponents.getData(journeyId, SA1)
 
   protected def CWF1DataAction(journeyId: String): ActionBuilder[DataRequest, AnyContent] =
-    controllerComponents.identify andThen controllerComponents.getData(journeyId, CWF1ST)
+    controllerComponents.identify andThen controllerComponents.getData(journeyId, CWF1)
 
   protected def CeaseTradingDataAction(journeyId: String): ActionBuilder[DataRequest, AnyContent] =
     controllerComponents.identify andThen controllerComponents.getData(journeyId, CeaseTrading)

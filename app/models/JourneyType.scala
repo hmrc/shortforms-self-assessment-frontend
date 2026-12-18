@@ -20,7 +20,7 @@ import play.api.libs.json._
 import scala.util.Try
 
 enum JourneyType {
-  case SA1, CeaseTrading, CWF1ST
+  case SA1, CeaseTrading, CWF1
 }
 
 object JourneyType {

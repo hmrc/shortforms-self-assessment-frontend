@@ -159,7 +159,7 @@ class AddressLookupControllerSpec extends SpecBase with LogCapturing {
     when(mockNavigator.nextPage(any[Page], any[Mode], any[UserAnswers])).thenReturn(nextPage)
 
     lazy val controller = new AddressLookupController(
-      new MockAppControllerComponents(UserAnswers(userAnswersId, testUserId, JourneyType.CWF1ST)),
+      new MockAppControllerComponents(UserAnswers(userAnswersId, testUserId, JourneyType.CWF1)),
       mockConnector,
       mockConfiguration,
       mockSessionRepository,

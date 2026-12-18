@@ -47,7 +47,7 @@ class EnterNiNumberControllerSpec extends SpecBase with MockitoSugar {
   private val validFormData = Map("value" -> givenNiNumber)
 
   private trait Setup {
-    protected def userAnswers: UserAnswers = UserAnswers(journeyId, userId, JourneyType.CWF1ST)
+    protected def userAnswers: UserAnswers = UserAnswers(journeyId, userId, JourneyType.CWF1)
 
     protected val sessionRepository: SessionRepository = mock
     protected val view: EnterNiNumberView              = mock
