@@ -63,7 +63,7 @@ class DeclarationControllerSpec extends SpecBase {
 
       result.failed.futureValue mustBe IncompleteAnswersException(
         routes.CheckYourAnswersController.onPageLoad(userAnswersId).url,
-        "SA1 answers are incomplete"
+        "Failed to build SA1 submission - Missing answer: PreviousLastNamePage"
       )
     }
 
@@ -156,7 +156,7 @@ class DeclarationControllerSpec extends SpecBase {
 
       result.failed.futureValue mustBe IncompleteAnswersException(
         routes.CheckYourAnswersController.onPageLoad(userAnswersId).url,
-        "SA1 answers are incomplete"
+        "Failed to build SA1 submission - Missing answer: NamePage"
       )
       verify(submissionService, never()).submit(any[SA1Submission], anyString(), any[AffinityGroup])(any[HeaderCarrier])
     }

@@ -58,8 +58,15 @@ class IFormsPayloadBuilderSpec extends SpecBase with MockitoSugar with LoneEleme
       realValidator.validate(document).isSuccess mustBe true
     }
 
-    "reject invalid credential IDs in the envelope" in {
-      for (credentialId <- Seq("1", "123", "ab"))
+    "accept credential IDs within the schema length limits" in {
+      for (credentialId <- Seq("1", "123", "ab", "a" * 38))
+        realBuilder
+          .build("SA1", "session-abc", credentialId, Individual, Seq("name3" -> "Holmes"))
+          .isSuccess mustBe true
+    }
+
+    "reject credential IDs outside the schema length limits" in {
+      for (credentialId <- Seq("", "a" * 39))
         realBuilder
           .build("SA1", "session-abc", credentialId, Individual, Seq("name3" -> "Holmes"))
           .failure

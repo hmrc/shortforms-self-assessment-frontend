@@ -27,6 +27,7 @@ import models.{IFormAcknowledgement, SubmissionConfirmation, UserAnswers}
 import org.scalatest.LoneElement
 import org.scalatest.prop.TableDrivenPropertyChecks
 import org.scalatestplus.mockito.MockitoSugar
+import pages.EnterUTRPage
 import pages.cwf1.HaveYouRegisteredForSelfAssessmentPage
 import play.api.Logger
 import play.api.data.{Form, FormError}
@@ -80,19 +81,25 @@ class DeclarationControllerSpec
 
       result.failed.futureValue mustBe IncompleteAnswersException(
         routes.CheckYourAnswersController.onPageLoad(userAnswersId).url,
-        "CWF1 answers are incomplete"
+        s"Failed to build CWF1 submission - Missing field <$EnterUTRPage>"
       )
     }
 
-    "fail with the check answers link without submitting if answers become incomplete" in new Setup(emptyUserAnswers) {
+    "propagate incomplete answers from the submission service without saving confirmation" in new Setup(
+      emptyUserAnswers
+    ) {
+      private val error = IncompleteAnswersException(
+        routes.CheckYourAnswersController.onPageLoad(userAnswersId).url,
+        "Missing field <enterNiNumber>"
+      )
+      when(mockService.submit(any, any, any, any)(using any)) thenReturn Future.failed(error)
+
       private val request = FakeRequest().withFormUrlEncodedBody(("fullName", "scott"), ("capacity", "agent"))
       private val result  = controllerUnderTest.onSubmit(userAnswersId)(request)
 
-      result.failed.futureValue mustBe IncompleteAnswersException(
-        routes.CheckYourAnswersController.onPageLoad(userAnswersId).url,
-        "CWF1 answers are incomplete"
-      )
-      verify(mockService, never()).submit(any, any, any, any)(using any)
+      result.failed.futureValue mustBe error
+      verify(mockService).submit(any, any, any, any)(using any)
+      verify(mockRepository, never()).set(any)
     }
 
     "store confirmation and redirect to the next page when valid data is submitted" in new Setup {
