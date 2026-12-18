@@ -20,6 +20,7 @@ import controllers.{AppController, AppControllerComponents}
 import forms.sa1.DeclarationFormProvider
 import models.IFormSubmissionError.UnexpectedStatus
 import models.SubmissionConfirmation
+import models.errors.IFormsSubmissionException.IncompleteAnswersException
 import models.requests.DataRequest
 import models.sa1.SA1Submission
 import play.api.Logging
@@ -47,8 +48,13 @@ class DeclarationController @Inject() (
   private val form = formProvider()
 
   def onPageLoad(journeyId: String): Action[AnyContent] =
-    SA1DataAction(journeyId) { implicit request =>
-      Ok(view(form, journeyId))
+    SA1DataAction(journeyId).async { implicit request =>
+      SA1SubmissionMapper
+        .map(request.userAnswers, "")
+        .fold(
+          error => Future.failed(incompleteAnswers(journeyId, error)),
+          _ => Future.successful(Ok(view(form, journeyId)))
+        )
     }
 
   def onSubmit(journeyId: String): Action[AnyContent] =
@@ -61,15 +67,17 @@ class DeclarationController @Inject() (
             SA1SubmissionMapper.map(request.userAnswers, declaration) match
 
               case Left(error) =>
-                val reference = ErrorReference.generate()
-                logger.error(
-                  s"[DeclarationController][submitSA1] reference=$reference Unable to build SA1 submission: $error"
-                )
-                Future.successful(InternalServerError(systemErrorView(Some(reference))))
+                Future.failed(incompleteAnswers(journeyId, error))
 
               case Right(submission) => submitSA1(journeyId, submission)
         )
     }
+
+  private def incompleteAnswers(journeyId: String, error: String): IncompleteAnswersException =
+    IncompleteAnswersException(
+      routes.CheckYourAnswersController.onPageLoad(journeyId).url,
+      s"Failed to build SA1 submission - $error"
+    )
 
   private def submitSA1(journeyId: String, submission: SA1Submission)(using
     request: DataRequest[?]

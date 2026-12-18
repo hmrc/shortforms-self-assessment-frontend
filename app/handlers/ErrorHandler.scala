@@ -17,10 +17,12 @@
 package handlers
 
 import models.errors.IFormsSubmissionException.{IncompleteAnswersException, PayloadValidationException}
+import play.api.Logging
 import play.api.i18n.{I18nSupport, MessagesApi}
 import play.api.mvc.{RequestHeader, Result, Results}
 import play.twirl.api.Html
 import uk.gov.hmrc.play.bootstrap.frontend.http.FrontendErrorHandler
+import utils.ErrorReference
 import views.html.*
 
 import javax.inject.{Inject, Singleton}
@@ -37,7 +39,8 @@ class ErrorHandler @Inject() (
 )(override implicit val ec: ExecutionContext)
     extends FrontendErrorHandler
     with Results
-    with I18nSupport {
+    with I18nSupport
+    with Logging {
 
   override def onServerError(request: RequestHeader, exception: Throwable): Future[Result] = {
     given RequestHeader = request
@@ -46,8 +49,10 @@ class ErrorHandler @Inject() (
       case IncompleteAnswersException(checkAnswersUrl, _) =>
         Future.successful(InternalServerError(missingInformationView(checkAnswersUrl)))
 
-      case PayloadValidationException(ex) =>
-        Future.successful(InternalServerError(systemErrorView(None)))
+      case PayloadValidationException(_) =>
+        val errorRef = ErrorReference.generate()
+        logger.error(s"IForms payload validation failed: ref=$errorRef")
+        Future.successful(InternalServerError(systemErrorView(Some(errorRef))))
 
       case _ => super.onServerError(request, exception)
   }
