@@ -978,3 +978,13 @@ ceaseTrading.dateOfBirth.date.error.requiredOne = Date of birth must include a {
 ceaseTrading.dateOfBirth.date.error.requiredTwo = Date of birth must include a {0} and {1}
 ceaseTrading.dateOfBirth.date.error.mustBeInPast = Date of birth must be on or before {0}
 ceaseTrading.dateOfBirth.date.error.tooOld = Date of birth must be on or after {0}
+
+ceaseTrading.confirmation.title = Confirmation
+ceaseTrading.confirmation.panel.heading = Notification sent
+ceaseTrading.confirmation.panel.reference = Your reference number is {0}
+ceaseTrading.confirmation.submittedAt = Notification sent to HMRC at {0}.
+ceaseTrading.confirmation.next.heading = What happens next
+ceaseTrading.confirmation.next.content = Thank you for telling us that you are stopping self-employment. We will contact you if we need any more information.
+ceaseTrading.confirmation.backToAccount = Back to your account
+ceaseTrading.confirmation.backToAccount.hidden = account homepage
+

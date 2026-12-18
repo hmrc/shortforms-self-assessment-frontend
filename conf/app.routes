@@ -336,3 +336,5 @@ GET         /ceasetrading/date-of-birth/:journeyId                       control
 POST        /ceasetrading/date-of-birth/:journeyId                       controllers.ceaseTrading.DateOfBirthController.onSubmit(journeyId: String, mode: Mode = NormalMode)
 GET         /ceasetrading/date-of-birth/change/:journeyId                controllers.ceaseTrading.DateOfBirthController.onPageLoad(journeyId: String, mode: Mode = CheckMode)
 POST        /ceasetrading/date-of-birth/change/:journeyId                controllers.ceaseTrading.DateOfBirthController.onSubmit(journeyId: String, mode: Mode = CheckMode)
+
+GET         /ceasetrading/confirmation/:journeyId                 controllers.ceaseTrading.ConfirmationController.onPageLoad(journeyId: String)
