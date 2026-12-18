@@ -31,11 +31,19 @@ class DeclarationFormProviderSpec extends StringFieldBehaviours {
     val invalidKey  = "ceaseTrading.declaration.error.fullName.invalid"
     val maxLength   = 50
 
-    behave like fieldThatBindsValidData(
-      form,
-      fieldName,
-      stringsWithMaxLength(maxLength)
-    )
+    Seq(
+      "a typical name"                      -> "Jane Smith",
+      "a name with punctuation and accents" -> "Zoë O'Connor-Smith",
+      "a single character"                  -> "J",
+      "a name at the maximum length"        -> "a" * maxLength
+    ).foreach { case (description, validValue) =>
+      s"must bind $description" in {
+        val result = form.bind(Map(fieldName -> validValue)).apply(fieldName)
+
+        result.value mustBe Some(validValue)
+        result.errors mustBe empty
+      }
+    }
 
     behave like fieldWithMaxLength(
       form,
@@ -58,11 +66,19 @@ class DeclarationFormProviderSpec extends StringFieldBehaviours {
     val invalidKey  = "ceaseTrading.declaration.error.capacity.invalid"
     val maxLength   = 50
 
-    behave like fieldThatBindsValidData(
-      form,
-      fieldName,
-      stringsWithMaxLength(maxLength)
-    )
+    Seq(
+      "a typical capacity"               -> "Director",
+      "a capacity with punctuation"      -> "Partner / Company Secretary",
+      "a single character"               -> "D",
+      "a capacity at the maximum length" -> "a" * maxLength
+    ).foreach { case (description, validValue) =>
+      s"must bind $description" in {
+        val result = form.bind(Map(fieldName -> validValue)).apply(fieldName)
+
+        result.value mustBe Some(validValue)
+        result.errors mustBe empty
+      }
+    }
 
     behave like fieldWithMaxLength(
       form,
