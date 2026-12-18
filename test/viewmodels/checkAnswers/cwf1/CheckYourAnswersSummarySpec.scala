@@ -30,19 +30,6 @@ class CheckYourAnswersSummarySpec extends SpecBase with TableDrivenPropertyCheck
 
   private val complete: UserAnswers = Cwf1UserAnswersFixtures.completeAnswers(userAnswersId, testUserId)
 
-  "completeness" - {
-
-    "must be true when all mandatory and conditional answers are present" in {
-      CheckYourAnswersSummary.isComplete(complete) mustBe true
-    }
-
-    "must be false when a conditional follow-up answer is missing" in {
-      val missingFollowUp = complete.update(HaveYouRegisteredForSelfAssessmentPage, true)
-
-      CheckYourAnswersSummary.isComplete(missingFollowUp) mustBe false
-    }
-  }
-
   "a section's rows" - {
 
     val outstanding = complete.update(HaveYouRegisteredForSelfAssessmentPage, true)

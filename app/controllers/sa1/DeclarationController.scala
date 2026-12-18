@@ -28,7 +28,6 @@ import play.api.mvc.{Action, AnyContent, Result}
 import repositories.SessionRepository
 import services.sa1.{SA1SubmissionMapper, SA1SubmissionService}
 import utils.ErrorReference
-import viewmodels.checkAnswers.sa1.CheckYourAnswersSummary
 import views.html.SystemErrorView
 import views.html.sa1.DeclarationView
 
@@ -50,41 +49,34 @@ class DeclarationController @Inject() (
 
   def onPageLoad(journeyId: String): Action[AnyContent] =
     SA1DataAction(journeyId).async { implicit request =>
-      if (CheckYourAnswersSummary.isComplete(request.userAnswers)) {
-        Future.successful(Ok(view(form, journeyId)))
-      } else {
-        Future.failed(incompleteAnswers(journeyId))
-      }
+      SA1SubmissionMapper
+        .map(request.userAnswers, "")
+        .fold(
+          error => Future.failed(incompleteAnswers(journeyId, error)),
+          _ => Future.successful(Ok(view(form, journeyId)))
+        )
     }
 
   def onSubmit(journeyId: String): Action[AnyContent] =
     SA1DataAction(journeyId).async { implicit request =>
-      if (!CheckYourAnswersSummary.isComplete(request.userAnswers)) {
-        Future.failed(incompleteAnswers(journeyId))
-      } else {
-        form
-          .bindFromRequest()
-          .fold(
-            formWithErrors => Future.successful(BadRequest(view(formWithErrors, journeyId))),
-            declaration =>
-              SA1SubmissionMapper.map(request.userAnswers, declaration) match
+      form
+        .bindFromRequest()
+        .fold(
+          formWithErrors => Future.successful(BadRequest(view(formWithErrors, journeyId))),
+          declaration =>
+            SA1SubmissionMapper.map(request.userAnswers, declaration) match
 
-                case Left(error) =>
-                  val reference = ErrorReference.generate()
-                  logger.error(
-                    s"[DeclarationController][submitSA1] reference=$reference Unable to build SA1 submission: $error"
-                  )
-                  Future.successful(InternalServerError(systemErrorView(None)))
+              case Left(error) =>
+                Future.failed(incompleteAnswers(journeyId, error))
 
-                case Right(submission) => submitSA1(journeyId, submission)
-          )
-      }
+              case Right(submission) => submitSA1(journeyId, submission)
+        )
     }
 
-  private def incompleteAnswers(journeyId: String): IncompleteAnswersException =
+  private def incompleteAnswers(journeyId: String, error: String): IncompleteAnswersException =
     IncompleteAnswersException(
       routes.CheckYourAnswersController.onPageLoad(journeyId).url,
-      "SA1 answers are incomplete"
+      s"Failed to build SA1 submission - $error"
     )
 
   private def submitSA1(journeyId: String, submission: SA1Submission)(using

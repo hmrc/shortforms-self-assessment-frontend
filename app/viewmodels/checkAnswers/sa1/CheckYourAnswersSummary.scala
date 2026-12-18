@@ -27,14 +27,6 @@ import viewmodels.govuk.summarylist.SummaryListViewModel
 
 object CheckYourAnswersSummary {
 
-  def isComplete(answers: UserAnswers)(implicit messages: Messages): Boolean =
-    (
-      for {
-        _ <- personalDetailsRows(answers, requireFollowUpAnswers = true)
-        _ <- applicationDetailsRows(answers, requireFollowUpAnswers = true)
-      } yield ()
-    ).isRight
-
   def personalDetailsRows(answers: UserAnswers, requireFollowUpAnswers: Boolean = false)(implicit
     messages: Messages
   ): Either[Call, SummaryList] =
