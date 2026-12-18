@@ -940,8 +940,7 @@ ceaseTrading.previousHomeAddress.change.hidden = Previous address
 
 ceaseTrading.declaration.title = Declaration
 ceaseTrading.declaration.heading = Declaration
-ceaseTrading.declaration.p1 = I confirm that the information I have given is correct and complete to the best of my knowledge.
-ceaseTrading.declaration.p2 = I will tell HMRC straight away if my circumstances change in a way that affects the answers I have given.
+ceaseTrading.declaration.p = I confirm that the information I have given is correct and complete to the best of my knowledge. I will tell HMRC straight away if my circumstances change in a way that affects the answers I have given.
 ceaseTrading.declaration.fullName = Full name of person completing this form
 ceaseTrading.declaration.capacity = Capacity in which you are completing this form
 ceaseTrading.declaration.error.fullName.required = Enter the name of the person completing this form

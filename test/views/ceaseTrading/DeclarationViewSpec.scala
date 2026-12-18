@@ -46,8 +46,7 @@ class DeclarationViewSpec extends SpecBase with GuiceOneAppPerSuite {
     "must render page content" in {
       val doc = document
 
-      doc.select("p").text() must include(msgs("ceaseTrading.declaration.p1"))
-      doc.select("p").text() must include(msgs("ceaseTrading.declaration.p2"))
+      doc.select("p").text() must include(msgs("ceaseTrading.declaration.p"))
 
       doc.select("label[for=fullName]").text() mustBe msgs("ceaseTrading.declaration.fullName")
       doc.select("input#fullName").attr("autocomplete") mustBe "off"
