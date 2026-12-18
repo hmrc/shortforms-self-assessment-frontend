@@ -20,14 +20,14 @@ import base.SpecBase
 import controllers.MockAppControllerComponents
 import forms.cwf1.AgentDetailsFormProvider
 import models.cwf1.AgentDetails
-import models.{NormalMode, UserAnswers}
+import models.{CheckMode, NormalMode, UserAnswers}
 import navigation.{Cwf1Navigator, FakeNavigator}
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.{any, eq as eqTo}
-import org.mockito.Mockito.{verify, when}
+import org.mockito.Mockito.{verify, verifyNoInteractions, when}
 import org.scalatestplus.mockito.MockitoSugar
 import org.scalatestplus.mockito.MockitoSugar.mock
-import pages.cwf1.AgentDetailsPage
+import pages.cwf1.{AgentDetailsPage, AreYouAnAgentPage}
 import play.api.data.{Form, FormError}
 import play.api.mvc.Call
 import play.api.test.FakeRequest
@@ -42,6 +42,8 @@ class AgentDetailsControllerSpec extends SpecBase with MockitoSugar {
 
   def onwardRoute = Call("GET", "/foo")
 
+  private val agentAnswers: UserAnswers = emptyUserAnswers.update(AreYouAnAgentPage, true)
+
   "AgentDetails Controller" - {
 
     "must return OK and the correct view for a GET" in new Setup {
@@ -53,7 +55,7 @@ class AgentDetailsControllerSpec extends SpecBase with MockitoSugar {
     }
 
     "must populate the view correctly on a GET when the question has previously been answered" in new Setup(
-      userAnswers = emptyUserAnswers.set(AgentDetailsPage, AgentDetails("value 1", Some("value 2"))).success.value
+      userAnswers = agentAnswers.update(AgentDetailsPage, AgentDetails("value 1", Some("value 2")))
     ) {
       private val result = controllerUnderTest.onPageLoad(userAnswersId, NormalMode)(FakeRequest())
 
@@ -123,10 +125,50 @@ class AgentDetailsControllerSpec extends SpecBase with MockitoSugar {
         )
       )
     }
+
+    "must redirect to the are you an agent question WHEN" - {
+      "it was answered no on a GET" in new Setup(emptyUserAnswers.update(AreYouAnAgentPage, false)) {
+        private val result = controllerUnderTest.onPageLoad(userAnswersId, NormalMode)(FakeRequest())
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual routes.AreYouAnAgentController
+          .onPageLoad(userAnswersId, NormalMode)
+          .url
+        verifyNoInteractions(mockView)
+      }
+
+      "it was answered no on a POST" in new Setup(emptyUserAnswers.update(AreYouAnAgentPage, false)) {
+        private val request = FakeRequest().withFormUrlEncodedBody(("fullName", "value 1"))
+        private val result  = controllerUnderTest.onSubmit(userAnswersId, CheckMode)(request)
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual routes.AreYouAnAgentController.onPageLoad(userAnswersId, CheckMode).url
+        verifyNoInteractions(mockSessionRepository)
+      }
+
+      "it was NOT answered at all on a GET" in new Setup(emptyUserAnswers) {
+        private val result = controllerUnderTest.onPageLoad(userAnswersId, NormalMode)(FakeRequest())
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual routes.AreYouAnAgentController
+          .onPageLoad(userAnswersId, NormalMode)
+          .url
+        verifyNoInteractions(mockView)
+      }
+
+      "it was NOT answered at all on a POST" in new Setup(emptyUserAnswers) {
+        private val request = FakeRequest().withFormUrlEncodedBody(("fullName", "value 1"))
+        private val result  = controllerUnderTest.onSubmit(userAnswersId, CheckMode)(request)
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual routes.AreYouAnAgentController.onPageLoad(userAnswersId, CheckMode).url
+        verifyNoInteractions(mockSessionRepository)
+      }
+    }
   }
 
   private class Setup(
-    userAnswers: UserAnswers = emptyUserAnswers
+    userAnswers: UserAnswers = agentAnswers
   ) {
     protected val mockView: AgentDetailsView = mock[AgentDetailsView]
     protected val mockContent                = "AgentDetailsView"

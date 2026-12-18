@@ -19,12 +19,12 @@ package controllers.cwf1
 import base.SpecBase
 import controllers.MockAppControllerComponents
 import forms.cwf1.HaveYouComeFromNonEuCountryFormProvider
-import models.{NormalMode, UserAnswers}
+import models.{CheckMode, NormalMode, UserAnswers}
 import navigation.{Cwf1Navigator, FakeNavigator}
 import org.mockito.ArgumentMatchers.{any, eq as eqTo}
-import org.mockito.Mockito.{verify, when}
+import org.mockito.Mockito.{verify, verifyNoInteractions, when}
 import org.scalatestplus.mockito.MockitoSugar
-import pages.cwf1.HaveYouComeFromNonEuCountryPage
+import pages.cwf1.{AreYouUkResidentPage, HaveYouComeFromNonEuCountryPage}
 import play.api.data.Form
 import play.api.mvc.Call
 import play.api.test.FakeRequest
@@ -39,9 +39,11 @@ class HaveYouComeFromNonEuCountryControllerSpec extends SpecBase with MockitoSug
 
   def onwardRoute = Call("GET", "/foo")
 
+  private val nonUkResidentAnswers: UserAnswers = emptyUserAnswers.update(AreYouUkResidentPage, false)
+
   "HaveYouComeFromNonEuCountry Controller" - {
     "must return OK and the correct view for a GET" in new Setup {
-      val userAnswers: UserAnswers = emptyUserAnswers
+      val userAnswers: UserAnswers = nonUkResidentAnswers
 
       private val result = controllerUnderTest.onPageLoad(userAnswersId, NormalMode)(FakeRequest())
 
@@ -56,7 +58,7 @@ class HaveYouComeFromNonEuCountryControllerSpec extends SpecBase with MockitoSug
     }
 
     "must populate the view correctly on a GET when the question has previously been answered" in new Setup {
-      val userAnswers: UserAnswers = emptyUserAnswers.set(HaveYouComeFromNonEuCountryPage, true).success.value
+      val userAnswers: UserAnswers = nonUkResidentAnswers.update(HaveYouComeFromNonEuCountryPage, true)
 
       private val result = controllerUnderTest.onPageLoad(userAnswersId, NormalMode)(FakeRequest())
 
@@ -71,7 +73,7 @@ class HaveYouComeFromNonEuCountryControllerSpec extends SpecBase with MockitoSug
     }
 
     "must redirect to the next page when valid data is submitted" in new Setup {
-      val userAnswers: UserAnswers = emptyUserAnswers
+      val userAnswers: UserAnswers = nonUkResidentAnswers
       private val request          = FakeRequest().withFormUrlEncodedBody(("value", "true"))
 
       when(mockSessionRepository.set(any[UserAnswers]))
@@ -86,7 +88,7 @@ class HaveYouComeFromNonEuCountryControllerSpec extends SpecBase with MockitoSug
     }
 
     "must return a Bad Request and errors when invalid data is submitted" in new Setup {
-      val userAnswers: UserAnswers = emptyUserAnswers
+      val userAnswers: UserAnswers = nonUkResidentAnswers
       private val request          = FakeRequest().withFormUrlEncodedBody(("value", ""))
       private val boundForm        = form.bind(Map("value" -> ""))
 
@@ -100,6 +102,54 @@ class HaveYouComeFromNonEuCountryControllerSpec extends SpecBase with MockitoSug
         eqTo(userAnswersId),
         eqTo(NormalMode)
       )(any(), any())
+    }
+
+    "must redirect to the are you a UK resident question WHEN" - {
+      "it was answered yes on a GET" in new Setup {
+        val userAnswers: UserAnswers = emptyUserAnswers.update(AreYouUkResidentPage, true)
+        private val result           = controllerUnderTest.onPageLoad(userAnswersId, NormalMode)(FakeRequest())
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual routes.AreYouUkResidentController
+          .onPageLoad(userAnswersId, NormalMode)
+          .url
+        verifyNoInteractions(mockView)
+      }
+
+      "it was answered yes on a POST" in new Setup {
+        val userAnswers: UserAnswers = emptyUserAnswers.update(AreYouUkResidentPage, true)
+        private val request          = FakeRequest().withFormUrlEncodedBody(("value", "true"))
+        private val result           = controllerUnderTest.onSubmit(userAnswersId, CheckMode)(request)
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual routes.AreYouUkResidentController
+          .onPageLoad(userAnswersId, CheckMode)
+          .url
+        verifyNoInteractions(mockSessionRepository)
+      }
+
+      "it was NOT answered at all on a GET" in new Setup {
+        val userAnswers: UserAnswers = emptyUserAnswers
+        private val result           = controllerUnderTest.onPageLoad(userAnswersId, NormalMode)(FakeRequest())
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual routes.AreYouUkResidentController
+          .onPageLoad(userAnswersId, NormalMode)
+          .url
+        verifyNoInteractions(mockView)
+      }
+
+      "it was NOT answered at all on a POST" in new Setup {
+        val userAnswers: UserAnswers = emptyUserAnswers
+        private val request          = FakeRequest().withFormUrlEncodedBody(("value", "true"))
+        private val result           = controllerUnderTest.onSubmit(userAnswersId, CheckMode)(request)
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual routes.AreYouUkResidentController
+          .onPageLoad(userAnswersId, CheckMode)
+          .url
+        verifyNoInteractions(mockSessionRepository)
+      }
     }
   }
 

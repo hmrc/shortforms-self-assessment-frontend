@@ -21,14 +21,15 @@ import connectors.AddressLookupConnector
 import controllers.{AppController, AppControllerComponents}
 import models.address.ConfirmedAddress
 import models.cwf1.AddressType
-import models.{CheckMode, Mode, NormalMode}
+import models.{CheckMode, Mode, NormalMode, UserAnswers}
 import navigation.Cwf1Navigator
 import pages.QuestionPage
-import pages.cwf1.{AgentAddressPage, BusinessAddressPage, HomeAddressPage, PersonOrFirmAddressPage, PreviousHomeAddressPage}
+import pages.cwf1.*
 import play.api.Logging
 import play.api.mvc.{Action, AnyContent, Call}
 import repositories.SessionRepository
 
+import java.time.LocalDate
 import javax.inject.Inject
 import scala.concurrent.Future
 import scala.util.Failure
@@ -45,19 +46,23 @@ class AddressLookupController @Inject() (
   private val landingPage: Call = routes.StartController.onPageLoad()
 
   def start(addressType: AddressType, journeyId: String): Action[AnyContent] =
-    initialise(addressType, journeyId, routes.AddressLookupController.callback(addressType, journeyId))
+    initialise(addressType, journeyId, NormalMode, routes.AddressLookupController.callback(addressType, journeyId))
 
   def change(addressType: AddressType, journeyId: String): Action[AnyContent] =
-    initialise(addressType, journeyId, routes.AddressLookupController.callbackChange(addressType, journeyId))
+    initialise(addressType, journeyId, CheckMode, routes.AddressLookupController.callbackChange(addressType, journeyId))
 
-  private def initialise(addressType: AddressType, journeyId: String, callback: Call): Action[AnyContent] =
+  private def initialise(addressType: AddressType, journeyId: String, mode: Mode, callback: Call): Action[AnyContent] =
     CWF1DataAction(journeyId).async { implicit request =>
-      connector
-        .initialise(configuration(callback, landingPage, addressType.messagePrefix))
-        .map(Redirect(_))
-        .andThen { case Failure(ex) =>
-          logger.error(s"Failed to initialise the CWF1 $addressType address lookup journey", ex)
-        }
+      screenerQuestion(addressType, request.userAnswers, journeyId, mode) match {
+        case Some(screener) => Future.successful(Redirect(screener))
+        case None           =>
+          connector
+            .initialise(configuration(callback, landingPage, addressType.messagePrefix))
+            .map(Redirect(_))
+            .andThen { case Failure(ex) =>
+              logger.error(s"Failed to initialise the CWF1 $addressType address lookup journey", ex)
+            }
+      }
     }
 
   def callback(addressType: AddressType, journeyId: String, id: String): Action[AnyContent] =
@@ -68,15 +73,43 @@ class AddressLookupController @Inject() (
 
   private def saveAddress(addressType: AddressType, journeyId: String, id: String, mode: Mode) =
     CWF1DataAction(journeyId).async { implicit request =>
-      val page = addressPage(addressType)
-      (for {
-        address        <- if (id.trim.nonEmpty) connector.getAddress(id)
-                          else Future.failed(new IllegalArgumentException("ALF callback is missing its address ID"))
-        updatedAnswers <- Future.fromTry(request.userAnswers.set(page, address))
-        _              <- sessionRepository.set(updatedAnswers)
-      } yield Redirect(navigator.nextPage(page, mode, updatedAnswers))).andThen { case Failure(ex) =>
-        logger.error(s"Failed to retrieve or save the confirmed CWF1 $addressType address", ex)
+      screenerQuestion(addressType, request.userAnswers, journeyId, mode) match {
+        case Some(screener) => Future.successful(Redirect(screener))
+        case None           =>
+          val page = addressPage(addressType)
+          (for {
+            address        <- if (id.trim.nonEmpty) connector.getAddress(id)
+                              else Future.failed(new IllegalArgumentException("ALF callback is missing its address ID"))
+            updatedAnswers <- Future.fromTry(request.userAnswers.set(page, address))
+            _              <- sessionRepository.set(updatedAnswers)
+          } yield Redirect(navigator.nextPage(page, mode, updatedAnswers))).andThen { case Failure(ex) =>
+            logger.error(s"Failed to retrieve or save the confirmed CWF1 $addressType address", ex)
+          }
       }
+    }
+
+  // The screener question to go back to when its answer does not ask for this address.
+  private def screenerQuestion(
+    addressType: AddressType,
+    answers: UserAnswers,
+    journeyId: String,
+    mode: Mode
+  ): Option[Call] =
+    addressType match {
+      case AddressType.Agent if !answers.get(AreYouAnAgentPage).contains(true) =>
+        Some(routes.AreYouAnAgentController.onPageLoad(journeyId, mode))
+
+      case AddressType.PreviousHome
+          if !answers.get(MoveAddressPage).exists(moved => !moved.isBefore(LocalDate.now().minusYears(3))) =>
+        Some(routes.MoveAddressController.onPageLoad(journeyId, mode))
+
+      case AddressType.Business if !answers.get(IsBusinessAddressSameAsHomeAddressPage).contains(false) =>
+        Some(routes.IsBusinessAddressSameAsHomeAddressController.onPageLoad(journeyId, mode))
+
+      case AddressType.PersonOrFirm if !answers.get(DoYouWorkForAnotherPersonOrFirmPage).contains(true) =>
+        Some(routes.DoYouWorkForAnotherPersonOrFirmController.onPageLoad(journeyId, mode))
+
+      case _ => None
     }
 
   private def addressPage(addressType: AddressType): QuestionPage[ConfirmedAddress] =
