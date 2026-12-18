@@ -16,27 +16,23 @@
 
 package utils
 
-import play.api.i18n.Lang
-
-import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
+import java.time.{Instant, ZoneId, ZoneOffset}
 import java.util.Locale
 
 object DateTimeFormats {
+  private val zoneId = ZoneId of "Europe/London"
 
-  private val dateTimeFormatter = DateTimeFormatter.ofPattern("d MMMM yyyy")
+  private val submittedAtFormat = DateTimeFormatter.ofPattern("HH:mm 'on' d MMMM yyyy", Locale.UK)
+
+  val dateTimeFormatter: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMMM yyyy")
 
   val xmlDateTimeFormat: DateTimeFormatter =
     DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSSXXX").withZone(ZoneOffset.UTC)
 
-  def dateTimeFormat()(implicit lang: Lang): DateTimeFormatter =
-    dateTimeFormatter
-
-  val dateTimeHintFormat: DateTimeFormatter =
-    DateTimeFormatter.ofPattern("d M yyyy")
-
-  val submittedAtFormat: DateTimeFormatter =
-    DateTimeFormatter.ofPattern("HH:mm 'on' d MMMM yyyy", Locale.UK)
+  val dateTimeHintFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("d M yyyy")
 
   val forIFormsDataItem: DateTimeFormatter = DateTimeFormatter ofPattern "dd/MM/yyyy"
+
+  def submissionTimestamp(instant: Instant): String = instant.atZone(zoneId).format(submittedAtFormat)
 }
