@@ -37,7 +37,7 @@ object CheckYourAnswersSummary {
     for {
       areYouAnAgentRow <- whenAnswered(AreYouAnAgentPage, ua)(AreYouAnAgentSummary.row(ua))
                             .toRight(routes.AreYouAnAgentController.onPageLoad(ua.id, CheckMode))
-      agentDetailsRows <- followUp(AgentDetailsPage, ua, requireAnswer = true)(
+      agentDetailsRows <- followUp(AgentDetailsPage, ua, requireFollowUpAnswers)(
                             AgentDetailsSummary.rows(ua).getOrElse(Seq.empty),
                             routes.AgentDetailsController.onPageLoad(ua.id, CheckMode)
                           )
