@@ -17,10 +17,9 @@
 package viewmodels.checkAnswers.cwf1
 
 import controllers.cwf1.routes
-import models.address.ConfirmedAddress
 import models.cwf1.AddressType
 import models.{CheckMode, UserAnswers}
-import pages.{EnterUTRPage, QuestionPage}
+import pages.QuestionPage
 import pages.cwf1.*
 import play.api.i18n.Messages
 import play.api.libs.json.Reads
@@ -29,22 +28,23 @@ import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.{SummaryList, Summ
 import viewmodels.checkAnswers.AddressJourneySummary
 import viewmodels.govuk.all.SummaryListViewModel
 
+/** The sections of Check your answers. Each one gives its rows, or the page of the first answer that is missing.
+  *
+  * A mandatory answer always counts as missing. An outstanding follow-up answer is listed as 'Enter information'.
+  */
 object CheckYourAnswersSummary {
 
-  def agentDetailsRows(ua: UserAnswers, requireFollowUpAnswers: Boolean = false)(implicit
+  def agentDetailsRows(ua: UserAnswers)(implicit
     messages: Messages
   ): Either[Call, SummaryList] =
     for {
       areYouAnAgentRow <- whenAnswered(AreYouAnAgentPage, ua)(AreYouAnAgentSummary.row(ua))
                             .toRight(routes.AreYouAnAgentController.onPageLoad(ua.id, CheckMode))
-      agentDetailsRows <- followUp(AgentDetailsPage, ua, requireFollowUpAnswers)(
-                            AgentDetailsSummary.rows(ua).getOrElse(Seq.empty),
-                            routes.AgentDetailsController.onPageLoad(ua.id, CheckMode)
-                          )
-      agentAddressRow  <- addressFollowUp(AgentAddressPage, AddressType.Agent, ua, requireFollowUpAnswers)
+      agentDetailsRows  = AgentDetailsSummary.rows(ua).getOrElse(Seq.empty)
+      agentAddressRow   = AddressJourneySummary.row(ua, AgentAddressPage)
     } yield SummaryListViewModel(Seq(areYouAnAgentRow) ++ agentDetailsRows ++ agentAddressRow)
 
-  def personalDetailsRows(ua: UserAnswers, requireFollowUpAnswers: Boolean = false)(implicit
+  def personalDetailsRows(ua: UserAnswers)(implicit
     messages: Messages
   ): Either[Call, SummaryList] =
     for {
@@ -55,18 +55,12 @@ object CheckYourAnswersSummary {
         HaveYouRegisteredForSelfAssessmentSummary
           .row(ua)
           .toRight(routes.HaveYouRegisteredForSelfAssessmentController.onPageLoad(ua.id, CheckMode))
-      utrRow              <- followUp(EnterUTRPage, ua, requireFollowUpAnswers)(
-                               EnterUTRSummary.row(ua),
-                               routes.EnterUTRController.onPageLoad(ua.id, CheckMode)
-                             )
+      utrRow               = EnterUTRSummary.row(ua)
       nameRow             <- NameSummary.row(ua).toRight(routes.NameController.onPageLoad(ua.id, CheckMode))
       hasPreviousNameRow  <- DoYouHaveAPreviousLastNameSummary
                                .row(ua)
                                .toRight(routes.DoYouHaveAPreviousLastNameController.onPageLoad(ua.id, CheckMode))
-      previousNameRow     <- followUp(EnterPreviousLastNamePage, ua, requireFollowUpAnswers)(
-                               EnterPreviousLastNameSummary.row(ua),
-                               routes.EnterPreviousLastNameController.onPageLoad(ua.id, CheckMode)
-                             )
+      previousNameRow      = EnterPreviousLastNameSummary.row(ua)
       dateOfBirthRow      <- DateOfBirthSummary
                                .row(ua)
                                .toRight(routes.DateOfBirthController.onPageLoad(ua.id, CheckMode))
@@ -79,14 +73,10 @@ object CheckYourAnswersSummary {
       moveAddressRow      <- MoveAddressSummary
                                .row(ua)
                                .toRight(routes.MoveAddressController.onPageLoad(ua.id, CheckMode))
-      previousAddressRow  <-
-        addressFollowUp(PreviousHomeAddressPage, AddressType.PreviousHome, ua, requireFollowUpAnswers)
+      previousAddressRow   = AddressJourneySummary.row(ua, PreviousHomeAddressPage)
       ukResidentRow       <- whenAnswered(AreYouUkResidentPage, ua)(AreYouUkResidentSummary.row(ua))
                                .toRight(routes.AreYouUkResidentController.onPageLoad(ua.id, CheckMode))
-      nonEuCountryRow     <- followUp(HaveYouComeFromNonEuCountryPage, ua, requireFollowUpAnswers)(
-                               HaveYouComeFromNonEuCountrySummary.row(ua),
-                               routes.HaveYouComeFromNonEuCountryController.onPageLoad(ua.id, CheckMode)
-                             )
+      nonEuCountryRow      = HaveYouComeFromNonEuCountrySummary.row(ua)
     } yield SummaryListViewModel(
       Seq(niNumberRow, registeredBeforeRow) ++
         utrRow ++
@@ -100,47 +90,40 @@ object CheckYourAnswersSummary {
         nonEuCountryRow
     )
 
-  def businessDetailsRows(ua: UserAnswers, requireFollowUpAnswers: Boolean = false)(implicit
+  def businessDetailsRows(ua: UserAnswers)(implicit
     messages: Messages
   ): Either[Call, SummaryList] =
     for {
       hasBusinessNameRow   <- DoYouHaveABusinessNameSummary
                                 .row(ua)
                                 .toRight(routes.DoYouHaveABusinessNameController.onPageLoad(ua.id, CheckMode))
-      businessNameRow      <- followUp(BusinessNamePage, ua, requireFollowUpAnswers)(
-                                BusinessNameSummary.row(ua),
-                                routes.BusinessNameController.onPageLoad(ua.id, CheckMode)
-                              )
+      businessNameRow       = BusinessNameSummary.row(ua)
       sameAsHomeAddressRow <-
         IsBusinessAddressSameAsHomeAddressSummary
           .row(ua)
           .toRight(routes.IsBusinessAddressSameAsHomeAddressController.onPageLoad(ua.id, CheckMode))
-      businessAddressRow   <- addressFollowUp(BusinessAddressPage, AddressType.Business, ua, requireFollowUpAnswers)
+      businessAddressRow    = AddressJourneySummary.row(ua, BusinessAddressPage)
     } yield SummaryListViewModel(
       Seq(hasBusinessNameRow) ++ businessNameRow ++ Seq(sameAsHomeAddressRow) ++ businessAddressRow
     )
 
-  def businessActivityRows(ua: UserAnswers, requireFollowUpAnswers: Boolean = false)(implicit
+  def businessActivityRows(ua: UserAnswers)(implicit
     messages: Messages
   ): Either[Call, SummaryList] =
     for {
-      selfEmployedWorkRow    <- SelfEmployedWorkSummary
-                                  .row(ua)
-                                  .toRight(routes.SelfEmployedWorkController.onPageLoad(ua.id, CheckMode))
-      startDateRow           <- SelfEmploymentStartDateSummary
-                                  .row(ua)
-                                  .toRight(routes.SelfEmploymentStartDateController.onPageLoad(ua.id, CheckMode))
-      businessActivitiesRow  <- whenAnswered(BusinessActivitiesPage, ua)(BusinessActivitiesSummary.row(ua))
-                                  .toRight(routes.BusinessActivitiesController.onPageLoad(ua.id, CheckMode))
-      workForAnotherRow      <-
+      selfEmployedWorkRow   <- SelfEmployedWorkSummary
+                                 .row(ua)
+                                 .toRight(routes.SelfEmployedWorkController.onPageLoad(ua.id, CheckMode))
+      startDateRow          <- SelfEmploymentStartDateSummary
+                                 .row(ua)
+                                 .toRight(routes.SelfEmploymentStartDateController.onPageLoad(ua.id, CheckMode))
+      businessActivitiesRow <- whenAnswered(BusinessActivitiesPage, ua)(BusinessActivitiesSummary.row(ua))
+                                 .toRight(routes.BusinessActivitiesController.onPageLoad(ua.id, CheckMode))
+      workForAnotherRow     <-
         whenAnswered(DoYouWorkForAnotherPersonOrFirmPage, ua)(DoYouWorkForAnotherPersonOrFirmSummary.row(ua))
           .toRight(routes.DoYouWorkForAnotherPersonOrFirmController.onPageLoad(ua.id, CheckMode))
-      personOrFirmNameRow    <- followUp(PersonOrFirmNamePage, ua, requireFollowUpAnswers)(
-                                  PersonOrFirmNameSummary.row(ua),
-                                  routes.PersonOrFirmNameController.onPageLoad(ua.id, CheckMode)
-                                )
-      personOrFirmAddressRow <-
-        addressFollowUp(PersonOrFirmAddressPage, AddressType.PersonOrFirm, ua, requireFollowUpAnswers)
+      personOrFirmNameRow    = PersonOrFirmNameSummary.row(ua)
+      personOrFirmAddressRow = AddressJourneySummary.row(ua, PersonOrFirmAddressPage)
     } yield SummaryListViewModel(
       Seq(selfEmployedWorkRow, startDateRow, businessActivitiesRow, workForAnotherRow) ++
         personOrFirmNameRow ++
@@ -153,23 +136,4 @@ object CheckYourAnswersSummary {
   ): Option[SummaryListRow] =
     row.filter(_ => ua.get(page).isDefined)
 
-  // A follow-up summary only gives rows when its question applies, so rows without an answer mean it is outstanding.
-  private def followUp[A: Reads](page: QuestionPage[A], ua: UserAnswers, requireAnswer: Boolean)(
-    rows: Iterable[SummaryListRow],
-    changeCall: => Call
-  ): Either[Call, Seq[SummaryListRow]] =
-    if (requireAnswer && rows.nonEmpty && ua.get(page).isEmpty) Left(changeCall) else Right(rows.toSeq)
-
-  private def addressFollowUp(
-    page: QuestionPage[ConfirmedAddress],
-    addressType: AddressType,
-    ua: UserAnswers,
-    requireAnswer: Boolean
-  )(implicit messages: Messages): Either[Call, Seq[SummaryListRow]] = {
-    val row = AddressJourneySummary.row(ua, page)
-
-    if (requireAnswer && row.isDefined && !ua.get(page).exists(_.address.isComplete))
-      Left(routes.AddressLookupController.change(addressType, ua.id))
-    else Right(row.toSeq)
-  }
 }

@@ -18,7 +18,6 @@ package viewmodels.checkAnswers.sa1
 
 import controllers.sa1.routes
 import models.{CheckMode, UserAnswers}
-import pages.sa1.*
 import play.api.i18n.Messages
 import play.api.mvc.Call
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryList
@@ -27,7 +26,7 @@ import viewmodels.govuk.summarylist.SummaryListViewModel
 
 object CheckYourAnswersSummary {
 
-  def personalDetailsRows(answers: UserAnswers, requireFollowUpAnswers: Boolean = false)(implicit
+  def personalDetailsRows(answers: UserAnswers)(implicit
     messages: Messages
   ): Either[Call, SummaryList] =
     for {
@@ -38,7 +37,6 @@ object CheckYourAnswersSummary {
         AddPreviousLastNameSummary
           .row(answers)
           .toRight(routes.AddPreviousLastNameController.onPageLoad(answers.id, CheckMode))
-      _                   <- missingPreviousNameCall(answers, requireFollowUpAnswers).toLeft(())
       dateOfBirthRow      <- DateOfBirthSummary
                                .row(answers)
                                .toRight(routes.DateOfBirthController.onPageLoad(answers.id, CheckMode))
@@ -55,7 +53,6 @@ object CheckYourAnswersSummary {
       doYouHaveNinoRow    <- DoYouHaveANinoSummary
                                .row(answers)
                                .toRight(routes.DoYouHaveANinoController.onPageLoad(answers.id, CheckMode))
-      _                   <- missingNinoFollowUpCall(answers, requireFollowUpAnswers).toLeft(())
     } yield SummaryListViewModel(
       nameRows ++
         Seq(previousLastNameRow) ++
@@ -67,32 +64,11 @@ object CheckYourAnswersSummary {
         NoNinoReasonSummary.row(answers)
     )
 
-  def applicationDetailsRows(answers: UserAnswers, requireFollowUpAnswers: Boolean = false)(implicit
+  def applicationDetailsRows(answers: UserAnswers)(implicit
     messages: Messages
   ): Either[Call, SummaryList] =
-    for {
-      rows           <- WhyTaxReturnSummary
-                          .rows(answers)
-                          .toRight(routes.WhyTaxReturnController.onPageLoad(answers.id, CheckMode))
-      missingDateCall = if (requireFollowUpAnswers) WhyTaxReturnSummary.firstMissingDateCall(answers) else None
-      _              <- missingDateCall.toLeft(())
-    } yield SummaryListViewModel(rows)
-
-  private def missingPreviousNameCall(answers: UserAnswers, requireAnswer: Boolean): Option[Call] =
-    Option.when(
-      requireAnswer &&
-        answers.get(AddPreviousLastNamePage).contains(true) &&
-        answers.get(PreviousLastNamePage).isEmpty
-    )(routes.EnterPreviousLastNameController.onPageLoad(answers.id, CheckMode))
-
-  private def missingNinoFollowUpCall(answers: UserAnswers, requireAnswer: Boolean): Option[Call] =
-    if (!requireAnswer) None
-    else
-      answers.get(DoYouHaveANinoPage) match {
-        case Some(true) if answers.get(EnterNationalInsuranceNumberPage).isEmpty =>
-          Some(routes.EnterNationalInsuranceNumberController.onPageLoad(answers.id, CheckMode))
-        case Some(false) if answers.get(NoNinoReasonPage).isEmpty                =>
-          Some(routes.NoNinoReasonController.onPageLoad(answers.id, CheckMode))
-        case _                                                                   => None
-      }
+    WhyTaxReturnSummary
+      .rows(answers)
+      .toRight(routes.WhyTaxReturnController.onPageLoad(answers.id, CheckMode))
+      .map(rows => SummaryListViewModel(rows))
 }

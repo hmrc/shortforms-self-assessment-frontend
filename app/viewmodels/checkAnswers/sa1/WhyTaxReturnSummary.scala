@@ -20,7 +20,6 @@ import models.sa1.WhyTaxReturn
 import models.{CheckMode, UserAnswers}
 import pages.sa1.*
 import play.api.i18n.Messages
-import play.api.mvc.Call
 import play.twirl.api.HtmlFormat
 import uk.gov.hmrc.govukfrontend.views.viewmodels.content.HtmlContent
 import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.SummaryListRow
@@ -44,15 +43,6 @@ object WhyTaxReturnSummary {
             createDateRow(reason, answers).toSeq
         }
     }
-
-  def firstMissingDateCall(answers: UserAnswers): Option[Call] =
-    answers
-      .get(WhyTaxReturnPage)
-      .map(selected => WhyTaxReturn.values.filter(selected.contains))
-      .toSeq
-      .flatten
-      .find(reason => date(answers, reason).isEmpty)
-      .map(reason => reasonRoute(reason, answers.id))
 
   private def createReasonRow(
     reason: WhyTaxReturn,
