@@ -19,14 +19,14 @@ package controllers.cwf1
 import base.SpecBase
 import controllers.MockAppControllerComponents
 import forms.cwf1.PersonOrFirmNameFormProvider
-import models.{NormalMode, UserAnswers}
+import models.{CheckMode, NormalMode, UserAnswers}
 import navigation.{Cwf1Navigator, FakeNavigator}
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.{any, eq as eqTo}
-import org.mockito.Mockito.{verify, when}
+import org.mockito.Mockito.{verify, verifyNoInteractions, when}
 import org.scalatestplus.mockito.MockitoSugar
 import org.scalatestplus.mockito.MockitoSugar.mock
-import pages.cwf1.PersonOrFirmNamePage
+import pages.cwf1.{DoYouWorkForAnotherPersonOrFirmPage, PersonOrFirmNamePage}
 import play.api.data.Form
 import play.api.mvc.Call
 import play.api.test.FakeRequest
@@ -42,9 +42,12 @@ class PersonOrFirmNameControllerSpec extends SpecBase with MockitoSugar {
 
   def onwardRoute = Call("GET", "/foo")
 
+  private val worksForAnotherAnswers: UserAnswers =
+    emptyUserAnswers.update(DoYouWorkForAnotherPersonOrFirmPage, true)
+
   "PersonOrFirmName Controller" - {
     "must populate the view correctly on a GET when the question has previously been answered" in new Setup(
-      emptyUserAnswers.set(PersonOrFirmNamePage, "answer").success.value
+      worksForAnotherAnswers.update(PersonOrFirmNamePage, "answer")
     ) {
 
       val result = controllerUnderTest.onPageLoad(userAnswersId, NormalMode)(FakeRequest())
@@ -89,10 +92,54 @@ class PersonOrFirmNameControllerSpec extends SpecBase with MockitoSugar {
       status(result) mustEqual BAD_REQUEST
       contentAsString(result) mustEqual mockContent
     }
+
+    "must redirect to the do you work for another person or firm question WHEN" - {
+      "it was answered no on a GET" in new Setup(emptyUserAnswers.update(DoYouWorkForAnotherPersonOrFirmPage, false)) {
+        private val result = controllerUnderTest.onPageLoad(userAnswersId, NormalMode)(FakeRequest())
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual routes.DoYouWorkForAnotherPersonOrFirmController
+          .onPageLoad(userAnswersId, NormalMode)
+          .url
+        verifyNoInteractions(mockView)
+      }
+
+      "it was answered no on a POST" in new Setup(emptyUserAnswers.update(DoYouWorkForAnotherPersonOrFirmPage, false)) {
+        private val request = FakeRequest().withFormUrlEncodedBody(("value", "answer"))
+        private val result  = controllerUnderTest.onSubmit(userAnswersId, CheckMode)(request)
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual routes.DoYouWorkForAnotherPersonOrFirmController
+          .onPageLoad(userAnswersId, CheckMode)
+          .url
+        verifyNoInteractions(mockSessionRepository)
+      }
+
+      "it was NOT answered at all on a GET" in new Setup(emptyUserAnswers) {
+        private val result = controllerUnderTest.onPageLoad(userAnswersId, NormalMode)(FakeRequest())
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual routes.DoYouWorkForAnotherPersonOrFirmController
+          .onPageLoad(userAnswersId, NormalMode)
+          .url
+        verifyNoInteractions(mockView)
+      }
+
+      "it was NOT answered at all on a POST" in new Setup(emptyUserAnswers) {
+        private val request = FakeRequest().withFormUrlEncodedBody(("value", "answer"))
+        private val result  = controllerUnderTest.onSubmit(userAnswersId, CheckMode)(request)
+
+        status(result) mustEqual SEE_OTHER
+        redirectLocation(result).value mustEqual routes.DoYouWorkForAnotherPersonOrFirmController
+          .onPageLoad(userAnswersId, CheckMode)
+          .url
+        verifyNoInteractions(mockSessionRepository)
+      }
+    }
   }
 
   private class Setup(
-    userAnswers: UserAnswers = emptyUserAnswers
+    userAnswers: UserAnswers = worksForAnotherAnswers
   ) {
 
     protected val mockView: PersonOrFirmNameView = mock

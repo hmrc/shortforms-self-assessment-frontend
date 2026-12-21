@@ -29,11 +29,6 @@ import uk.gov.hmrc.govukfrontend.views.viewmodels.summarylist.{SummaryList, Summ
 import viewmodels.checkAnswers.AddressJourneySummary
 import viewmodels.govuk.all.SummaryListViewModel
 
-/** The sections of Check your answers. Each one gives its rows, or the page of the first answer that is missing.
-  *
-  * A mandatory answer always counts as missing. An outstanding follow-up answer is listed as 'Enter information' so
-  * that Check your answers can show it; it only counts as missing when `requireFollowUpAnswers` is set.
-  */
 object CheckYourAnswersSummary {
 
   def agentDetailsRows(ua: UserAnswers, requireFollowUpAnswers: Boolean = false)(implicit

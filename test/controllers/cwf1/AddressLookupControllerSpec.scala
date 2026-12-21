@@ -28,7 +28,7 @@ import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito.{mock, verify, verifyNoInteractions, when}
 import pages.Page
-import pages.cwf1.{AgentAddressPage, BusinessAddressPage, HomeAddressPage, PersonOrFirmAddressPage, PreviousHomeAddressPage}
+import pages.cwf1.*
 import play.api.libs.json.{JsObject, Json}
 import play.api.mvc.{Call, RequestHeader, Result}
 import play.api.test.FakeRequest
@@ -39,6 +39,7 @@ import ch.qos.logback.classic.Level
 import play.api.Logger
 import uk.gov.hmrc.play.bootstrap.tools.LogCapturing
 
+import java.time.LocalDate
 import scala.concurrent.Future
 
 class AddressLookupControllerSpec extends SpecBase with LogCapturing {
@@ -60,7 +61,72 @@ class AddressLookupControllerSpec extends SpecBase with LogCapturing {
     (AddressType.PersonOrFirm, PersonOrFirmAddressPage, "cwf1.personOrFirmAddress", "person-firm")
   )
 
+  private val noAnswers: UserAnswers = UserAnswers(userAnswersId, testUserId, JourneyType.CWF1ST)
+
+  private val allAddressesAskedFor: UserAnswers = noAnswers
+    .update(AreYouAnAgentPage, true)
+    .update(MoveAddressPage, LocalDate.now())
+    .update(IsBusinessAddressSameAsHomeAddressPage, false)
+    .update(DoYouWorkForAnotherPersonOrFirmPage, true)
+
+  private val screenedAddresses = Seq[(AddressType, UserAnswers, Mode => Call)](
+    (
+      AddressType.Agent,
+      noAnswers.update(AreYouAnAgentPage, false),
+      routes.AreYouAnAgentController.onPageLoad(userAnswersId, _)
+    ),
+    (
+      AddressType.PreviousHome,
+      noAnswers.update(MoveAddressPage, LocalDate.now().minusYears(3).minusDays(1)),
+      routes.MoveAddressController.onPageLoad(userAnswersId, _)
+    ),
+    (
+      AddressType.Business,
+      noAnswers.update(IsBusinessAddressSameAsHomeAddressPage, true),
+      routes.IsBusinessAddressSameAsHomeAddressController.onPageLoad(userAnswersId, _)
+    ),
+    (
+      AddressType.PersonOrFirm,
+      noAnswers.update(DoYouWorkForAnotherPersonOrFirmPage, false),
+      routes.DoYouWorkForAnotherPersonOrFirmController.onPageLoad(userAnswersId, _)
+    )
+  )
+
   "AddressLookupController" - {
+    "must start the Home address journey without any screener question answered" in new Setup {
+      override def userAnswers: UserAnswers = noAnswers
+
+      val result = startJourney(AddressType.Home, changing = false)
+
+      status(result) mustBe SEE_OTHER
+      redirectLocation(result).value mustBe alfUrl
+    }
+
+    screenedAddresses.foreach { (addressType, notAskedFor, screenerQuestion) =>
+      Seq("answered so that the address is not asked for" -> notAskedFor, "NOT answered at all" -> noAnswers).foreach {
+        (scenario, answers) =>
+          Seq(false, true).foreach { changing =>
+            val mode: Mode = if (changing) CheckMode else NormalMode
+
+            s"for the $addressType address in $mode must redirect to its screener question when it was $scenario" in new Setup {
+              override def userAnswers: UserAnswers = answers
+
+              val startResult = startJourney(addressType, changing)
+
+              status(startResult) mustBe SEE_OTHER
+              redirectLocation(startResult).value mustBe screenerQuestion(mode).url
+
+              val callbackResult = confirmAddress(addressType, changing)
+
+              status(callbackResult) mustBe SEE_OTHER
+              redirectLocation(callbackResult).value mustBe screenerQuestion(mode).url
+
+              verifyNoInteractions(mockConfiguration, mockConnector, mockSessionRepository, mockNavigator)
+            }
+          }
+      }
+    }
+
     addressTypes.foreach { (addressType, page, messagePrefix, segment) =>
       s"for the $addressType address" - {
         Seq(false, true).foreach { changing =>
@@ -146,6 +212,8 @@ class AddressLookupControllerSpec extends SpecBase with LogCapturing {
       id = Some("GB-address-id")
     )
 
+    def userAnswers: UserAnswers = allAddressesAskedFor
+
     val mockConfiguration: AddressLookupConfiguration = mock(classOf[AddressLookupConfiguration])
     val mockConnector: AddressLookupConnector         = mock(classOf[AddressLookupConnector])
     val mockSessionRepository: SessionRepository      = mock(classOf[SessionRepository])
@@ -159,7 +227,7 @@ class AddressLookupControllerSpec extends SpecBase with LogCapturing {
     when(mockNavigator.nextPage(any[Page], any[Mode], any[UserAnswers])).thenReturn(nextPage)
 
     lazy val controller = new AddressLookupController(
-      new MockAppControllerComponents(UserAnswers(userAnswersId, testUserId, JourneyType.CWF1ST)),
+      new MockAppControllerComponents(userAnswers),
       mockConnector,
       mockConfiguration,
       mockSessionRepository,

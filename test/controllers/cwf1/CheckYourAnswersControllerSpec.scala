@@ -18,7 +18,7 @@ package controllers.cwf1
 
 import base.{Cwf1UserAnswersFixtures, SpecBase}
 import controllers.MockAppControllerComponents
-import models.cwf1.AddressType
+import models.cwf1.{AddressType, AgentDetails}
 import models.{CheckMode, JourneyType, UserAnswers}
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.{any, eq as eqTo}
@@ -57,6 +57,27 @@ class CheckYourAnswersControllerSpec extends SpecBase with MockitoSugar with Tab
       UserAnswers(userAnswersId, testUserId, JourneyType.CWF1ST)
         .update(AreYouAnAgentPage, false)
         .update(SelfEmployedWorkPage, "Graphic designer")
+    ) {
+      val result = controllerUnderTest.onPageLoad(userAnswersId)(FakeRequest())
+
+      status(result) mustEqual SEE_OTHER
+      redirectLocation(result).value mustEqual routes.EnterNiNumberController.onPageLoad(userAnswersId, CheckMode).url
+    }
+
+    "must redirect to NI number when agent details and NI number are missing" in new Setup(
+      UserAnswers(userAnswersId, testUserId, JourneyType.CWF1ST)
+        .update(AreYouAnAgentPage, true)
+    ) {
+      val result = controllerUnderTest.onPageLoad(userAnswersId)(FakeRequest())
+
+      status(result) mustEqual SEE_OTHER
+      redirectLocation(result).value mustEqual routes.EnterNiNumberController.onPageLoad(userAnswersId, CheckMode).url
+    }
+
+    "must continue to the NI number when agent details are provided without a client reference" in new Setup(
+      UserAnswers(userAnswersId, testUserId, JourneyType.CWF1ST)
+        .update(AreYouAnAgentPage, true)
+        .update(AgentDetailsPage, AgentDetails("Agent Name", None))
     ) {
       val result = controllerUnderTest.onPageLoad(userAnswersId)(FakeRequest())
 
@@ -139,6 +160,13 @@ class CheckYourAnswersControllerSpec extends SpecBase with MockitoSugar with Tab
             ),
             "cwf1.agentAddress.checkYourAnswersLabel"                 -> address(AddressType.Agent)
           )
+        ),
+        (
+          "agent address",
+          completeAnswers
+            .update(AreYouAnAgentPage, true)
+            .update(AgentDetailsPage, AgentDetails("Agent Name", Some("reference"))),
+          Seq("cwf1.agentAddress.checkYourAnswersLabel" -> address(AddressType.Agent))
         ),
         (
           "UTR",
