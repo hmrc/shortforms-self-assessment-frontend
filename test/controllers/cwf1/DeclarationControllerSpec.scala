@@ -16,16 +16,19 @@
 
 package controllers.cwf1
 
-import base.SpecBase
+import base.{Cwf1UserAnswersFixtures, SpecBase}
 import ch.qos.logback.classic.Level
 import controllers.MockAppControllerComponents
 import forms.cwf1.DeclarationFormProvider
 import models.IFormSubmissionError.{MalformedResponse, NoResponse, UnexpectedStatus}
 import models.cwf1.Declaration
+import models.errors.IFormsSubmissionException.IncompleteAnswersException
 import models.{IFormAcknowledgement, SubmissionConfirmation, UserAnswers}
 import org.scalatest.LoneElement
 import org.scalatest.prop.TableDrivenPropertyChecks
 import org.scalatestplus.mockito.MockitoSugar
+import pages.EnterUTRPage
+import pages.cwf1.HaveYouRegisteredForSelfAssessmentPage
 import play.api.Logger
 import play.api.data.{Form, FormError}
 import play.api.test.FakeRequest
@@ -48,7 +51,7 @@ class DeclarationControllerSpec
     with TableDrivenPropertyChecks {
   import org.mockito.ArgumentCaptor
   import org.mockito.ArgumentMatchers.{any, eq as eqTo}
-  import org.mockito.Mockito.{verify, when}
+  import org.mockito.Mockito.{never, verify, when}
 
   private val logger = Logger(classOf[DeclarationController])
 
@@ -67,6 +70,36 @@ class DeclarationControllerSpec
 
       status(result) mustEqual OK
       contentAsString(result) mustEqual mockContent
+    }
+
+    "fail with the check answers link when a follow-up is incomplete on page load" in new Setup(
+      Cwf1UserAnswersFixtures
+        .completeAnswers(userAnswersId, testUserId)
+        .update(HaveYouRegisteredForSelfAssessmentPage, true)
+    ) {
+      private val result = controllerUnderTest.onPageLoad(userAnswersId)(FakeRequest())
+
+      result.failed.futureValue mustBe IncompleteAnswersException(
+        routes.CheckYourAnswersController.onPageLoad(userAnswersId).url,
+        s"Failed to build CWF1 submission - Missing field <$EnterUTRPage>"
+      )
+    }
+
+    "propagate incomplete answers from the submission service without saving confirmation" in new Setup(
+      emptyUserAnswers
+    ) {
+      private val error = IncompleteAnswersException(
+        routes.CheckYourAnswersController.onPageLoad(userAnswersId).url,
+        "Missing field <enterNiNumber>"
+      )
+      when(mockService.submit(any, any, any, any)(using any)) thenReturn Future.failed(error)
+
+      private val request = FakeRequest().withFormUrlEncodedBody(("fullName", "scott"), ("capacity", "agent"))
+      private val result  = controllerUnderTest.onSubmit(userAnswersId)(request)
+
+      result.failed.futureValue mustBe error
+      verify(mockService).submit(any, any, any, any)(using any)
+      verify(mockRepository, never()).set(any)
     }
 
     "store confirmation and redirect to the next page when valid data is submitted" in new Setup {
@@ -140,7 +173,7 @@ class DeclarationControllerSpec
   }
 
   private class Setup(
-    val userAnswers: UserAnswers = emptyUserAnswers
+    val userAnswers: UserAnswers = Cwf1UserAnswersFixtures.completeAnswers(userAnswersId, testUserId)
   ) {
     protected val mockService: CWF1SubmissionService = mock
     protected val mockRepository: SessionRepository  = mock
@@ -149,8 +182,8 @@ class DeclarationControllerSpec
     protected val mockContent               = "DeclarationView"
     when(mockView(any(), any())(any(), any())) thenReturn Html(mockContent)
 
-    private val mockSystemErrorView: SystemErrorView = mock
-    val mockSystemErrorContent                       = "SystemError"
+    protected val mockSystemErrorView: SystemErrorView = mock
+    val mockSystemErrorContent                         = "SystemError"
     when(mockSystemErrorView(any)(any, any)) thenReturn Html(mockSystemErrorContent)
 
     private val formProvider = new DeclarationFormProvider()

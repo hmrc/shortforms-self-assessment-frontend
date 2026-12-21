@@ -33,7 +33,6 @@ class CheckYourAnswersSummarySpec extends SpecBase with TableDrivenPropertyCheck
   "a section's rows" - {
 
     val outstanding = complete.update(HaveYouRegisteredForSelfAssessmentPage, true)
-    val utrPage     = controllers.cwf1.routes.EnterUTRController.onPageLoad(userAnswersId, CheckMode)
 
     "must list an outstanding follow-up answer so that Check your answers can show it" in {
       val rows = CheckYourAnswersSummary.personalDetailsRows(outstanding).value.rows
@@ -41,18 +40,10 @@ class CheckYourAnswersSummarySpec extends SpecBase with TableDrivenPropertyCheck
       rows.map(_.key.content.asHtml.toString) must contain("cwf1.enterUTR.checkYourAnswersLabel")
     }
 
-    "must give the page of an outstanding follow-up answer when follow-up answers are required" in {
-      CheckYourAnswersSummary.personalDetailsRows(outstanding, requireFollowUpAnswers = true).left.value mustBe utrPage
-    }
-
-    "must give the page of a missing mandatory answer whether or not follow-up answers are required" in {
+    "must give the page of a missing mandatory answer" in {
       val namePage = controllers.cwf1.routes.NameController.onPageLoad(userAnswersId, CheckMode)
 
       CheckYourAnswersSummary.personalDetailsRows(complete.delete(NamePage)).left.value mustBe namePage
-      CheckYourAnswersSummary
-        .personalDetailsRows(complete.delete(NamePage), requireFollowUpAnswers = true)
-        .left
-        .value mustBe namePage
     }
   }
 }

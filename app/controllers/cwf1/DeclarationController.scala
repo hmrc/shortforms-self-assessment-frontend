@@ -19,6 +19,8 @@ package controllers.cwf1
 import controllers.{AppController, AppControllerComponents}
 import forms.cwf1.DeclarationFormProvider
 import models.IFormSubmissionError.UnexpectedStatus
+import models.cwf1.submission.CWF1Submission
+import models.errors.IFormsSubmissionException.IncompleteAnswersException
 import models.{IFormSubmissionError, SubmissionConfirmation}
 import play.api.Logging
 import play.api.mvc.{Action, AnyContent}
@@ -42,8 +44,19 @@ class DeclarationController @Inject() (
     with Logging {
   private val form = formProvider()
 
-  def onPageLoad(journeyId: String): Action[AnyContent] = CWF1DataAction(journeyId) { implicit request =>
-    Ok(view(form, journeyId))
+  def onPageLoad(journeyId: String): Action[AnyContent] = CWF1DataAction(journeyId).async { implicit request =>
+    CWF1Submission
+      .get(request.userAnswers, "", "")
+      .fold(
+        error =>
+          Future.failed(
+            IncompleteAnswersException(
+              routes.CheckYourAnswersController.onPageLoad(journeyId).url,
+              s"Failed to build CWF1 submission - $error"
+            )
+          ),
+        _ => Future.successful(Ok(view(form, journeyId)))
+      )
   }
 
   def onSubmit(journeyId: String): Action[AnyContent] = CWF1DataAction(journeyId).async { implicit request =>

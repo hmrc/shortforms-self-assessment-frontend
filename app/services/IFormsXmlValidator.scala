@@ -43,5 +43,5 @@ class IFormsXmlValidator @Inject() {
   validator.setErrorHandler(errorHandler)
 
   /** @throws PayloadValidationException on schema mismatch */
-  def validate(shortForm: Document): Try[Unit] = Try(validator.validate(new DOMSource(shortForm)))
+  def validate(document: Document): Try[Unit] = Try(validator.validate(new DOMSource(document)))
 }

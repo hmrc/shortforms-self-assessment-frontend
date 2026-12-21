@@ -60,14 +60,14 @@ class IFormsPayloadBuilder @Inject() (
   ): Try[String] = {
     val submittedAt = clock.instant()
     val shortForm   = shortFormDocument(formId, sessionId, submittedAt, data)
+    val userType    = if affinityGroup == Agent then "Agent" else "Other"
+    val envelope    = envelopeDocument(shortForm, credId, submittedAt, userType)
 
-    for
-      _       <- validator.validate(shortForm)
-      userType = if affinityGroup == Agent then "Agent" else "Other"
-      xml      = envelopeXml(shortForm, credId, submittedAt, userType)
-    yield
+    validator.validate(envelope).map { _ =>
+      val xml = serialise(envelope)
       logger.info(s"[IFormsPayloadBuilder][build] generated IForms XML payload:\n$xml")
       xml
+    }
   }
 
   private def shortFormDocument(
@@ -94,12 +94,12 @@ class IFormsPayloadBuilder @Inject() (
     doc
   }
 
-  private def envelopeXml(
+  private def envelopeDocument(
     shortForm: Document,
     credentialId: String,
     createdAt: Instant,
     userType: String
-  ): String = {
+  ): Document = {
     val doc      = builder.newDocument()
     val envelope = doc.createElementNS(EnvelopeNamespace, "Envelope")
     doc.appendChild(envelope)
@@ -121,7 +121,7 @@ class IFormsPayloadBuilder @Inject() (
     val body = child(doc, envelope, "Body")
     body.appendChild(doc.importNode(shortForm.getDocumentElement, true))
 
-    serialise(doc)
+    doc
   }
 
   private def child(doc: Document, parent: Element, name: String, text: String = ""): Element =
