@@ -17,6 +17,7 @@
 package navigation
 
 import models.*
+import models.ceaseTrading.AddressType
 import pages.*
 import pages.ceaseTrading.*
 import play.api.mvc.Call
@@ -29,97 +30,39 @@ class CeaseTradingNavigator @Inject() () extends Navigator {
 
   protected val normalRoutes: Page => UserAnswers => Call = {
     case AreYouAnAgentPage          =>
-      ua =>
-        ua.get(AreYouAnAgentPage) match {
-          case Some(true)  =>
-            controllers.ceaseTrading.routes.AgentDetailsController
-              .onPageLoad(ua.id, NormalMode)
-          case Some(false) =>
-            controllers.ceaseTrading.routes.WhyStopSelfEmploymentController
-              .onPageLoad(ua.id, NormalMode)
-          case _           =>
-            controllers.ceaseTrading.routes.StartController.onPageLoad()
-        }
-    case WhyStopSelfEmploymentPage  =>
-      ua =>
-        controllers.ceaseTrading.routes.SelfEmploymentStopDateController
-          .onPageLoad(ua.id, NormalMode)
-    case SelfEmploymentStopDatePage =>
-      ua =>
-        controllers.ceaseTrading.routes.SelfEmploymentStopDateController
-          .onPageLoad(ua.id, NormalMode) // TODO changes for routing as per wiring ticket
-    case DoYouHaveUtrPage           =>
-      ua =>
-        ua.get(DoYouHaveUtrPage) match {
-          case Some(true)  =>
-            controllers.ceaseTrading.routes.DoYouHaveUtrController // TODO: Enter UTR page
-              .onPageLoad(ua.id, NormalMode)
-          case Some(false) =>
-            controllers.ceaseTrading.routes.NameController
-              .onPageLoad(ua.id, NormalMode)
-          case _           =>
-            controllers.ceaseTrading.routes.StartController.onPageLoad()
-        }
-    case NamePage                   =>
-      ua =>
-        controllers.ceaseTrading.routes.NameController
-          .onPageLoad(ua.id, NormalMode) // TODO: Change to Do you have a previous name page
-    case EnterNiNumberPage          =>
-      ua =>
-        controllers.ceaseTrading.routes.DoYouHaveUtrController
-          .onPageLoad(ua.id, NormalMode)
+      areYouAnAgentNormalRoute
     case AgentDetailsPage           =>
-      ua => controllers.ceaseTrading.routes.AgentDetailsController.onPageLoad(ua.id, NormalMode) // TODO
-    case TradePage                  =>
-      ua =>
-        controllers.ceaseTrading.routes.TradeController
-          .onPageLoad(ua.id, NormalMode) // TODO: Change this to ni number page once its built
-    case ContactDetailsPage         =>
-      ua =>
-        controllers.ceaseTrading.routes.ContactDetailsController
-          .onPageLoad(ua.id, NormalMode) // TODO: change to CYA page once its built
+      ua => controllers.ceaseTrading.routes.AddressLookupController.start(AddressType.Agent, ua.id)
     case AgentAddressPage           =>
-      ua =>
-        controllers.ceaseTrading.routes.AreYouAnAgentController
-          .onPageLoad(ua.id, NormalMode) // TODO: Change this to why stopping self-employment
-    case HomeAddressPage            =>
-      ua =>
-        controllers.ceaseTrading.routes.AreYouAnAgentController
-          .onPageLoad(ua.id, NormalMode) // TODO: Change this to when did you move to home address
-    case PreviousHomeAddressPage    =>
-      ua =>
-        controllers.ceaseTrading.routes.AreYouAnAgentController
-          .onPageLoad(ua.id, NormalMode) // TODO: Change this to contact details
+      ua => controllers.ceaseTrading.routes.WhyStopSelfEmploymentController.onPageLoad(ua.id, NormalMode)
+    case WhyStopSelfEmploymentPage  =>
+      ua => controllers.ceaseTrading.routes.SelfEmploymentStopDateController.onPageLoad(ua.id, NormalMode)
+    case SelfEmploymentStopDatePage =>
+      ua => controllers.ceaseTrading.routes.TradeController.onPageLoad(ua.id, NormalMode)
+    case TradePage                  =>
+      ua => controllers.ceaseTrading.routes.EnterNiNumberController.onPageLoad(ua.id, NormalMode)
+    case EnterNiNumberPage          =>
+      ua => controllers.ceaseTrading.routes.DoYouHaveUtrController.onPageLoad(ua.id, NormalMode)
+    case DoYouHaveUtrPage           =>
+      doYouHaveUtrNormalRoute
     case EnterUTRPage               =>
-      ua => controllers.ceaseTrading.routes.EnterUTRController.onPageLoad(ua.id, NormalMode) // TODO
+      ua => controllers.ceaseTrading.routes.NameController.onPageLoad(ua.id, NormalMode)
+    case NamePage                   =>
+      ua => controllers.ceaseTrading.routes.DoYouHavePreviousNameController.onPageLoad(ua.id, NormalMode)
     case DoYouHavePreviousNamePage  =>
-      ua =>
-        ua.get(DoYouHavePreviousNamePage) match {
-          case Some(true)  =>
-            controllers.ceaseTrading.routes.DoYouHavePreviousNameController // TODO: Enter Previous Name page
-              .onPageLoad(ua.id, NormalMode)
-          case Some(false) =>
-            controllers.ceaseTrading.routes.DoYouHavePreviousNameController // TODO: Enter DOB Name page
-              .onPageLoad(ua.id, NormalMode)
-          case _           =>
-            controllers.ceaseTrading.routes.StartController.onPageLoad()
-        }
+      doYouHavePreviousNameNormalRoute
     case EnterPreviousNamePage      =>
-      ua => controllers.ceaseTrading.routes.EnterPreviousNameController.onPageLoad(ua.id, NormalMode) // TODO dob page
-    case MoveAddressPage            =>
-      ua =>
-        ua.get(MoveAddressPage) match {
-          case Some(moveDate) if !LocalDate.parse(moveDate.toString).isBefore(LocalDate.now().minusYears(3)) =>
-            controllers.ceaseTrading.routes.MoveAddressController
-              .onPageLoad(ua.id, NormalMode) // TODO Previous address page
-          case Some(moveDate)                                                                                =>
-            controllers.ceaseTrading.routes.MoveAddressController // TODO contact details page
-              .onPageLoad(ua.id, NormalMode)
-          case _                                                                                             =>
-            controllers.ceaseTrading.routes.StartController.onPageLoad()
-        }
+      ua => controllers.ceaseTrading.routes.DateOfBirthController.onPageLoad(ua.id, NormalMode)
     case DateOfBirthPage            =>
-      ua => controllers.ceaseTrading.routes.DateOfBirthController.onPageLoad(ua.id, NormalMode) // TODO home address
+      ua => controllers.ceaseTrading.routes.AddressLookupController.start(AddressType.Home, ua.id)
+    case HomeAddressPage            =>
+      ua => controllers.ceaseTrading.routes.MoveAddressController.onPageLoad(ua.id, NormalMode)
+    case PreviousHomeAddressPage    =>
+      ua => controllers.ceaseTrading.routes.ContactDetailsController.onPageLoad(ua.id, NormalMode)
+    case MoveAddressPage            =>
+      moveAddressNormalRoute
+    case ContactDetailsPage         =>
+      ua => controllers.ceaseTrading.routes.CheckYourAnswersController.onPageLoad(ua.id)
     case _                          =>
       _ => controllers.ceaseTrading.routes.StartController.onPageLoad()
   }
@@ -148,6 +91,53 @@ class CeaseTradingNavigator @Inject() () extends Navigator {
   private def checkYourAnswersRoute(ua: UserAnswers): Call =
     controllers.ceaseTrading.routes.AreYouAnAgentController
       .onPageLoad(ua.id, CheckMode) // TODO: Change this to CYA Page once its built
+
+  private def areYouAnAgentNormalRoute(ua: UserAnswers): Call =
+    ua.get(AreYouAnAgentPage) match {
+      case Some(true)  =>
+        controllers.ceaseTrading.routes.AgentDetailsController
+          .onPageLoad(ua.id, NormalMode)
+      case Some(false) =>
+        controllers.ceaseTrading.routes.WhyStopSelfEmploymentController
+          .onPageLoad(ua.id, NormalMode)
+      case _           =>
+        controllers.ceaseTrading.routes.StartController.onPageLoad()
+    }
+
+  private def doYouHaveUtrNormalRoute(ua: UserAnswers): Call =
+    ua.get(DoYouHaveUtrPage) match {
+      case Some(true)  =>
+        controllers.ceaseTrading.routes.EnterUTRController
+          .onPageLoad(ua.id, NormalMode)
+      case Some(false) =>
+        controllers.ceaseTrading.routes.NameController
+          .onPageLoad(ua.id, NormalMode)
+      case _           =>
+        controllers.ceaseTrading.routes.StartController.onPageLoad()
+    }
+
+  private def doYouHavePreviousNameNormalRoute(ua: UserAnswers): Call =
+    ua.get(DoYouHavePreviousNamePage) match {
+      case Some(true)  =>
+        controllers.ceaseTrading.routes.EnterPreviousNameController
+          .onPageLoad(ua.id, NormalMode)
+      case Some(false) =>
+        controllers.ceaseTrading.routes.DateOfBirthController
+          .onPageLoad(ua.id, NormalMode)
+      case _           =>
+        controllers.ceaseTrading.routes.StartController.onPageLoad()
+    }
+
+  private def moveAddressNormalRoute(ua: UserAnswers): Call =
+    ua.get(MoveAddressPage) match {
+      case Some(moveDate) if !LocalDate.parse(moveDate.toString).isBefore(LocalDate.now().minusYears(3)) =>
+        controllers.ceaseTrading.routes.AddressLookupController.start(AddressType.PreviousHome, ua.id)
+      case Some(moveDate)                                                                                =>
+        controllers.ceaseTrading.routes.ContactDetailsController
+          .onPageLoad(ua.id, NormalMode)
+      case _                                                                                             =>
+        controllers.ceaseTrading.routes.StartController.onPageLoad()
+    }
 
   private def areYouAnAgentCheckRoute(ua: UserAnswers): Call =
     ua.get(AreYouAnAgentPage) match {
