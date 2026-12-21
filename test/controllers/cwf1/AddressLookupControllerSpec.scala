@@ -61,7 +61,7 @@ class AddressLookupControllerSpec extends SpecBase with LogCapturing {
     (AddressType.PersonOrFirm, PersonOrFirmAddressPage, "cwf1.personOrFirmAddress", "person-firm")
   )
 
-  private val noAnswers: UserAnswers = UserAnswers(userAnswersId, testUserId, JourneyType.CWF1ST)
+  private val noAnswers: UserAnswers = UserAnswers(userAnswersId, testUserId, JourneyType.CWF1)
 
   private val allAddressesAskedFor: UserAnswers = noAnswers
     .update(AreYouAnAgentPage, true)

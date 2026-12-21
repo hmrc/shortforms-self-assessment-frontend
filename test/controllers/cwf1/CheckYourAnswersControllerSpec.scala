@@ -65,7 +65,7 @@ class CheckYourAnswersControllerSpec extends SpecBase with MockitoSugar with Tab
     }
 
     "must redirect to NI number when agent details and NI number are missing" in new Setup(
-      UserAnswers(userAnswersId, testUserId, JourneyType.CWF1ST)
+      UserAnswers(userAnswersId, testUserId, JourneyType.CWF1)
         .update(AreYouAnAgentPage, true)
     ) {
       val result = controllerUnderTest.onPageLoad(userAnswersId)(FakeRequest())
@@ -75,7 +75,7 @@ class CheckYourAnswersControllerSpec extends SpecBase with MockitoSugar with Tab
     }
 
     "must continue to the NI number when agent details are provided without a client reference" in new Setup(
-      UserAnswers(userAnswersId, testUserId, JourneyType.CWF1ST)
+      UserAnswers(userAnswersId, testUserId, JourneyType.CWF1)
         .update(AreYouAnAgentPage, true)
         .update(AgentDetailsPage, AgentDetails("Agent Name", None))
     ) {
