@@ -45,8 +45,8 @@ class DeclarationController @Inject() (
         _ =>
           Future.successful(
             Redirect(
-              controllers.ceaseTrading.routes.DeclarationController.onPageLoad(journeyId)
-            ) // TODO: Submission & Confirmation page
+              controllers.ceaseTrading.routes.ConfirmationController.onPageLoad(journeyId)
+            )
           )
       )
   }

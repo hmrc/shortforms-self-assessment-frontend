@@ -53,7 +53,7 @@ class DeclarationControllerSpec extends SpecBase with MockitoSugar {
     status(result) mustEqual SEE_OTHER
     redirectLocation(
       result
-    ).value mustEqual controllers.ceaseTrading.routes.DeclarationController // TODO: Change to Confirmation Controller
+    ).value mustEqual controllers.ceaseTrading.routes.ConfirmationController
       .onPageLoad(userAnswersId)
       .url
   }

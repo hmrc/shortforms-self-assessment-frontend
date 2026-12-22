@@ -987,3 +987,7 @@ ceaseTrading.confirmation.next.content = Thank you for telling us that you are s
 ceaseTrading.confirmation.backToAccount = Back to your account
 ceaseTrading.confirmation.backToAccount.hidden = account homepage
 
+ceaseTrading.checkYourAnswers.title = Check your answers before sending your application
+ceaseTrading.checkYourAnswers.heading = Check your answers before sending your application
+
+
