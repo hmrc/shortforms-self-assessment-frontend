@@ -30,7 +30,16 @@
     hmrcStandardPage: HmrcStandardPage
 )
 
-@(pageTitle: String, showBackLink: Boolean = true, backLinkUrl: Option[String] = None, timeout: Boolean = true, showSignOut: Boolean = true, showHmrcBanner: Boolean = false, showServiceLink: Boolean = true)(contentBlock: Html)(implicit rh: RequestHeader, messages: Messages)
+@(
+        pageTitle: String,
+        showBackLink: Boolean = true,
+        backLinkUrl: Option[String] = None,
+        timeout: Boolean = true,
+        showSignOut: Boolean = true,
+        signOutUrl: String = controllers.auth.routes.AuthController.signOut().url,
+        showHmrcBanner: Boolean = false,
+        showServiceLink: Boolean = true
+)(contentBlock: Html)(implicit rh: RequestHeader, messages: Messages)
 
 @service = @{ServiceProps.get}
 
@@ -43,7 +52,7 @@
             countdown           = Some(appConfig.countdown),
             keepAliveUrl        = Some(rh.uri),
             keepAliveButtonText = Some(messages("timeout.keepAlive")),
-            signOutUrl          = Some(controllers.auth.routes.AuthController.signOut().url),
+            signOutUrl          = Some(signOutUrl),
             signOutButtonText   = Some(messages("timeout.signOut")),
             title               = Some(messages("timeout.title")),
             message             = Some(messages("timeout.message")),
@@ -66,7 +75,7 @@
     ),
     serviceURLs = ServiceURLs(
         serviceUrl = if(showServiceLink) Some(service.interruptionPage) else None,
-        signOutUrl = if(showSignOut) Some(controllers.auth.routes.AuthController.signOut().url) else None
+        signOutUrl = if(showSignOut) Some(signOutUrl) else None
     ),
     banners = Banners(
         displayHmrcBanner = showHmrcBanner,
