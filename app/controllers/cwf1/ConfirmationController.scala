@@ -18,7 +18,7 @@ package controllers.cwf1
 
 import controllers.{AppController, AppControllerComponents}
 import handlers.ErrorHandler
-import models.JourneyType.CWF1ST
+import models.JourneyType.CWF1
 import models.UserAnswers
 import play.api.mvc.{Action, AnyContent}
 import repositories.SessionRepository
@@ -38,7 +38,7 @@ class ConfirmationController @Inject() (
   def onPageLoad(journeyId: String): Action[AnyContent] =
     IdentifierAction.async { implicit request =>
       sessionRepository
-        .get(journeyId, request.userId, CWF1ST)
+        .get(journeyId, request.userId, CWF1)
         .flatMap {
           case Some(UserAnswers(_, _, _, _, _, Some(confirmation))) =>
             val timestamp = submissionTimestamp(confirmation.receivedTimestamp)

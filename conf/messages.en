@@ -990,4 +990,7 @@ ceaseTrading.confirmation.backToAccount.hidden = account homepage
 ceaseTrading.checkYourAnswers.title = Check your answers before sending your application
 ceaseTrading.checkYourAnswers.heading = Check your answers before sending your application
 
-
+ceaseTrading.leave.form.title = Do you want to continue?
+ceaseTrading.leave.form.description = All the data that you have entered is saved at the moment. You can either carry on with the form or go back to the start. Your current data will be lost if you start again.
+ceaseTrading.leave.form.continue = Return to the form
+ceaseTrading.leave.form.start = Go back to the start

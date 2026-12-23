@@ -85,7 +85,7 @@ class AddressLookupConfiguration @Inject() (appConfig: FrontendAppConfig, messag
       "version" -> 2,
       "options" -> Json.obj(
         "continueUrl"              -> s"${appConfig.host}${callback.url}",
-        "serviceHref"              -> s"${appConfig.host}${landingPage.url}",
+        "serviceHref"              -> s"${appConfig.host}${ServiceProps.get.interruptionPage}",
         "signOutHref"              -> s"${appConfig.host}${controllers.auth.routes.AuthController.signOut().url}",
         "phaseFeedbackLink"        -> appConfig.feedbackUrl,
         "deskProServiceName"       -> appConfig.appName,

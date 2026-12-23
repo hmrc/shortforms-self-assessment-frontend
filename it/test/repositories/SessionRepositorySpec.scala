@@ -114,7 +114,7 @@ class SessionRepositorySpec
       insert(userAnswers).futureValue
 
       repository
-        .get(userAnswers.id, userId, models.JourneyType.CWF1ST)
+        .get(userAnswers.id, userId, models.JourneyType.CWF1)
         .futureValue must not be defined
     }
 
@@ -192,7 +192,7 @@ class SessionRepositorySpec
       insert(userAnswers).futureValue
 
       repository
-        .clear(userAnswers.id, userId, models.JourneyType.CWF1ST)
+        .clear(userAnswers.id, userId, models.JourneyType.CWF1)
         .futureValue mustEqual true
 
       repository

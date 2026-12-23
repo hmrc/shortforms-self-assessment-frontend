@@ -95,7 +95,7 @@ class CWF1SubmissionServiceSpec extends SpecBase with MockitoSugar with LogCaptu
           result.failed.futureValue.getMessage mustBe "Document did not match schema"
 
           verify(builder)
-            .build(eqTo("CWF1ST"), eqTo("session-id-123"), eqTo(completeUserAnswers.userId), eqTo(Individual), any)
+            .build(eqTo("CWF1"), eqTo("session-id-123"), eqTo(completeUserAnswers.userId), eqTo(Individual), any)
 
           val log = logs.loneElement
           log.getLevel mustBe Level.ERROR
@@ -120,7 +120,7 @@ class CWF1SubmissionServiceSpec extends SpecBase with MockitoSugar with LogCaptu
         result.futureValue mustBe Right(fakeIFormsResult)
 
         verify(builder)
-          .build(eqTo("CWF1ST"), eqTo("session-id-123"), eqTo(completeUserAnswers.userId), eqTo(Individual), any)
+          .build(eqTo("CWF1"), eqTo("session-id-123"), eqTo(completeUserAnswers.userId), eqTo(Individual), any)
         verify(connector).submit(fakeIFormsPayload)
       }
     }

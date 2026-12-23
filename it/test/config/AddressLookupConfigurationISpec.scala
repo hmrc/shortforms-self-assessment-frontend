@@ -17,7 +17,7 @@
 package config
 
 import base.ISpecBase
-import play.api.libs.json.{JsObject, JsValue}
+import play.api.libs.json.JsObject
 import play.api.mvc.Request
 import play.api.test.FakeRequest
 
@@ -26,17 +26,25 @@ class AddressLookupConfigurationISpec extends ISpecBase {
   private val landingPage = controllers.sa1.routes.StartController.onPageLoad()
 
   private val configProviderUnderTest = app.injector.instanceOf[AddressLookupConfiguration]
-  private val configUnderTest         =
+
+  private given Request[?] =
+    FakeRequest("GET", "/self-assessment-forms/sa1/address")
+
+  private val configUnderTest =
     configProviderUnderTest(callback, landingPage, "sa1.address")
 
-  private given Request[?] = FakeRequest()
-
   "ALF configuration" - {
+
     "must use absolute callbacks, standard country routing and 35-character manual address limits" in {
       (configUnderTest \ "version").as[Int] mustBe 2
-      val options     = (configUnderTest \ "options").as[JsObject]
+
+      val options = (configUnderTest \ "options").as[JsObject]
+
       (options \ "continueUrl").as[String] mustBe s"http://localhost:10081${callback.url}"
-      (options \ "serviceHref").as[String] mustBe s"http://localhost:10081${landingPage.url}"
+
+      (options \ "serviceHref").as[String] mustBe
+        "http://localhost:10081/self-assessment-forms/sa1/leave-form"
+
       (options \ "ukMode").as[Boolean] mustBe false
       (options \ "disableTranslations").as[Boolean] mustBe true
       val manualEntry = (options \ "manualAddressEntryConfig").as[JsObject]
@@ -49,7 +57,9 @@ class AddressLookupConfigurationISpec extends ISpecBase {
         "addressLine3" -> "Address line 3 must be 35 characters or less",
         "town"         -> "Town or city must be 35 characters or less"
       )
+
       (manualEntry \ "showOrganisationName").as[Boolean] mustBe false
+
       (manualEntry \ "mandatoryFields").as[JsObject] mustBe play.api.libs.json.Json.obj(
         "addressLine1" -> true,
         "addressLine2" -> false,
@@ -60,8 +70,10 @@ class AddressLookupConfigurationISpec extends ISpecBase {
       (options \ "timeoutConfig" \ "timeoutAmount").as[Int] mustBe 900
       (options \ "signOutHref").as[String] mustBe
         s"http://localhost:10081${_root_.controllers.auth.routes.AuthController.signOut().url}"
+
       (configUnderTest \ "labels" \ "en" \ "appLevelLabels" \ "navTitle").as[String] mustBe
-        messages(app)("service.name")
+        messages(app)("service.sa1.name")
+
       (options \ "showBackButtons").as[Boolean] mustBe true
       (options \ "showPhaseBanner").as[Boolean] mustBe false
       (options \ "includeHMRCBranding").as[Boolean] mustBe false
@@ -79,7 +91,8 @@ class AddressLookupConfigurationISpec extends ISpecBase {
     }
 
     "must configure all five English address screens using supplied wording" in {
-      val labels           = (configUnderTest \ "labels" \ "en").as[JsObject]
+      val labels = (configUnderTest \ "labels" \ "en").as[JsObject]
+
       val expectedHeadings = Map(
         "countryPickerLabels" -> "What is the country or territory of your home address?",
         "lookupPageLabels"    -> "Search for your address",
@@ -128,16 +141,26 @@ class AddressLookupConfigurationISpec extends ISpecBase {
     "must use the supplied message prefix for CWF1 page wording and keep shared field labels" in {
       val cwf1Callback =
         controllers.cwf1.routes.AddressLookupController.callback(models.cwf1.AddressType.Agent, userAnswersId)
-      val cwf1Request  = FakeRequest("GET", s"/self-assessment-forms/cwf1/address/agent/$userAnswersId")
-      val cwf1Config   = configProviderUnderTest(
+
+      val cwf1Request =
+        FakeRequest("GET", s"/self-assessment-forms/cwf1/address/agent/$userAnswersId")
+
+      val cwf1Config = configProviderUnderTest(
         cwf1Callback,
         controllers.cwf1.routes.StartController.onPageLoad(),
         models.cwf1.AddressType.Agent.messagePrefix
       )(cwf1Request)
       val labels       = (cwf1Config \ "labels" \ "en").as[JsObject]
 
-      (cwf1Config \ "options" \ "continueUrl").as[String] mustBe s"http://localhost:10081${cwf1Callback.url}"
-      (labels \ "appLevelLabels" \ "navTitle").as[String] mustBe messages(app)("service.cwf1.name")
+      (cwf1Config \ "options" \ "continueUrl").as[String] mustBe
+        s"http://localhost:10081${cwf1Callback.url}"
+
+      (cwf1Config \ "options" \ "serviceHref").as[String] mustBe
+        "http://localhost:10081/self-assessment-forms/cwf1/leave-form"
+
+      (labels \ "appLevelLabels" \ "navTitle").as[String] mustBe
+        messages(app)("service.cwf1.name")
+
       Map(
         "countryPickerLabels" -> "What is the country or territory of the agent’s address?",
         "lookupPageLabels"    -> "Search for the agent’s address",
