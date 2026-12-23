@@ -24,7 +24,7 @@ import navigation.{CeaseTradingNavigator, FakeNavigator}
 import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito.{verify, when}
 import org.scalatestplus.mockito.MockitoSugar
-import pages.ceaseTrading.EnterPreviousNamePage
+import pages.ceaseTrading.{DoYouHavePreviousNamePage, EnterPreviousNamePage}
 import play.api.data.Form
 import play.api.mvc.Call
 import play.api.test.FakeRequest
@@ -43,6 +43,9 @@ class EnterPreviousNameControllerSpec extends SpecBase with MockitoSugar {
 
     "must return OK and the correct view for a GET" in new Setup {
       val userAnswers: UserAnswers = emptyUserAnswers
+        .set(DoYouHavePreviousNamePage, true)
+        .success
+        .value
 
       private val result = controllerUnderTest.onPageLoad(userAnswersId, NormalMode)(FakeRequest())
 
@@ -57,8 +60,13 @@ class EnterPreviousNameControllerSpec extends SpecBase with MockitoSugar {
     }
 
     "must populate the view correctly on a GET when the question has previously been answered" in new Setup {
-      val userAnswers: UserAnswers =
-        emptyUserAnswers.set(EnterPreviousNamePage, "Scott").success.value
+      val userAnswers: UserAnswers = emptyUserAnswers
+        .set(DoYouHavePreviousNamePage, true)
+        .success
+        .value
+        .set(EnterPreviousNamePage, "Scott")
+        .success
+        .value
 
       private val result = controllerUnderTest.onPageLoad(userAnswersId, NormalMode)(FakeRequest())
 
@@ -73,7 +81,7 @@ class EnterPreviousNameControllerSpec extends SpecBase with MockitoSugar {
     }
 
     "must redirect to the next page when valid data is submitted" in new Setup {
-      val userAnswers: UserAnswers = emptyUserAnswers
+      val userAnswers: UserAnswers = emptyUserAnswers.set(DoYouHavePreviousNamePage, true).success.value
       private val request          = FakeRequest().withFormUrlEncodedBody(("value", "Scott"))
 
       when(mockSessionRepository.set(any[UserAnswers]))
@@ -88,7 +96,7 @@ class EnterPreviousNameControllerSpec extends SpecBase with MockitoSugar {
     }
 
     "must return a Bad Request and errors when invalid data is submitted" in new Setup {
-      val userAnswers: UserAnswers = emptyUserAnswers
+      val userAnswers: UserAnswers = emptyUserAnswers.set(DoYouHavePreviousNamePage, true).success.value
 
       private val invalidValue = "a" * 101
 
@@ -106,6 +114,28 @@ class EnterPreviousNameControllerSpec extends SpecBase with MockitoSugar {
         eqTo(userAnswersId),
         eqTo(NormalMode)
       )(any(), any())
+    }
+
+    "must redirect to Do you have a previous name when that answer hasn't been given" in new Setup {
+      val userAnswers: UserAnswers = emptyUserAnswers
+
+      private val result = controllerUnderTest.onPageLoad(userAnswersId, NormalMode)(FakeRequest())
+
+      status(result) mustEqual SEE_OTHER
+      redirectLocation(result) mustBe Some(
+        controllers.ceaseTrading.routes.DoYouHavePreviousNameController.onPageLoad(userAnswersId, NormalMode).url
+      )
+    }
+
+    "must redirect to Do you have a previous name when that answer is no" in new Setup {
+      val userAnswers: UserAnswers = emptyUserAnswers.set(DoYouHavePreviousNamePage, false).success.value
+
+      private val result = controllerUnderTest.onPageLoad(userAnswersId, NormalMode)(FakeRequest())
+
+      status(result) mustEqual SEE_OTHER
+      redirectLocation(result) mustBe Some(
+        controllers.ceaseTrading.routes.DoYouHavePreviousNameController.onPageLoad(userAnswersId, NormalMode).url
+      )
     }
   }
 

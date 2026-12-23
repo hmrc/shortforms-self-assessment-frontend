@@ -29,8 +29,8 @@ object SelfEmploymentStopDateSummary {
 
   private val dateFormatter = DateTimeFormatter.ofPattern("d MMMM yyyy")
 
-  def row(answers: UserAnswers)(implicit messages: Messages): Seq[SummaryListRow] =
-    answers.get(SelfEmploymentStopDatePage).toSeq.map { answer =>
+  def row(answers: UserAnswers)(implicit messages: Messages): Option[SummaryListRow] =
+    answers.get(SelfEmploymentStopDatePage).map { answer =>
       SummaryListRowViewModel(
         key = "ceaseTrading.selfEmploymentStopDate.checkYourAnswersLabel",
         value = ValueViewModel(answer.format(dateFormatter)),

@@ -31,7 +31,7 @@ class TradeSummarySpec extends SpecBase {
 
     "must return no rows when trade answer does not exist" in {
       val result =
-        TradeSummary.rows(emptyUserAnswers)(msgs)
+        TradeSummary.row(emptyUserAnswers)(msgs)
 
       result mustBe empty
     }
@@ -46,18 +46,16 @@ class TradeSummarySpec extends SpecBase {
           .value
 
       val result =
-        TradeSummary.rows(userAnswers)(msgs).value
+        TradeSummary.row(userAnswers)(msgs).value
 
-      result must have size 1
-
-      result.head.value.content mustBe Text(trade)
+      result.value.content mustBe Text(trade)
 
       val expectedUrl =
         controllers.ceaseTrading.routes.TradeController
           .onPageLoad(userAnswersId, CheckMode)
           .url
 
-      val actionItem = result.head.actions.value.items.loneElement
+      val actionItem = result.actions.value.items.loneElement
 
       actionItem.href mustBe expectedUrl
     }

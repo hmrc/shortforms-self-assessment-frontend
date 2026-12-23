@@ -27,7 +27,7 @@ import viewmodels.implicits.*
 
 object WhyStopSelfEmploymentSummary {
 
-  def rows(answers: UserAnswers)(implicit messages: Messages): Option[Seq[SummaryListRow]] =
+  def row(answers: UserAnswers)(implicit messages: Messages): Option[SummaryListRow] =
     answers.get(WhyStopSelfEmploymentPage).map { answer =>
       val value = answer match {
         case WhyStopSelfEmployment.NoLongerSelfEmployed =>
@@ -37,22 +37,20 @@ object WhyStopSelfEmploymentSummary {
           messages("ceaseTrading.whyStopSelfEmployment.radio.neverBeenSelfEmployed")
       }
 
-      Seq(
-        SummaryListRowViewModel(
-          key = "ceaseTrading.whyStopSelfEmployment.checkYourAnswersLabel",
-          value = ValueViewModel(Text(value)),
-          actions = Seq(
-            ActionItemViewModel(
-              "site.change",
-              controllers.ceaseTrading.routes.WhyStopSelfEmploymentController
-                .onPageLoad(answers.id, CheckMode)
-                .url
-            )
-              .withVisuallyHiddenText(
-                messages("ceaseTrading.whyStopSelfEmployment.change.hidden")
-              )
-              .withAttribute("id" -> "why-stop-self-employment")
+      SummaryListRowViewModel(
+        key = "ceaseTrading.whyStopSelfEmployment.checkYourAnswersLabel",
+        value = ValueViewModel(Text(value)),
+        actions = Seq(
+          ActionItemViewModel(
+            "site.change",
+            controllers.ceaseTrading.routes.WhyStopSelfEmploymentController
+              .onPageLoad(answers.id, CheckMode)
+              .url
           )
+            .withVisuallyHiddenText(
+              messages("ceaseTrading.whyStopSelfEmployment.change.hidden")
+            )
+            .withAttribute("id" -> "why-stop-self-employment")
         )
       )
     }

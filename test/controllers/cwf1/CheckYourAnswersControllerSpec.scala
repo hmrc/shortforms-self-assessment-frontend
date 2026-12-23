@@ -25,7 +25,7 @@ import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito.{verify, when}
 import org.scalatest.prop.TableDrivenPropertyChecks
 import org.scalatestplus.mockito.MockitoSugar
-import pages.EnterNiNumberPage
+import pages.{EnterNiNumberPage, HomeAddressPage}
 import pages.cwf1.*
 import play.api.i18n.Messages
 import play.api.mvc.{Call, Request}

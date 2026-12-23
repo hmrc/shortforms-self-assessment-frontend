@@ -14,11 +14,14 @@
  * limitations under the License.
  */
 
-package pages.ceaseTrading
+package pages
 
+import models.UserAnswers
 import models.address.ConfirmedAddress
-import pages.QuestionPage
+import pages.cwf1.IsBusinessAddressSameAsHomeAddressPage
 import play.api.libs.json.JsPath
+
+import scala.util.{Success, Try}
 
 case object AgentAddressPage extends QuestionPage[ConfirmedAddress] {
   override def path: JsPath = JsPath \ toString
@@ -30,10 +33,38 @@ case object HomeAddressPage extends QuestionPage[ConfirmedAddress] {
   override def path: JsPath = JsPath \ toString
 
   override def toString: String = "homeAddress"
+
+  override def cleanup(
+    value: Option[ConfirmedAddress],
+    userAnswers: UserAnswers
+  ): Try[UserAnswers] =
+    value match {
+      case Some(homeAddress) =>
+        if (userAnswers.get(IsBusinessAddressSameAsHomeAddressPage).contains(true)) {
+          userAnswers.set(BusinessAddressPage, homeAddress)
+        } else {
+          Success(userAnswers)
+        }
+
+      case None =>
+        super.cleanup(value, userAnswers)
+    }
 }
 
 case object PreviousHomeAddressPage extends QuestionPage[ConfirmedAddress] {
   override def path: JsPath = JsPath \ toString
 
   override def toString: String = "previousHomeAddress"
+}
+
+case object BusinessAddressPage extends QuestionPage[ConfirmedAddress] {
+  override def path: JsPath = JsPath \ toString
+
+  override def toString: String = "businessAddress"
+}
+
+case object PersonOrFirmAddressPage extends QuestionPage[ConfirmedAddress] {
+  override def path: JsPath = JsPath \ toString
+
+  override def toString: String = "personOrFirmAddress"
 }

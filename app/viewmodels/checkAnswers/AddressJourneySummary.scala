@@ -20,7 +20,7 @@ import models.UserAnswers
 import models.address.{AddressDetails, ConfirmedAddress}
 import models.cwf1.AddressType
 import pages.cwf1.*
-import pages.{AddressPage, QuestionPage}
+import pages.{AddressPage, AgentAddressPage, BusinessAddressPage, HomeAddressPage, PersonOrFirmAddressPage, PreviousHomeAddressPage, QuestionPage}
 import play.api.i18n.Messages
 import play.twirl.api.HtmlFormat
 import uk.gov.hmrc.govukfrontend.views.viewmodels.content.{HtmlContent, Text}

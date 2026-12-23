@@ -28,8 +28,8 @@ import navigation.CeaseTradingNavigator
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito.{mock, verify, verifyNoInteractions, when}
-import pages.Page
-import pages.ceaseTrading.*
+import pages.{AgentAddressPage, HomeAddressPage, Page, PreviousHomeAddressPage}
+import pages.ceaseTrading.{AreYouAnAgentPage, MoveAddressPage}
 import play.api.Logger
 import play.api.libs.json.{JsObject, Json}
 import play.api.mvc.{Call, RequestHeader, Result}
@@ -39,6 +39,7 @@ import repositories.SessionRepository
 import uk.gov.hmrc.http.HeaderCarrier
 import uk.gov.hmrc.play.bootstrap.tools.LogCapturing
 
+import java.time.LocalDate
 import scala.concurrent.Future
 
 class AddressLookupControllerSpec extends SpecBase with LogCapturing {
@@ -56,6 +57,26 @@ class AddressLookupControllerSpec extends SpecBase with LogCapturing {
     (AddressType.Agent, AgentAddressPage, "ceaseTrading.agentAddress", "agent"),
     (AddressType.Home, HomeAddressPage, "ceaseTrading.homeAddress", "home"),
     (AddressType.PreviousHome, PreviousHomeAddressPage, "ceaseTrading.previousHomeAddress", "previous-home")
+  )
+
+  private val noAnswers: UserAnswers = UserAnswers(userAnswersId, testUserId, JourneyType.CeaseTrading)
+
+  private def movedYearsAgo(years: Long): UserAnswers =
+    noAnswers.set(MoveAddressPage, LocalDate.now().minusYears(years)).success.value
+
+  private val agentQuestion: Mode => Call = mode => routes.AreYouAnAgentController.onPageLoad(userAnswersId, mode)
+  private val moveQuestion: Mode => Call  = mode => routes.MoveAddressController.onPageLoad(userAnswersId, mode)
+
+  private val notApplicable: Seq[(String, AddressType, UserAnswers, Mode => Call)] = Seq(
+    (
+      "the user is not an agent",
+      AddressType.Agent,
+      noAnswers.set(AreYouAnAgentPage, false).success.value,
+      agentQuestion
+    ),
+    ("the agent question is unanswered", AddressType.Agent, noAnswers, agentQuestion),
+    ("the user moved more than 3 years ago", AddressType.PreviousHome, movedYearsAgo(4), moveQuestion),
+    ("the move date is unanswered", AddressType.PreviousHome, noAnswers, moveQuestion)
   )
 
   "AddressLookupController" - {
@@ -130,9 +151,53 @@ class AddressLookupControllerSpec extends SpecBase with LogCapturing {
         }
       }
     }
+
+    notApplicable.foreach { (reason, addressType, blockedAnswers, question) =>
+      s"for the $addressType address when $reason" - {
+        Seq(false, true).foreach { changing =>
+          val mode: Mode   = if (changing) CheckMode else NormalMode
+          val actionName   = if (changing) "change" else "start"
+          val callbackName = if (changing) "callbackChange" else "callback"
+
+          s"$actionName must redirect to the question without initialising ALF" in new Setup {
+            override def answers: UserAnswers = blockedAnswers
+
+            private val result = startJourney(addressType, changing)
+
+            status(result) mustBe SEE_OTHER
+            redirectLocation(result).value mustBe question(mode).url
+            verifyNoInteractions(mockConfiguration, mockConnector, mockSessionRepository, mockNavigator)
+          }
+
+          s"$callbackName must redirect to the question without retrieving or saving the address" in new Setup {
+            override def answers: UserAnswers = blockedAnswers
+
+            private val result = confirmAddress(addressType, changing)
+
+            status(result) mustBe SEE_OTHER
+            redirectLocation(result).value mustBe question(mode).url
+            verifyNoInteractions(mockConnector, mockSessionRepository, mockNavigator)
+          }
+        }
+      }
+    }
+
+    "must allow the PreviousHome address when the user moved exactly 3 years ago" in new Setup {
+      override def answers: UserAnswers = movedYearsAgo(3)
+
+      redirectLocation(startJourney(AddressType.PreviousHome, changing = false)).value mustBe alfUrl
+    }
+
+    "must allow the Home address when the agent and move date questions are unanswered" in new Setup {
+      override def answers: UserAnswers = noAnswers
+
+      redirectLocation(startJourney(AddressType.Home, changing = false)).value mustBe alfUrl
+    }
   }
 
   trait Setup {
+    def answers: UserAnswers = movedYearsAgo(1).set(AreYouAnAgentPage, true).success.value
+
     val alfUrl: String              = "http://localhost:9028/lookup-address/test-alf-journey"
     val nextPage: Call              = Call(GET, "/next-page")
     val configuration: JsObject     = Json.obj("version" -> 2)
@@ -160,7 +225,7 @@ class AddressLookupControllerSpec extends SpecBase with LogCapturing {
     when(mockNavigator.nextPage(any[Page], any[Mode], any[UserAnswers])).thenReturn(nextPage)
 
     lazy val controller = new AddressLookupController(
-      new MockAppControllerComponents(UserAnswers(userAnswersId, testUserId, JourneyType.CeaseTrading)),
+      new MockAppControllerComponents(answers),
       mockConnector,
       mockConfiguration,
       mockSessionRepository,

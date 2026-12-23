@@ -18,6 +18,7 @@ package pages.cwf1
 
 import base.SpecBase
 import models.address.{AddressDetails, ConfirmedAddress}
+import pages.PersonOrFirmAddressPage
 
 class DoYouWorkForAnotherPersonOrFirmPageSpec extends SpecBase {
 

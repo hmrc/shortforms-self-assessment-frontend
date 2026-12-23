@@ -19,7 +19,7 @@ package models.cwf1.submission
 import models.address.AddressDetails
 import models.{ContactDetails, UserAnswers}
 import pages.cwf1.*
-import pages.{EnterNiNumberPage, EnterUTRPage}
+import pages.{EnterNiNumberPage, EnterUTRPage, HomeAddressPage, PreviousHomeAddressPage}
 import utils.DateTimeFormats.forIFormsDataItem
 
 import java.time.LocalDate

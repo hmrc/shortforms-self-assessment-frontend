@@ -17,7 +17,7 @@
 package pages.cwf1
 
 import models.UserAnswers
-import pages.QuestionPage
+import pages.{PreviousHomeAddressPage, QuestionPage}
 import play.api.libs.json.JsPath
 
 import java.time.LocalDate
