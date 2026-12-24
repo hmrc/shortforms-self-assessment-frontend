@@ -18,6 +18,7 @@ package pages.cwf1
 
 import base.SpecBase
 import models.address.{AddressDetails, ConfirmedAddress, Country}
+import pages.{BusinessAddressPage, HomeAddressPage}
 
 class AddressPagesSpec extends SpecBase {
 

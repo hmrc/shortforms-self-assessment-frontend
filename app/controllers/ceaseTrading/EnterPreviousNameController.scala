@@ -18,10 +18,10 @@ package controllers.ceaseTrading
 
 import controllers.{AppController, AppControllerComponents}
 import forms.ceaseTrading.EnterPreviousNameFormProvider
-import models.Mode
+import models.{Mode, UserAnswers}
 import navigation.CeaseTradingNavigator
-import pages.ceaseTrading.EnterPreviousNamePage
-import play.api.mvc.{Action, AnyContent}
+import pages.ceaseTrading.{DoYouHavePreviousNamePage, EnterPreviousNamePage}
+import play.api.mvc.{Action, AnyContent, Result}
 import repositories.SessionRepository
 import views.html.ceaseTrading.EnterPreviousNameView
 
@@ -38,28 +38,40 @@ class EnterPreviousNameController @Inject() (
 
   private val form = formProvider()
 
-  def onPageLoad(journeyId: String, mode: Mode): Action[AnyContent] = CeaseTradingDataAction(journeyId) {
+  def onPageLoad(journeyId: String, mode: Mode): Action[AnyContent] = CeaseTradingDataAction(journeyId).async {
     implicit request =>
+      whenPreviousName(request.userAnswers, mode) {
+        val preparedForm = request.userAnswers.get(EnterPreviousNamePage) match {
+          case None        => form
+          case Some(value) => form.fill(value)
+        }
 
-      val preparedForm = request.userAnswers.get(EnterPreviousNamePage) match {
-        case None        => form
-        case Some(value) => form.fill(value)
+        Future.successful(Ok(view(preparedForm, journeyId, mode)))
       }
-
-      Ok(view(preparedForm, journeyId, mode))
   }
 
   def onSubmit(journeyId: String, mode: Mode): Action[AnyContent] = CeaseTradingDataAction(journeyId).async {
     implicit request =>
-      form
-        .bindFromRequest()
-        .fold(
-          formWithErrors => Future.successful(BadRequest(view(formWithErrors, journeyId, mode))),
-          value =>
-            for
-              updatedAnswers <- Future.fromTry(request.userAnswers.set(EnterPreviousNamePage, value))
-              _              <- sessionRepository.set(updatedAnswers)
-            yield Redirect(navigator.nextPage(EnterPreviousNamePage, mode, updatedAnswers))
-        )
+      whenPreviousName(request.userAnswers, mode) {
+        form
+          .bindFromRequest()
+          .fold(
+            formWithErrors => Future.successful(BadRequest(view(formWithErrors, journeyId, mode))),
+            value =>
+              for
+                updatedAnswers <- Future.fromTry(request.userAnswers.set(EnterPreviousNamePage, value))
+                _              <- sessionRepository.set(updatedAnswers)
+              yield Redirect(navigator.nextPage(EnterPreviousNamePage, mode, updatedAnswers))
+          )
+      }
   }
+
+  private def whenPreviousName(ua: UserAnswers, mode: Mode)(
+    block: => Future[Result]
+  ): Future[Result] =
+    if (ua.get(DoYouHavePreviousNamePage).contains(true)) block
+    else
+      Future.successful(
+        Redirect(routes.DoYouHavePreviousNameController.onPageLoad(ua.id, mode))
+      )
 }

@@ -18,10 +18,10 @@ package controllers.ceaseTrading
 
 import controllers.{AppController, AppControllerComponents}
 import forms.ceaseTrading.AgentDetailsFormProvider
-import models.Mode
+import models.{Mode, UserAnswers}
 import navigation.CeaseTradingNavigator
-import pages.ceaseTrading.AgentDetailsPage
-import play.api.mvc.{Action, AnyContent}
+import pages.ceaseTrading.{AgentDetailsPage, AreYouAnAgentPage}
+import play.api.mvc.{Action, AnyContent, Result}
 import repositories.SessionRepository
 import views.html.ceaseTrading.AgentDetailsView
 
@@ -39,28 +39,40 @@ class AgentDetailsController @Inject() (
 
   val form = formProvider()
 
-  def onPageLoad(journeyId: String, mode: Mode): Action[AnyContent] = CeaseTradingDataAction(journeyId) {
+  def onPageLoad(journeyId: String, mode: Mode): Action[AnyContent] = CeaseTradingDataAction(journeyId).async {
     implicit request =>
+      whenAgent(request.userAnswers, mode) {
+        val preparedForm = request.userAnswers.get(AgentDetailsPage) match {
+          case None        => form
+          case Some(value) => form.fill(value)
+        }
 
-      val preparedForm = request.userAnswers.get(AgentDetailsPage) match {
-        case None        => form
-        case Some(value) => form.fill(value)
+        Future.successful(Ok(view(preparedForm, journeyId, mode)))
       }
-
-      Ok(view(preparedForm, journeyId, mode))
   }
 
   def onSubmit(journeyId: String, mode: Mode): Action[AnyContent] = CeaseTradingDataAction(journeyId).async {
     implicit request =>
-      form
-        .bindFromRequest()
-        .fold(
-          formWithErrors => Future.successful(BadRequest(view(formWithErrors, journeyId, mode))),
-          value =>
-            for {
-              updatedAnswers <- Future.fromTry(request.userAnswers.set(AgentDetailsPage, value))
-              _              <- sessionRepository.set(updatedAnswers)
-            } yield Redirect(navigator.nextPage(AgentDetailsPage, mode, updatedAnswers))
-        )
+      whenAgent(request.userAnswers, mode) {
+        form
+          .bindFromRequest()
+          .fold(
+            formWithErrors => Future.successful(BadRequest(view(formWithErrors, journeyId, mode))),
+            value =>
+              for {
+                updatedAnswers <- Future.fromTry(request.userAnswers.set(AgentDetailsPage, value))
+                _              <- sessionRepository.set(updatedAnswers)
+              } yield Redirect(navigator.nextPage(AgentDetailsPage, mode, updatedAnswers))
+          )
+      }
   }
+
+  private def whenAgent(ua: UserAnswers, mode: Mode)(
+    block: => Future[Result]
+  ): Future[Result] =
+    if (ua.get(AreYouAnAgentPage).contains(true)) block
+    else
+      Future.successful(
+        Redirect(routes.AreYouAnAgentController.onPageLoad(ua.id, mode))
+      )
 }

@@ -21,14 +21,15 @@ import connectors.AddressLookupConnector
 import controllers.{AppController, AppControllerComponents}
 import models.address.ConfirmedAddress
 import models.ceaseTrading.AddressType
-import models.{CheckMode, Mode, NormalMode}
+import models.{CheckMode, Mode, NormalMode, UserAnswers}
 import navigation.CeaseTradingNavigator
-import pages.QuestionPage
-import pages.ceaseTrading.*
+import pages.ceaseTrading.{AreYouAnAgentPage, MoveAddressPage}
+import pages.{AgentAddressPage, HomeAddressPage, PreviousHomeAddressPage, QuestionPage}
 import play.api.Logging
-import play.api.mvc.{Action, AnyContent, Call}
+import play.api.mvc.{Action, AnyContent, Call, Result}
 import repositories.SessionRepository
 
+import java.time.LocalDate
 import javax.inject.Inject
 import scala.concurrent.Future
 import scala.util.Failure
@@ -45,19 +46,21 @@ class AddressLookupController @Inject() (
   private val landingPage: Call = routes.StartController.onPageLoad()
 
   def start(addressType: AddressType, journeyId: String): Action[AnyContent] =
-    initialise(addressType, journeyId, routes.AddressLookupController.callback(addressType, journeyId))
+    initialise(addressType, journeyId, routes.AddressLookupController.callback(addressType, journeyId), NormalMode)
 
   def change(addressType: AddressType, journeyId: String): Action[AnyContent] =
-    initialise(addressType, journeyId, routes.AddressLookupController.callbackChange(addressType, journeyId))
+    initialise(addressType, journeyId, routes.AddressLookupController.callbackChange(addressType, journeyId), CheckMode)
 
-  private def initialise(addressType: AddressType, journeyId: String, callback: Call): Action[AnyContent] =
+  private def initialise(addressType: AddressType, journeyId: String, callback: Call, mode: Mode): Action[AnyContent] =
     CeaseTradingDataAction(journeyId).async { implicit request =>
-      connector
-        .initialise(configuration(callback, landingPage, addressType.messagePrefix))
-        .map(Redirect(_))
-        .andThen { case Failure(ex) =>
-          logger.error(s"Failed to initialise the CeaseTrading $addressType address lookup journey", ex)
-        }
+      whenApplicable(addressType, request.userAnswers, mode) {
+        connector
+          .initialise(configuration(callback, landingPage, addressType.messagePrefix))
+          .map(Redirect(_))
+          .andThen { case Failure(ex) =>
+            logger.error(s"Failed to initialise the CeaseTrading $addressType address lookup journey", ex)
+          }
+      }
     }
 
   def callback(addressType: AddressType, journeyId: String, id: String): Action[AnyContent] =
@@ -68,14 +71,16 @@ class AddressLookupController @Inject() (
 
   private def saveAddress(addressType: AddressType, journeyId: String, id: String, mode: Mode) =
     CeaseTradingDataAction(journeyId).async { implicit request =>
-      val page = addressPage(addressType)
-      (for {
-        address        <- if (id.trim.nonEmpty) connector.getAddress(id)
-                          else Future.failed(new IllegalArgumentException("ALF callback is missing its address ID"))
-        updatedAnswers <- Future.fromTry(request.userAnswers.set(page, address))
-        _              <- sessionRepository.set(updatedAnswers)
-      } yield Redirect(navigator.nextPage(page, mode, updatedAnswers))).andThen { case Failure(ex) =>
-        logger.error(s"Failed to retrieve or save the confirmed CeaseTrading $addressType address", ex)
+      whenApplicable(addressType, request.userAnswers, mode) {
+        val page = addressPage(addressType)
+        (for {
+          address        <- if (id.trim.nonEmpty) connector.getAddress(id)
+                            else Future.failed(new IllegalArgumentException("ALF callback is missing its address ID"))
+          updatedAnswers <- Future.fromTry(request.userAnswers.set(page, address))
+          _              <- sessionRepository.set(updatedAnswers)
+        } yield Redirect(navigator.nextPage(page, mode, updatedAnswers))).andThen { case Failure(ex) =>
+          logger.error(s"Failed to retrieve or save the confirmed CeaseTrading $addressType address", ex)
+        }
       }
     }
 
@@ -85,4 +90,24 @@ class AddressLookupController @Inject() (
       case AddressType.Home         => HomeAddressPage
       case AddressType.PreviousHome => PreviousHomeAddressPage
     }
+
+  private def whenApplicable(addressType: AddressType, ua: UserAnswers, mode: Mode)(
+    block: => Future[Result]
+  ): Future[Result] = {
+    val isAgent = ua.get(AreYouAnAgentPage).contains(true)
+
+    val needsPreviousAddress = ua.get(MoveAddressPage).exists { moveDate =>
+      !moveDate.isBefore(LocalDate.now().minusYears(3))
+    }
+
+    val redirectTo: Option[Call] = addressType match {
+      case AddressType.Agent if !isAgent                     =>
+        Some(routes.AreYouAnAgentController.onPageLoad(ua.id, mode))
+      case AddressType.PreviousHome if !needsPreviousAddress =>
+        Some(routes.MoveAddressController.onPageLoad(ua.id, mode))
+      case _                                                 => None
+    }
+
+    redirectTo.fold(block)(call => Future.successful(Redirect(call)))
+  }
 }

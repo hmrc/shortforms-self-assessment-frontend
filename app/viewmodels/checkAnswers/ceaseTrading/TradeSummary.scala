@@ -26,22 +26,20 @@ import viewmodels.implicits.*
 
 object TradeSummary {
 
-  def rows(answers: UserAnswers)(implicit messages: Messages): Option[Seq[SummaryListRow]] =
+  def row(answers: UserAnswers)(implicit messages: Messages): Option[SummaryListRow] =
     answers.get(TradePage).map { answer =>
-      Seq(
-        SummaryListRowViewModel(
-          key = "ceaseTrading.trade.checkYourAnswersLabel",
-          value = ValueViewModel(Text(answer)),
-          actions = Seq(
-            ActionItemViewModel(
-              "site.change",
-              controllers.ceaseTrading.routes.TradeController
-                .onPageLoad(answers.id, CheckMode)
-                .url
-            )
-              .withVisuallyHiddenText(messages("ceaseTrading.trade.change.hidden"))
-              .withAttribute("id" -> "trade")
+      SummaryListRowViewModel(
+        key = "ceaseTrading.trade.checkYourAnswersLabel",
+        value = ValueViewModel(Text(answer)),
+        actions = Seq(
+          ActionItemViewModel(
+            "site.change",
+            controllers.ceaseTrading.routes.TradeController
+              .onPageLoad(answers.id, CheckMode)
+              .url
           )
+            .withVisuallyHiddenText(messages("ceaseTrading.trade.change.hidden"))
+            .withAttribute("id" -> "trade")
         )
       )
     }

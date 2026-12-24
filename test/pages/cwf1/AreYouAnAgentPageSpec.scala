@@ -19,6 +19,7 @@ package pages.cwf1
 import base.SpecBase
 import models.address.{AddressDetails, ConfirmedAddress, Country}
 import models.cwf1.AgentDetails
+import pages.AgentAddressPage
 
 class AreYouAnAgentPageSpec extends SpecBase {
 

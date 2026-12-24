@@ -20,7 +20,7 @@ import base.SpecBase
 import models.address.{AddressDetails, ConfirmedAddress}
 import models.cwf1.AddressType
 import org.scalatest.LoneElement
-import pages.AddressPage
+import pages.{AddressPage, AgentAddressPage, BusinessAddressPage, HomeAddressPage, PersonOrFirmAddressPage, PreviousHomeAddressPage}
 import pages.cwf1.*
 import play.api.test.Helpers.stubMessages
 

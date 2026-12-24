@@ -25,6 +25,7 @@ import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito.{verify, when}
 import org.scalatestplus.mockito.MockitoSugar
 import pages.EnterUTRPage
+import pages.ceaseTrading.DoYouHaveUtrPage
 import play.api.data.Form
 import play.api.mvc.Call
 import play.api.test.FakeRequest
@@ -42,7 +43,7 @@ class EnterUTRControllerSpec extends SpecBase with MockitoSugar {
   "EnterUTR Controller" - {
 
     "must return OK and the correct view for a GET" in new Setup {
-      val userAnswers: UserAnswers = emptyUserAnswers
+      val userAnswers: UserAnswers = emptyUserAnswers.set(DoYouHaveUtrPage, true).success.value
 
       private val result = controllerUnderTest.onPageLoad(userAnswersId, NormalMode)(FakeRequest())
 
@@ -58,7 +59,13 @@ class EnterUTRControllerSpec extends SpecBase with MockitoSugar {
 
     "must populate the view correctly on a GET when the question has previously been answered" in new Setup {
       val userAnswers: UserAnswers =
-        emptyUserAnswers.set(EnterUTRPage, "1234567890").success.value
+        emptyUserAnswers
+          .set(DoYouHaveUtrPage, true)
+          .success
+          .value
+          .set(EnterUTRPage, "1234567890")
+          .success
+          .value
 
       private val result = controllerUnderTest.onPageLoad(userAnswersId, NormalMode)(FakeRequest())
 
@@ -73,7 +80,7 @@ class EnterUTRControllerSpec extends SpecBase with MockitoSugar {
     }
 
     "must redirect to the next page when valid data is submitted" in new Setup {
-      val userAnswers: UserAnswers = emptyUserAnswers
+      val userAnswers: UserAnswers = emptyUserAnswers.set(DoYouHaveUtrPage, true).success.value
       private val request          = FakeRequest().withFormUrlEncodedBody(("value", "1234567890"))
 
       when(mockSessionRepository.set(any[UserAnswers]))
@@ -87,7 +94,7 @@ class EnterUTRControllerSpec extends SpecBase with MockitoSugar {
     }
 
     "must return a Bad Request and errors when invalid data is submitted" in new Setup {
-      val userAnswers: UserAnswers = emptyUserAnswers
+      val userAnswers: UserAnswers = emptyUserAnswers.set(DoYouHaveUtrPage, true).success.value
       private val request          = FakeRequest().withFormUrlEncodedBody(("value", "123456789"))
       private val boundForm        = form.bind(Map("value" -> "123456789"))
 
@@ -101,6 +108,28 @@ class EnterUTRControllerSpec extends SpecBase with MockitoSugar {
         eqTo(userAnswersId),
         eqTo(NormalMode)
       )(any(), any())
+    }
+
+    "must redirect to Do you have a UTR page when that answer hasn't been set" in new Setup {
+      val userAnswers: UserAnswers = emptyUserAnswers.set(DoYouHaveUtrPage, false).success.value
+
+      private val result = controllerUnderTest.onSubmit(userAnswersId, NormalMode)(FakeRequest())
+
+      status(result) mustEqual SEE_OTHER
+      redirectLocation(result) mustBe Some(
+        controllers.ceaseTrading.routes.DoYouHaveUtrController.onPageLoad(userAnswersId, NormalMode).url
+      )
+    }
+
+    "must redirect to Do you have a UTR page when that answer is no" in new Setup {
+      val userAnswers: UserAnswers = emptyUserAnswers
+
+      private val result = controllerUnderTest.onSubmit(userAnswersId, NormalMode)(FakeRequest())
+
+      status(result) mustEqual SEE_OTHER
+      redirectLocation(result) mustBe Some(
+        controllers.ceaseTrading.routes.DoYouHaveUtrController.onPageLoad(userAnswersId, NormalMode).url
+      )
     }
   }
 

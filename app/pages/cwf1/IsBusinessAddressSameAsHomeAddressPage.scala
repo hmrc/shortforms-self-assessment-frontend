@@ -17,7 +17,7 @@
 package pages.cwf1
 
 import models.UserAnswers
-import pages.QuestionPage
+import pages.{BusinessAddressPage, HomeAddressPage, QuestionPage}
 import play.api.libs.json.JsPath
 
 import scala.util.{Success, Try}

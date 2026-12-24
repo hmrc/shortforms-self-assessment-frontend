@@ -31,7 +31,7 @@ class WhyStopSelfEmploymentSummarySpec extends SpecBase {
 
     "must return no rows when whyStopSelfEmployment answer does not exist" in {
       val result =
-        WhyStopSelfEmploymentSummary.rows(emptyUserAnswers)(msgs)
+        WhyStopSelfEmploymentSummary.row(emptyUserAnswers)(msgs)
 
       result mustBe empty
     }
@@ -44,11 +44,9 @@ class WhyStopSelfEmploymentSummarySpec extends SpecBase {
           .value
 
       val result =
-        WhyStopSelfEmploymentSummary.rows(userAnswers)(msgs).value
+        WhyStopSelfEmploymentSummary.row(userAnswers)(msgs).value
 
-      result must have size 1
-
-      result.head.value.content.toString must include(
+      result.value.content.toString must include(
         msgs("ceaseTrading.whyStopSelfEmployment.radio.noLongerSelfEmployed")
       )
 
@@ -57,7 +55,7 @@ class WhyStopSelfEmploymentSummarySpec extends SpecBase {
           .onPageLoad(userAnswersId, CheckMode)
           .url
 
-      val actionItem = result.head.actions.value.items.loneElement
+      val actionItem = result.actions.value.items.loneElement
       actionItem.href mustBe expectedUrl
     }
 
@@ -69,11 +67,9 @@ class WhyStopSelfEmploymentSummarySpec extends SpecBase {
           .value
 
       val result =
-        WhyStopSelfEmploymentSummary.rows(userAnswers)(msgs).value
+        WhyStopSelfEmploymentSummary.row(userAnswers)(msgs).value
 
-      result must have size 1
-
-      result.head.value.content.toString must include(
+      result.value.content.toString must include(
         msgs("ceaseTrading.whyStopSelfEmployment.radio.neverBeenSelfEmployed")
       )
 
@@ -82,7 +78,7 @@ class WhyStopSelfEmploymentSummarySpec extends SpecBase {
           .onPageLoad(userAnswersId, CheckMode)
           .url
 
-      val actionItem = result.head.actions.value.items.loneElement
+      val actionItem = result.actions.value.items.loneElement
       actionItem.href mustBe expectedUrl
     }
   }

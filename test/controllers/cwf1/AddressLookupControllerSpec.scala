@@ -27,7 +27,7 @@ import navigation.Cwf1Navigator
 import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito.{mock, verify, verifyNoInteractions, when}
-import pages.Page
+import pages.{AgentAddressPage, BusinessAddressPage, HomeAddressPage, Page, PersonOrFirmAddressPage, PreviousHomeAddressPage}
 import pages.cwf1.*
 import play.api.libs.json.{JsObject, Json}
 import play.api.mvc.{Call, RequestHeader, Result}

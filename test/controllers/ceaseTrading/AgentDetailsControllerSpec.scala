@@ -26,7 +26,7 @@ import org.mockito.ArgumentCaptor
 import org.mockito.ArgumentMatchers.{any, eq as eqTo}
 import org.mockito.Mockito.{verify, when}
 import org.scalatestplus.mockito.MockitoSugar
-import pages.ceaseTrading.AgentDetailsPage
+import pages.ceaseTrading.{AgentDetailsPage, AreYouAnAgentPage}
 import play.api.data.{Form, FormError}
 import play.api.mvc.Call
 import play.api.test.FakeRequest
@@ -43,7 +43,9 @@ class AgentDetailsControllerSpec extends SpecBase with MockitoSugar {
 
   "AgentDetails Controller" - {
 
-    "must return OK and the correct view for a GET" in new Setup {
+    "must return OK and the correct view for a GET" in new Setup(
+      emptyUserAnswers.set(AreYouAnAgentPage, true).success.value
+    ) {
 
       private val result = controllerUnderTest.onPageLoad(userAnswersId, NormalMode)(FakeRequest())
 
@@ -52,7 +54,13 @@ class AgentDetailsControllerSpec extends SpecBase with MockitoSugar {
     }
 
     "must populate the view correctly on a GET when the question has previously been answered" in new Setup(
-      userAnswers = emptyUserAnswers.set(AgentDetailsPage, AgentDetails("value 1", Some("value 2"))).success.value
+      userAnswers = emptyUserAnswers
+        .set(AreYouAnAgentPage, true)
+        .success
+        .value
+        .set(AgentDetailsPage, AgentDetails("value 1", Some("value 2")))
+        .success
+        .value
     ) {
       private val result = controllerUnderTest.onPageLoad(userAnswersId, NormalMode)(FakeRequest())
 
@@ -72,7 +80,9 @@ class AgentDetailsControllerSpec extends SpecBase with MockitoSugar {
       )
     }
 
-    "must redirect to the next page when valid data is submitted" in new Setup {
+    "must redirect to the next page when valid data is submitted" in new Setup(
+      emptyUserAnswers.set(AreYouAnAgentPage, true).success.value
+    ) {
 
       when(mockSessionRepository.set(any())) thenReturn Future.successful(true)
 
@@ -88,7 +98,9 @@ class AgentDetailsControllerSpec extends SpecBase with MockitoSugar {
       verify(mockSessionRepository).set(any())
     }
 
-    "must return a Bad Request and errors when invalid data is submitted" in new Setup {
+    "must return a Bad Request and errors when invalid data is submitted" in new Setup(
+      emptyUserAnswers.set(AreYouAnAgentPage, true).success.value
+    ) {
       val request =
         FakeRequest()
           .withFormUrlEncodedBody(
@@ -121,6 +133,24 @@ class AgentDetailsControllerSpec extends SpecBase with MockitoSugar {
           "ceaseTrading.agentDetails.error.fullName.required"
         )
       )
+    }
+
+    "must redirect to Are you an agent when that asnwer hasn't been provided" in new Setup {
+      private val result = controllerUnderTest.onSubmit(userAnswersId, NormalMode)(FakeRequest())
+
+      status(result) mustEqual SEE_OTHER
+
+      redirectLocation(result) mustBe Some(routes.AreYouAnAgentController.onPageLoad(userAnswersId, NormalMode).url)
+    }
+
+    "must redirect to Are you an agent when that answer is no" in new Setup(
+      emptyUserAnswers.set(AreYouAnAgentPage, false).success.value
+    ) {
+      private val result = controllerUnderTest.onSubmit(userAnswersId, NormalMode)(FakeRequest())
+
+      status(result) mustEqual SEE_OTHER
+
+      redirectLocation(result) mustBe Some(routes.AreYouAnAgentController.onPageLoad(userAnswersId, NormalMode).url)
     }
   }
 

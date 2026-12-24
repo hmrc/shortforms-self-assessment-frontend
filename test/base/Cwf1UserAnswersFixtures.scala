@@ -19,7 +19,7 @@ package base
 import models.address.{AddressDetails, ConfirmedAddress, Country}
 import models.cwf1.{BusinessActivities, Name}
 import models.{ContactDetails, JourneyType, UserAnswers}
-import pages.EnterNiNumberPage
+import pages.{EnterNiNumberPage, HomeAddressPage}
 import pages.cwf1.*
 
 import java.time.LocalDate

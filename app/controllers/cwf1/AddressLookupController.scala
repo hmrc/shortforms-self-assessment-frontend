@@ -25,6 +25,7 @@ import models.{CheckMode, Mode, NormalMode, UserAnswers}
 import navigation.Cwf1Navigator
 import pages.QuestionPage
 import pages.cwf1.*
+import pages.{AgentAddressPage, BusinessAddressPage, HomeAddressPage, PersonOrFirmAddressPage, PreviousHomeAddressPage, QuestionPage}
 import play.api.Logging
 import play.api.mvc.{Action, AnyContent, Call}
 import repositories.SessionRepository

@@ -46,10 +46,10 @@ class SelfEmploymentStopDateSummarySpec extends SpecBase {
 
       val result = SelfEmploymentStopDateSummary.row(userAnswers)(msgs)
 
-      result                                      must have size 1
-      result.head.key.content.asHtml.toString()   must include(
+      result.head.key.content.asHtml.toString() must include(
         msgs("ceaseTrading.selfEmploymentStopDate.checkYourAnswersLabel")
       )
+
       result.head.value.content.asHtml.toString() must include("10 May 1990")
 
       val actionItem = result.head.actions.value.items.loneElement
