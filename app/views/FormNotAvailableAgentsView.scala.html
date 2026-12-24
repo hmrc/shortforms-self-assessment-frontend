@@ -31,7 +31,8 @@
 
 @layout(
     pageTitle = titleNoForm(title = "formNotAvailableAgents.title", serviceName = "service.name"),
-    showBackLink = false
+    showBackLink = false,
+    signOutUrl = appConfig.loginUrl,
 ) {
 
     @h1("formNotAvailableAgents.heading")

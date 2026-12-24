@@ -150,7 +150,7 @@ class AddressLookupConfigurationISpec extends ISpecBase {
         controllers.cwf1.routes.StartController.onPageLoad(),
         models.cwf1.AddressType.Agent.messagePrefix
       )(cwf1Request)
-      val labels       = (cwf1Config \ "labels" \ "en").as[JsObject]
+      val labels     = (cwf1Config \ "labels" \ "en").as[JsObject]
 
       (cwf1Config \ "options" \ "continueUrl").as[String] mustBe
         s"http://localhost:10081${cwf1Callback.url}"
